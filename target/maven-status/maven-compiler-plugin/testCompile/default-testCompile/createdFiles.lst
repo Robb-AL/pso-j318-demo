@@ -1,0 +1,5 @@
+model/AirborneStateTest.class
+controller/InputHandlerTest.class
+controller/GameControllerTest.class
+model/GroundedStateTest.class
+model/LevelModelTest.class
