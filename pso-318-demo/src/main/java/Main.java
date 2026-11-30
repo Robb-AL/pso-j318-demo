@@ -9,15 +9,15 @@ import javax.swing.Timer;
 
 
 public class Main {
-  private static final int WINDOW_WIDTH = 800;
-  private static final int WINDOW_HEIGHT = 480;
-  private static final double GROUND_Y = 400.0;
+  private static final int WINDOW_WIDTH = 1280;
+  private static final int WINDOW_HEIGHT = 720;
+  private static final double GROUND_Y = 600.0;
   private static final double PLAYER_SIZE = 32.0;
   private static final double START_X = 120.0;
   private static final double START_Y = GROUND_Y - PLAYER_SIZE;
-  private static final double MOVE_SPEED = 240.0; // px/s
-  private static final double JUMP_IMPULSE = 420.0; // px/s
-  private static final double GRAVITY = 1100.0; // px/s^2
+  private static final double MOVE_SPEED = 160.0; // px/s
+  private static final double JUMP_IMPULSE = 500.0; // px/s
+  private static final double GRAVITY = 500.0; // px/s^2
   private static final int FRAME_DELAY_MS = 16; // ~60 FPS
 
   public static void main(String[] args) {
