@@ -1,0 +1,86 @@
+package model;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.util.concurrent.atomic.AtomicInteger;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class LevelModelTest {
+
+    private static final double tolerance = 0.0001;
+    private Player player;
+    private LevelModel model;
+
+    @BeforeEach
+    void setUp() {
+        // Terreno a y = 400.0; cubo di 32x32 appoggiato sopra (y = 368.0 -> base a 400.0)
+        player = new Player(100.0, 368.0, 32.0, 32.0);
+        model = new LevelModel(
+                player,
+                400.0,   // groundY
+                200.0,   // moveSpeed (px/s)
+                300.0,   // jumpImpulse (px/s)
+                800.0    // gravity (px/s^2)
+        );
+    }
+
+    @Test
+    void shouldMovePlayerContinuouslyRightAndStopWhenReleased() {
+        model.setMovingRight(true);
+        model.update(0.5); // +100.0 px
+
+        assertEquals(200.0, player.getX(), tolerance);
+
+        model.setMovingRight(false);
+        model.update(0.5); // fermo -> +0.0 px
+
+        assertEquals(200.0, player.getX(), tolerance);
+    }
+
+    @Test
+    void shouldMovePlayerContinuouslyLeft() {
+        model.setMovingLeft(true);
+        model.update(0.25); // -50.0 px
+
+        assertEquals(50.0, player.getX(), tolerance);
+    }
+
+    @Test
+    void shouldStopHorizontalMovementWhenBothLeftAndRightArePressed() {
+        model.setMovingLeft(true);
+        model.setMovingRight(true);
+        model.update(0.5);
+
+        assertEquals(100.0, player.getX(), tolerance);
+    }
+
+    @Test
+    void shouldJumpAndLandBackOnGroundWithoutSinking() {
+        model.jumpPlayer();
+        assertFalse(player.isGrounded());
+        assertInstanceOf(AirborneState.class, player.getState());
+
+        // Simula diversi tick fino alla ricaduta oltre groundY
+        for (int i = 0; i < 20; i++) {
+            model.update(0.05);
+        }
+
+        assertTrue(player.isGrounded());
+        assertInstanceOf(GroundedState.class, player.getState());
+        assertEquals(0.0, player.getVy(), tolerance);
+        assertEquals(400.0 - player.getHeight(), player.getY(), tolerance);
+    }
+
+    @Test
+    void shouldNotifyRegisteredListenersOnUpdate() {
+        AtomicInteger notifications = new AtomicInteger(0);
+        model.addListener(updatedModel -> notifications.incrementAndGet());
+
+        model.update(0.1);
+        model.update(0.1);
+
+        assertEquals(2, notifications.get());
+    }
+}

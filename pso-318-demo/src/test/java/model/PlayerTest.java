@@ -2,51 +2,100 @@ package model;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.*;
 
 public class PlayerTest {
 
     private Player player;
-
+    private static final double tolerance = 0.0001;
     @BeforeEach
     void setUp() {
-        player = new Player(0.0, 0.0, 5, 4, 0);
+        player = new Player(100.0, 200.0, 32.0, 32.0);
     }
 
     @Test
     void initialValuesAreSetCorrectly() {
 
-        assertEquals(0.0, player.getX(), 0.0001);
-        assertEquals(0.0, player.getY(), 0.0001);
+        assertEquals(100.0, player.getX(), tolerance);
+        assertEquals(200.0, player.getY(), tolerance);
+        assertEquals(32.0, player.getWidth(), tolerance);
+        assertEquals(32.0, player.getHeight(), tolerance);
+        assertEquals(0.0, player.getVx(), tolerance);
+        assertEquals(0.0, player.getVy(), tolerance);
+        assertTrue(player.isGrounded());
+        assertInstanceOf(GroundedState.class, player.getState());
         assertEquals(5, player.getLives());
         assertEquals(4, player.getHealth());
         assertEquals(0, player.getStarbits());
     }
 
     @Test
-    void moveRightIncreasesX() {
-        double deltaX = 1.0;
-        double initialX = player.getX();
-        player.moveHorizontally(deltaX);
+    void shouldMoveHorizontallyForwardAndBackward() {
+        player.moveHorizontally(25.0);
+        assertEquals(125.0, player.getX(), tolerance);
 
-        assertEquals(deltaX, player.getX() - initialX, 0.0001);
+        player.moveHorizontally(-40.0);
+        assertEquals(85.0, player.getX(), tolerance);
     }
 
     @Test
-    void moveLeftDecreasesX() {
-        double deltaX = -1.0;
-        double initialX = player.getX();
-        player.moveHorizontally(deltaX);
+    void shouldJumpWhenGroundedAndTransitionToAirborneState() {
+        double jumpImpulse = 300.0;
 
-        assertEquals(deltaX, player.getX() - initialX, 0.0001);
+        player.jump(jumpImpulse);
+
+        assertFalse(player.isGrounded());
+        assertInstanceOf(AirborneState.class, player.getState());
+        assertEquals(-300.0, player.getVy(), tolerance);
     }
 
     @Test
-    void stayPutDoesntChangeX() {
-        double deltaX = 0.0;
-        double initialX = player.getX();
-        player.moveHorizontally(deltaX);
+    void shouldNotJumpAgainWhileAirborne() {
+        player.jump(300.0);
+        double vyAfterFirstJump = player.getVy();
+        double yBeforeSecondJump = player.getY();
 
-        assertEquals(deltaX, player.getX() - initialX, 0.0001);
+        // Tentativo di doppio salto in aria
+        player.jump(300.0);
+
+        assertInstanceOf(AirborneState.class, player.getState());
+        assertFalse(player.isGrounded());
+        assertEquals(vyAfterFirstJump, player.getVy(), tolerance);
+        assertEquals(yBeforeSecondJump, player.getY(), tolerance);
+    }
+
+    @Test
+    void shouldApplyGravityAndUpdateVerticalPositionWhenAirborne() {
+        player.setGrounded(false);
+        player.setVy(0.0);
+        double gravity = 800.0;
+        double deltaTime = 0.5;
+
+        player.updateVerticalPhysics(gravity, deltaTime);
+
+        // newVy = 0 + 800 * 0.5 = 400.0; newY = 200 + 400 * 0.5 = 400.0
+        assertEquals(400.0, player.getVy(), tolerance);
+        assertEquals(400.0, player.getY(), tolerance);
+    }
+
+    @Test
+    void shouldKeepVerticalVelocityZeroWhenGrounded() {
+        player.setVy(150.0);
+
+        player.updateVerticalPhysics(800.0, 0.5);
+
+        assertTrue(player.isGrounded());
+        assertInstanceOf(GroundedState.class, player.getState());
+        assertEquals(0.0, player.getVy(), tolerance);
+        assertEquals(200.0, player.getY(), tolerance);
+    }
+
+    @Test
+    void shouldIgnoreNullStateWhenSettingState() {
+        PlayerState previousState = player.getState();
+
+        player.setState(null);
+
+        assertSame(previousState, player.getState());
     }
 }
