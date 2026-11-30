@@ -1,0 +1,42 @@
+package model;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class AirborneStateTest {
+
+    private static final double DELTA = 1e-6;
+
+    private Player player;
+    private AirborneState airborneState;
+
+    @BeforeEach
+    void setUp() {
+        player = new Player(100.0, 200.0, 32.0, 32.0);
+        airborneState = new AirborneState();
+        player.setGrounded(false);
+        player.setState(airborneState);
+        player.setVy(0.0);
+    }
+
+    @Test
+    void shouldIgnoreJumpWhileAirborne() {
+        airborneState.jump(player, 300.0);
+
+        assertFalse(player.isGrounded());
+        assertEquals(0.0, player.getVy(), DELTA);
+        assertEquals(200.0, player.getY(), DELTA);
+        assertInstanceOf(AirborneState.class, player.getState());
+    }
+
+    @Test
+    void shouldUpdateVyAndYUnderGravity() {
+        airborneState.updateVerticalPhysics(player, 800.0, 0.5);
+
+        // vy = 0 + 800 * 0.5 = 400.0; y = 200 + 400 * 0.5 = 400.0
+        assertEquals(400.0, player.getVy(), DELTA);
+        assertEquals(400.0, player.getY(), DELTA);
+    }
+}

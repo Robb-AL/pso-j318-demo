@@ -1,28 +1,35 @@
 package controller;
 
-import model.Player;
-import view.GameView;
+import model.LevelModel;
 
 public class GameController {
-    private final Player player;
-    private final GameView view;
+    private final LevelModel model;
 
-    public GameController(Player player, GameView view) {
-        this.player = player;
-        this.view = view;
+    public GameController(LevelModel model) {
+        this.model = model;
     }
 
-    public void onMoveLeft(double step) {
-        player.moveHorizontally(-Math.abs(step));
-        syncView();
+    public void onLeftPressed() {
+        model.setMovingLeft(true);
     }
 
-    public void onMoveRight(double step) {
-        player.moveHorizontally(Math.abs(step));
-        syncView();
+    public void onLeftReleased() {
+        model.setMovingLeft(false);
     }
 
-    public void syncView() {
-        view.renderStatus(player.getX(), player.getLives(), player.getHealth(), player.getStarbits());
+    public void onRightPressed() {
+        model.setMovingRight(true);
+    }
+
+    public void onRightReleased() {
+        model.setMovingRight(false);
+    }
+
+    public void onJumpPressed() {
+        model.jumpPlayer();
+    }
+
+    public void onTick(double deltaTime) {
+        model.update(deltaTime);
     }
 }
