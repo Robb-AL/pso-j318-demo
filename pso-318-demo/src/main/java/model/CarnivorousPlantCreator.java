@@ -1,8 +1,9 @@
 package model;
 
 public class CarnivorousPlantCreator extends ObstacleCreator {
+
     @Override
     protected Obstacle createObstacle(double x, double y, double width, double height) {
-        return null; // Stub TDD Red
+        return new CarnivorousPlant(x, y, width, height);
     }
 }

@@ -81,7 +81,11 @@ public class Player {
         }
     }
     public void takeDamage(int amount) {
-        // TODO: implementare in fase verde
+        if (amount <= 0) {
+            return;
+        }
+        this.health = Math.max(0, this.health - amount);
     }
+
 
 }

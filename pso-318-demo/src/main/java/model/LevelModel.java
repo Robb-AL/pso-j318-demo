@@ -15,6 +15,7 @@ public class LevelModel {
     private boolean movingRight;
 
     private final List<GameModelListener> listeners = new ArrayList<>();
+    private final List<Obstacle> obstacles = new ArrayList<>();
 
     public LevelModel(
             Player player,
@@ -85,7 +86,10 @@ public class LevelModel {
         // 3. Ground collision
         resolveGroundCollision();
 
-        // 4. Observer notification
+        // 4. Obstacle collisions
+        resolveObstacleCollisions();
+
+        // 5. Observer notification
         notifyListeners();
     }
 
@@ -111,10 +115,20 @@ public class LevelModel {
     }
 
     public void addObstacle(Obstacle obstacle) {
-        // TODO: implementare in fase verde
+        if (obstacle != null) {
+            obstacles.add(obstacle);
+        }
     }
 
     public List<Obstacle> getObstacles() {
-        return Collections.emptyList(); // Stub TDD Red
+        return Collections.unmodifiableList(obstacles);
+    }
+
+    public void resolveObstacleCollisions() {
+        for (Obstacle obstacle : obstacles) {
+            if (obstacle.intersects(player)) {
+                obstacle.onPlayerContact(player);
+            }
+        }
     }
 }
