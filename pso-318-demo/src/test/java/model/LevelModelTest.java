@@ -83,4 +83,25 @@ class LevelModelTest {
 
         assertEquals(2, notifications.get());
     }
+    @Test
+    void shouldReducePlayerHealthByOneWhenCollidingWithCarnivorousPlant() {
+        ObstacleCreator plantCreator = new CarnivorousPlantCreator();
+        plantCreator.spawnObstacle(model, 180.0, 368.0, 32.0, 32.0);
+
+        model.setMovingRight(true);
+        model.update(0.5);
+
+        assertEquals(3, player.getHealth());
+    }
+
+    @Test
+    void shouldNotReducePlayerHealthWhenNotTouchingCarnivorousPlant() {
+        ObstacleCreator plantCreator = new CarnivorousPlantCreator();
+        plantCreator.spawnObstacle(model, 300.0, 368.0, 32.0, 32.0);
+
+        model.setMovingRight(true);
+        model.update(0.5);
+
+        assertEquals(4, player.getHealth());
+    }
 }

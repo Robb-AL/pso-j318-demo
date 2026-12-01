@@ -80,5 +80,8 @@ public class Player {
             this.state = new AirborneState();
         }
     }
+    public void takeDamage(int amount) {
+        // TODO: implementare in fase verde
+    }
 
 }

@@ -2,6 +2,7 @@ package model;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Collections;
 
 public class LevelModel {
     private final Player player;
@@ -107,5 +108,13 @@ public class LevelModel {
 
     public double getGroundY() {
         return groundY;
+    }
+
+    public void addObstacle(Obstacle obstacle) {
+        // TODO: implementare in fase verde
+    }
+
+    public List<Obstacle> getObstacles() {
+        return Collections.emptyList(); // Stub TDD Red
     }
 }
