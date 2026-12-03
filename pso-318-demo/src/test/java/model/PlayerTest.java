@@ -98,4 +98,22 @@ public class PlayerTest {
 
         assertSame(previousState, player.getState());
     }
+    @Test
+    void shouldDecreaseHealthWhenTakingDamage() {
+        player.takeDamage(1);
+        assertEquals(3, player.getHealth());
+    }
+
+    @Test
+    void shouldNotDropHealthBelowZero() {
+        player.takeDamage(10);
+        assertEquals(0, player.getHealth());
+    }
+
+    @Test
+    void shouldIgnoreNonPositiveDamage() {
+        player.takeDamage(0);
+        player.takeDamage(-2);
+        assertEquals(4, player.getHealth());
+    }
 }

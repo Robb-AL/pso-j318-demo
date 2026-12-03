@@ -6,6 +6,10 @@ import view.GameView;
 import javax.swing.JFrame;
 import javax.swing.SwingUtilities;
 import javax.swing.Timer;
+import model.ObstacleCreator;
+import model.CarnivorousPlantCreator;
+
+
 
 
 public class Main {
@@ -27,6 +31,10 @@ public class Main {
   private static void start() {
     Player player = new Player(START_X, START_Y, PLAYER_SIZE, PLAYER_SIZE);
     LevelModel model = new LevelModel(player, GROUND_Y, MOVE_SPEED, JUMP_IMPULSE, GRAVITY);
+
+    ObstacleCreator plantCreator = new CarnivorousPlantCreator();
+    double plantSize = 36.0;
+    plantCreator.spawnObstacle(model, 320.0, GROUND_Y - plantSize, plantSize, plantSize );
     
     GameController controller = new GameController(model);
     GameView view = new GameView(model, WINDOW_WIDTH, WINDOW_HEIGHT);

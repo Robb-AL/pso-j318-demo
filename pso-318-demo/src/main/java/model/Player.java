@@ -80,5 +80,12 @@ public class Player {
             this.state = new AirborneState();
         }
     }
+    public void takeDamage(int amount) {
+        if (amount <= 0) {
+            return;
+        }
+        this.health = Math.max(0, this.health - amount);
+    }
+
 
 }
