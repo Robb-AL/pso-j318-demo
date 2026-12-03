@@ -22,7 +22,6 @@ public class PlayerTest {
         assertEquals(32.0, player.getHeight(), tolerance);
         assertEquals(0.0, player.getVx(), tolerance);
         assertEquals(0.0, player.getVy(), tolerance);
-        assertTrue(player.isGrounded());
         assertInstanceOf(GroundedState.class, player.getState());
         assertEquals(5, player.getLives());
         assertEquals(4, player.getHealth());
@@ -44,7 +43,6 @@ public class PlayerTest {
 
         player.jump(jumpImpulse);
 
-        assertFalse(player.isGrounded());
         assertInstanceOf(AirborneState.class, player.getState());
         assertEquals(-300.0, player.getVy(), tolerance);
     }
@@ -59,14 +57,13 @@ public class PlayerTest {
         player.jump(300.0);
 
         assertInstanceOf(AirborneState.class, player.getState());
-        assertFalse(player.isGrounded());
         assertEquals(vyAfterFirstJump, player.getVy(), tolerance);
         assertEquals(yBeforeSecondJump, player.getY(), tolerance);
     }
 
     @Test
     void shouldApplyGravityAndUpdateVerticalPositionWhenAirborne() {
-        player.setGrounded(false);
+        player.setState(new AirborneState());
         player.setVy(0.0);
         double gravity = 800.0;
         double deltaTime = 0.5;
@@ -84,7 +81,6 @@ public class PlayerTest {
 
         player.updateVerticalPhysics(800.0, 0.5);
 
-        assertTrue(player.isGrounded());
         assertInstanceOf(GroundedState.class, player.getState());
         assertEquals(0.0, player.getVy(), tolerance);
         assertEquals(200.0, player.getY(), tolerance);

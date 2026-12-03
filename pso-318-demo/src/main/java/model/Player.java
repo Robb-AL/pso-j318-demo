@@ -8,7 +8,6 @@ public class Player {
 
     private double vx;
     private double vy;
-    private boolean grounded;
 
     private int lives;
     private int health;
@@ -36,7 +35,6 @@ public class Player {
         this.lives = lives;
         this.health = health;
         this.starbits = starbits;
-        this.grounded = true;
         this.state = new GroundedState();
     }
 
@@ -60,7 +58,6 @@ public class Player {
     public int getLives(){return this.lives;}
     public int getHealth(){return this.health;}
     public int getStarbits(){return this.starbits;}
-    public boolean isGrounded() {return grounded;}
     public PlayerState getState() {return state;}
 
     public void moveHorizontally(double deltaX){
@@ -72,13 +69,8 @@ public class Player {
     public void updateVerticalPhysics(double gravity, double deltaTime) {
         state.updateVerticalPhysics(this, gravity, deltaTime);
     }
-    public void setGrounded(boolean grounded) {
-        this.grounded = grounded;
-        if (grounded) {
-            this.state = new GroundedState();
-        } else if (!(this.state instanceof AirborneState)) {
-            this.state = new AirborneState();
-        }
+    public void checkGroundCollision(double groundY) {
+        state.checkGroundCollision(this, groundY);
     }
     public void takeDamage(int amount) {
         if (amount <= 0) {

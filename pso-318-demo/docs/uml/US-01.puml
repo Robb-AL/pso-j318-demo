@@ -1,0 +1,53 @@
+@startuml US-01
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam nodesep 50
+skinparam ranksep 45
+
+class InputHandler {
+  - controller : GameController
+  ...
+  + keyPressed(e : KeyEvent) : void
+  + keyReleased(e : KeyEvent) : void
+}
+
+class GameController {
+  - model : LevelModel
+  ...
+  + onLeftPressed() : void
+  + onLeftReleased() : void
+  + onRightPressed() : void
+  + onRightReleased() : void
+  + onTick(deltaTime : double) : void
+}
+
+class LevelModel {
+  - player : Player
+  - moveSpeed : double
+  - movingLeft : boolean
+  - movingRight : boolean
+  ...
+  + setMovingLeft(movingLeft : boolean) : void
+  + setMovingRight(movingRight : boolean) : void
+  - updateHorizontalVelocity() : void
+  + update(deltaTime : double) : void
+  ...
+}
+
+class Player {
+  - x : double
+  - vx : double
+  ...
+  + getX() : double
+  + setX(x : double) : void
+  + getVx() : double
+  + setVx(vx : double) : void
+  + moveHorizontally(deltaX : double) : void
+  ...
+}
+
+InputHandler --> GameController : controller
+GameController --> LevelModel : model
+LevelModel "1" *-- "1" Player : player
+
+@enduml

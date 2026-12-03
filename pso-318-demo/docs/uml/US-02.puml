@@ -1,0 +1,49 @@
+@startuml US-02
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam nodesep 50
+skinparam ranksep 45
+
+interface PlayerState <<State>> {
+  + jump(player : Player, jumpImpulse : double) : void
+  + updateVerticalPhysics(player : Player, gravity : double, deltaTime : double) : void
+  + checkGroundCollision(player : Player, groundY : double) : void
+}
+
+class Player <<Context>> {
+  - y : double
+  - vy : double
+  - state : PlayerState
+  ...
+  + getY() : double
+  + setY(y : double) : void
+  + getVy() : double
+  + setVy(vy : double) : void
+  + setState(state : PlayerState) : void
+  + jump(jumpImpulse : double) : void
+  + updateVerticalPhysics(gravity : double, deltaTime : double) : void
+  + checkGroundCollision(groundY : double) : void
+  ...
+}
+
+class GroundedState <<ConcreteState>> {
+  ...
+  + jump(player : Player, jumpImpulse : double) : void
+  + updateVerticalPhysics(player : Player, gravity : double, deltaTime : double) : void
+  + checkGroundCollision(player : Player, groundY : double) : void
+}
+
+class AirborneState <<ConcreteState>> {
+  ...
+  + jump(player : Player, jumpImpulse : double) : void
+  + updateVerticalPhysics(player : Player, gravity : double, deltaTime : double) : void
+  + checkGroundCollision(player : Player, groundY : double) : void
+}
+
+Player "1" *-- "1" PlayerState : state
+GroundedState ..|> PlayerState : implements
+AirborneState ..|> PlayerState : implements
+GroundedState ..> AirborneState : transitions on jump()
+AirborneState ..> GroundedState : transitions on ground contact
+
+@enduml

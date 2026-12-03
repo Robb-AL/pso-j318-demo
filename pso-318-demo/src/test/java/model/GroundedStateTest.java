@@ -17,14 +17,12 @@ class GroundedStateTest {
         player = new Player(100.0, 368.0, 32.0, 32.0);
         groundedState = new GroundedState();
         player.setState(groundedState);
-        player.setGrounded(true);
     }
 
     @Test
     void shouldTransitionToAirborneStateOnJump() {
         groundedState.jump(player, 300.0);
 
-        assertFalse(player.isGrounded());
         assertEquals(-300.0, player.getVy(), tolerance);
         assertInstanceOf(AirborneState.class, player.getState());
     }

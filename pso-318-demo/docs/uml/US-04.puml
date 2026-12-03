@@ -1,0 +1,44 @@
+@startuml US-04
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam nodesep 45
+skinparam ranksep 45
+
+class LevelModel <<Subject>> {
+  - listeners : List<GameModelListener>
+  ...
+  + addListener(listener : GameModelListener) : void
+  + removeListener(listener : GameModelListener) : void
+  + update(deltaTime : double) : void
+  ...
+}
+
+interface GameModelListener <<Observer>> {
+  + onModelUpdated(updatedModel : LevelModel) : void
+  ...
+}
+
+class Player {
+  - lives : int
+  - health : int
+  - starbits : int
+  ...
+  + getLives() : int
+  + getHealth() : int
+  + getStarbits() : int
+  ...
+}
+
+class GameView <<ConcreteObserver>> {
+  ...
+  + renderStatus(playerX : double, health : int, lives : int, fragments : int) : void
+  ...
+}
+
+LevelModel "1" o-- "*" GameModelListener : listeners
+LevelModel "1" *-- "1" Player : player
+GameView ..|> GameModelListener : implements
+
+Player -[hidden]-> GameView
+
+@enduml

@@ -1,0 +1,61 @@
+@startuml US-03
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam nodesep 50
+skinparam ranksep 45
+
+interface PlayerState <<State>> {
+  + updateVerticalPhysics(player : Player, gravity : double, deltaTime : double) : void
+  + checkGroundCollision(player : Player, groundY : double) : void
+  ...
+}
+
+class Player <<Context>> {
+  - y : double
+  - height : double
+  - vy : double
+  - state : PlayerState
+  ...
+  + getY() : double
+  + setY(y : double) : void
+  + getHeight() : double
+  + getVy() : double
+  + setVy(vy : double) : void
+  + getState() : PlayerState
+  + setState(state : PlayerState) : void
+  + updateVerticalPhysics(gravity : double, deltaTime : double) : void
+  + checkGroundCollision(groundY : double) : void
+  ...
+}
+
+class GroundedState <<ConcreteState>> {
+  ...
+  + updateVerticalPhysics(player : Player, gravity : double, deltaTime : double) : void
+  + checkGroundCollision(player : Player, groundY : double) : void
+  ...
+}
+
+class AirborneState <<ConcreteState>> {
+  ...
+  + updateVerticalPhysics(player : Player, gravity : double, deltaTime : double) : void
+  + checkGroundCollision(player : Player, groundY : double) : void
+  ...
+}
+
+class LevelModel {
+  - player : Player
+  - groundY : double
+  - gravity : double
+  ...
+  + resolveGroundCollision() : void
+  + update(deltaTime : double) : void
+  ...
+}
+
+LevelModel "1" *-- "1" Player : player
+Player "1" *-- "1" PlayerState : state
+GroundedState ..|> PlayerState : implements
+AirborneState ..|> PlayerState : implements
+AirborneState ..> GroundedState : lands on ground
+
+@enduml

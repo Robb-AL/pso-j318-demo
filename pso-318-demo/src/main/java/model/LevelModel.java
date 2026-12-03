@@ -70,7 +70,9 @@ public class LevelModel {
     public void jumpPlayer() {
         player.jump(jumpImpulse);
     }
-
+    public void resolveGroundCollision() {
+        player.checkGroundCollision(groundY);
+    }
     public void update(double deltaTime) {
         if (deltaTime <= 0.0) {
             return;
@@ -83,7 +85,7 @@ public class LevelModel {
         // 2. Free fall motion
         player.updateVerticalPhysics(gravity, deltaTime);
 
-        // 3. Ground collision
+        //3. Ground collision
         resolveGroundCollision();
 
         // 4. Obstacle collisions
@@ -91,19 +93,6 @@ public class LevelModel {
 
         // 5. Observer notification
         notifyListeners();
-    }
-
-    public void resolveGroundCollision() {
-        // Assumendo (x, y) come vertice in alto a sinistra e y verso il basso:
-        // la base del giocatore è a y + height, mentre il terreno è a groundY.
-        double bottomY = player.getY() + player.getHeight();
-        if (bottomY >= groundY && player.getVy() >= 0.0) {
-            player.setY(groundY - player.getHeight());
-            player.setVy(0.0);
-            player.setGrounded(true);
-        } else if (bottomY < groundY) {
-            player.setGrounded(false);
-        }
     }
 
     public Player getPlayer() {
