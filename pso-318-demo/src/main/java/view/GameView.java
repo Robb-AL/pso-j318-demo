@@ -9,6 +9,9 @@ import java.awt.Dimension;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
+import model.CarnivorousPlant;
+import model.Obstacle;
+
 
 
 public class GameView extends JPanel implements GameModelListener {
@@ -39,7 +42,9 @@ public class GameView extends JPanel implements GameModelListener {
                 RenderingHints.VALUE_ANTIALIAS_ON
         );
         drawGround(g2d);
+        drawObstacles(g2d);
         drawPlayer(g2d);
+        drawHealth(g2d);
         g2d.dispose();
     }
         
@@ -55,6 +60,23 @@ public class GameView extends JPanel implements GameModelListener {
         g2d.drawLine(0, groundY, getWidth(), groundY);
     }
 
+    private void drawObstacles(Graphics2D g2d) {
+        for (Obstacle obstacle : model.getObstacles()) {
+            if (obstacle instanceof CarnivorousPlant){
+                int ox = (int) Math.round(obstacle.getX());
+                int oy = (int) Math.round(obstacle.getY());
+                int ow = (int) Math.round(obstacle.getWidth());
+                int oh = (int) Math.round(obstacle.getHeight());
+
+                g2d.setColor(new Color(46,175,80));
+                g2d.fillRect(ox, oy, ow, oh);
+
+                g2d.setColor(new Color(24, 105, 45));
+                g2d.drawRect(ox, oy, ow, oh);
+            }
+        }
+    }
+
     private void drawPlayer(Graphics2D g2d) {
         Player player = model.getPlayer();
         int px = (int) Math.round(player.getX());
@@ -68,5 +90,10 @@ public class GameView extends JPanel implements GameModelListener {
         g2d.setColor(new Color(20, 68, 125));
         g2d.drawRect(px, py, pw, ph);
         
+    }
+
+    private void drawHealth(Graphics2D g2d){
+        g2d.setColor(new Color(30, 35, 42));
+        g2d.drawString("HP:" + model.getPlayer().getHealth(), 20, 28);
     }
 }
