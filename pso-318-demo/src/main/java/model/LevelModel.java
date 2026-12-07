@@ -88,15 +88,14 @@ public class LevelModel {
         //3. Ground collision
         resolveGroundCollision();
 
-        // 4. Obstacle collisions
-        resolveObstacleCollisions();
-
-        //5. Geyser
         for (Obstacle obstacle : obstacles) {
             obstacle.update(deltaTime);
         }
 
-        // 6. Observer notification
+        // 4. Obstacle collisions
+        resolveObstacleCollisions();
+
+        // 5. Observer notification
         notifyListeners();
     }
 
