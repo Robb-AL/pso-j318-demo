@@ -11,6 +11,7 @@ import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import model.CarnivorousPlant;
 import model.Obstacle;
+import java.awt.BorderLayout;
 
 
 
@@ -24,7 +25,12 @@ public class GameView extends JPanel implements GameModelListener {
         setBackground(new Color(242, 244, 248));
         setFocusable(true);
     }
-
+    public void setHudView(HUDView hudView) {
+        this.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT, 12, 12));
+        this.add(hudView);
+        this.revalidate();
+        this.repaint();
+    }
 
     @Override
     public void onModelUpdated(LevelModel updatedModel) {
@@ -44,7 +50,7 @@ public class GameView extends JPanel implements GameModelListener {
         drawGround(g2d);
         drawObstacles(g2d);
         drawPlayer(g2d);
-        drawHealth(g2d);
+
         g2d.dispose();
     }
         
@@ -92,8 +98,5 @@ public class GameView extends JPanel implements GameModelListener {
         
     }
 
-    private void drawHealth(Graphics2D g2d){
-        g2d.setColor(new Color(30, 35, 42));
-        g2d.drawString("HP:" + model.getPlayer().getHealth(), 20, 28);
-    }
+
 }

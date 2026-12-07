@@ -124,11 +124,11 @@ public class LevelModel {
     }
 
     public int getRequiredStarbits() {
-        // test rosso: fallimento, codice ancora non implementato
-        return 0;
+        return requiredStarbits;
     }
 
     public void setRequiredStarbits(int cost) {
-        // test rosso: fallimento, codice ancora non implementato
+        this.requiredStarbits = cost;
+        notifyListeners();
     }
 }
