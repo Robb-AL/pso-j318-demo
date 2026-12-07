@@ -10,6 +10,8 @@ public class LevelModel {
     private final double moveSpeed;
     private final double jumpImpulse;
     private final double gravity;
+    private int requiredStarbits;
+
 
     private boolean movingLeft;
     private boolean movingRight;
@@ -119,5 +121,14 @@ public class LevelModel {
                 obstacle.onPlayerContact(player);
             }
         }
+    }
+
+    public int getRequiredStarbits() {
+        // test rosso: fallimento, codice ancora non implementato
+        return 0;
+    }
+
+    public void setRequiredStarbits(int cost) {
+        // test rosso: fallimento, codice ancora non implementato
     }
 }

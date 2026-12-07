@@ -117,4 +117,24 @@ class LevelModelTest {
 
         assertEquals(4, player.getHealth());
     }
+
+
+    @Test
+    void shouldReturnRequiredStarbitsForCurrentLevel() {
+        model.setRequiredStarbits(20);
+
+        assertEquals(20, model.getRequiredStarbits());
+    }
+
+    @Test
+    void shouldNotifyListenersWhenRequiredStarbitsChanges() {
+        AtomicInteger notifications = new AtomicInteger(0);
+
+        model.addListener(updatedModel -> notifications.incrementAndGet());
+
+        model.setRequiredStarbits(20);
+
+        assertEquals(1, notifications.get());
+    }
+
 }
