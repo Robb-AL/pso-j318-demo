@@ -1,0 +1,21 @@
+@startuml
+skinparam classAttributeIconSize 0
+
+package "model" {
+
+    class GameConfig <<Singleton>> {
+        - {static} instance: GameConfig
+        - initialHealth: int
+        - initialStarbits: int
+        - starRainFrequency: double
+
+        - GameConfig()
+        + {static} getInstance(): GameConfig
+        + loadFromFile(filePath: String): void
+        + getInitialHealth(): int
+        + getInitialStarbits(): int
+        + getStarRainFrequency(): double
+    }
+
+}
+@enduml
