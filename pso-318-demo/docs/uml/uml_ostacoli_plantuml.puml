@@ -1,0 +1,95 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+
+package "model" {
+
+  abstract class Obstacle {
+    - x: double
+    - y: double
+    - width: double
+    - height: double
+    - removed: boolean
+    # Obstacle(x: double, y: double, width: double, height: double)
+    + getX(): double
+    + getY(): double
+    # setX(x: double): void
+    # setY(y: double): void
+    + getWidth(): double
+    + getHeight(): double
+    + isRemoved(): boolean
+    # markRemoved(): void
+    + update(deltaTime: double): void
+    + intersects(player: Player): boolean
+    + {abstract} onPlayerContact(player: Player): void
+  }
+
+  abstract class ObstacleCreator {
+    # {abstract} createObstacle(x: double, y: double, width: double, height: double): Obstacle
+    + spawnObstacle(model: LevelModel, x: double, y: double, width: double, height: double): Obstacle
+  }
+
+  class CarnivorousPlant {
+    - {static} CONTACT_DAMAGE: int = 1
+    + CarnivorousPlant(x: double, y: double, width: double, height: double)
+    + onPlayerContact(player: Player): void
+  }
+
+  class Geyser {
+    - {static} CONTACT_DAMAGE: int = 1
+    - activeDuration: double
+    - inactiveDuration: double
+    - active: boolean
+    - phaseTimer: double
+    + Geyser(x: double, y: double, width: double, height: double, activeDuration: double, inactiveDuration: double, initiallyActive: boolean)
+    + update(deltaTime: double): void
+    + onPlayerContact(player: Player): void
+    + isActive(): boolean
+  }
+
+  class StarFragment {
+    - {static} CONTACT_DAMAGE: int = 1
+    - vx: double
+    - vy: double
+    - groundY: double
+    + StarFragment(x: double, y: double, width: double, height: double, vx: double, vy: double, groundY: double)
+    + getVx(): double
+    + getVy(): double
+    + update(deltaTime: double): void
+    + onPlayerContact(player: Player): void
+  }
+
+  class CarnivorousPlantCreator {
+    # createObstacle(x: double, y: double, width: double, height: double): Obstacle
+  }
+
+  class GeyserCreator {
+    - activeDuration: double
+    - inactiveDuration: double
+    - initiallyActive: boolean
+    + GeyserCreator(activeDuration: double, inactiveDuration: double, initiallyActive: boolean)
+    # createObstacle(x: double, y: double, width: double, height: double): Obstacle
+  }
+
+  class StarFragmentCreator {
+    - vx: double
+    - vy: double
+    - groundY: double
+    + StarFragmentCreator(vx: double, vy: double, groundY: double)
+    # createObstacle(x: double, y: double, width: double, height: double): Obstacle
+  }
+
+  Obstacle <|-- CarnivorousPlant
+  Obstacle <|-- Geyser
+  Obstacle <|-- StarFragment
+
+  ObstacleCreator <|-- CarnivorousPlantCreator
+  ObstacleCreator <|-- GeyserCreator
+  ObstacleCreator <|-- StarFragmentCreator
+
+  ObstacleCreator .left.> Obstacle : <<uses>>
+  CarnivorousPlantCreator ..> CarnivorousPlant : <<create>>
+  GeyserCreator ..> Geyser : <<create>>
+  StarFragmentCreator ..> StarFragment : <<create>>
+}
+@enduml
