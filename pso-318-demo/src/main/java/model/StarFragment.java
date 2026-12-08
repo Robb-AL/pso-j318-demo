@@ -1,6 +1,8 @@
 package model;
 
 public class StarFragment extends Obstacle {
+    private static final int CONTACT_DAMAGE = 1;
+
     private final double vx;
     private final double vy;
     private final double groundY;
@@ -23,11 +25,25 @@ public class StarFragment extends Obstacle {
 
     @Override
     public void update(double deltaTime) {
-        // Fase rossa (TDD)
+        if (deltaTime <= 0.0 || isRemoved() || getY() + getHeight() >= groundY) {
+            return;
+        }
+        double nextX = getX() + vx * deltaTime;
+        double nextY = getY() + vy * deltaTime;
+        if (nextY + getHeight() >= groundY) {
+            double ratio = (vy > 0.0) ? (groundY - getHeight() - getY()) / vy : 1.0;
+            nextX = getX() + vx * ratio;
+            nextY = groundY - getHeight();
+        }
+        setX(nextX);
+        setY(nextY);
     }
 
     @Override
     public void onPlayerContact(Player player) {
-        // Fase rossa (TDD)
+        if (!isRemoved() && player != null) {
+            player.takeDamage(CONTACT_DAMAGE);
+            markRemoved();
+        }
     }
 }

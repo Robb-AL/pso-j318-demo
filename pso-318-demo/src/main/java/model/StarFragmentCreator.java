@@ -13,7 +13,6 @@ public class StarFragmentCreator extends ObstacleCreator {
 
     @Override
     protected Obstacle createObstacle(double x, double y, double width, double height) {
-        // Fase rossa (TDD)
-        return null;
+        return new StarFragment(x, y, width, height, vx, vy, groundY);
     }
 }
