@@ -121,10 +121,11 @@ public class LevelModel {
 
     public void resolveObstacleCollisions() {
         for (Obstacle obstacle : obstacles) {
-            if (obstacle.intersects(player)) {
+            if (!obstacle.isRemoved() && obstacle.intersects(player)) {
                 obstacle.onPlayerContact(player);
             }
         }
+        obstacles.removeIf(Obstacle::isRemoved);
     }
 
     public int getRequiredStarbits() {

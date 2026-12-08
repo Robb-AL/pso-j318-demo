@@ -52,6 +52,7 @@ public class Main {
     view.addKeyListener(inputHandler);
 
     JFrame frame = new JFrame("Sprint 1 - Greybox Prototype");
+    
     frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
     frame.setResizable(false);
     frame.add(view);

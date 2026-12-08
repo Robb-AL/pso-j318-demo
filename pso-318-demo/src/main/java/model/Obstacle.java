@@ -1,10 +1,11 @@
 package model;
 
 public abstract class Obstacle {
-    private final double x;
-    private final double y;
+    private double x;
+    private double y;
     private final double width;
     private final double height;
+    private boolean removed = false;
 
     protected Obstacle(double x, double y, double width, double height) {
         this.x = x;
@@ -13,10 +14,10 @@ public abstract class Obstacle {
         this.height = height;
     }
 
-    public double getX() { return x; }
-    public double getY() { return y; }
-    public double getWidth() { return width; }
-    public double getHeight() { return height; }
+    public abstract void onPlayerContact(Player player);
+
+    public void update(double deltaTime) {
+    }
 
     public boolean intersects(Player player) {
         if (player == null) {
@@ -28,8 +29,35 @@ public abstract class Obstacle {
                 && player.getY() + player.getHeight() > this.y;
     }
 
-    public abstract void onPlayerContact(Player player);
-    public void update(double deltaTime) {
+    public double getX() {
+        return x;
+    }
 
+    protected void setX(double x) {
+        this.x = x;
+    }
+
+    public double getY() {
+        return y;
+    }
+
+    protected void setY(double y) {
+        this.y = y;
+    }
+
+    public double getWidth() {
+        return width;
+    }
+
+    public double getHeight() {
+        return height;
+    }
+
+    public boolean isRemoved() {
+        return removed;
+    }
+
+    protected void markRemoved() {
+        this.removed = true;
     }
 }
