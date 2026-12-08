@@ -8,6 +8,7 @@ import javax.swing.SwingUtilities;
 import javax.swing.Timer;
 import model.ObstacleCreator;
 import model.CarnivorousPlantCreator;
+import model.GeyserCreator;
 
 
 
@@ -35,6 +36,11 @@ public class Main {
     ObstacleCreator plantCreator = new CarnivorousPlantCreator();
     double plantSize = 36.0;
     plantCreator.spawnObstacle(model, 320.0, GROUND_Y - plantSize, plantSize, plantSize );
+
+    ObstacleCreator geyserCreator = new GeyserCreator(2.0, 2.5, true);
+    double geyserWidth = 32.0;
+    double geyserHeight = 48.0;
+    geyserCreator.spawnObstacle(model, 550.0, GROUND_Y - geyserHeight, geyserWidth, geyserHeight);
     
     GameController controller = new GameController(model);
     GameView view = new GameView(model, WINDOW_WIDTH, WINDOW_HEIGHT);
@@ -47,6 +53,7 @@ public class Main {
     frame.setResizable(false);
     frame.add(view);
     frame.pack();
+
     frame.setLocationRelativeTo(null);
     frame.setVisible(true);
     view.requestFocusInWindow();

@@ -11,6 +11,8 @@ import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import model.CarnivorousPlant;
 import model.Obstacle;
+import model.Geyser;
+
 
 
 
@@ -72,6 +74,17 @@ public class GameView extends JPanel implements GameModelListener {
                 g2d.fillRect(ox, oy, ow, oh);
 
                 g2d.setColor(new Color(24, 105, 45));
+                g2d.drawRect(ox, oy, ow, oh);
+            } else if (obstacle instanceof Geyser geyser){
+                int ox = (int) Math.round(obstacle.getX());
+                int oy = (int) Math.round(obstacle.getY());
+                int ow = (int) Math.round(obstacle.getWidth());
+                int oh = (int) Math.round(obstacle.getHeight());
+
+                g2d.setColor(geyser.isActive() ? new Color(230, 80, 40) : new Color(140, 145, 155));
+                g2d.fillRect(ox, oy, ow, oh);
+
+                g2d.setColor(new Color(60, 40, 40));
                 g2d.drawRect(ox, oy, ow, oh);
             }
         }

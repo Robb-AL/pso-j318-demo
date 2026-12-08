@@ -29,4 +29,7 @@ public abstract class Obstacle {
     }
 
     public abstract void onPlayerContact(Player player);
+    public void update(double deltaTime) {
+
+    }
 }

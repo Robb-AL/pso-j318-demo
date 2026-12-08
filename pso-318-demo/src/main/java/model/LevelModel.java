@@ -88,6 +88,10 @@ public class LevelModel {
         //3. Ground collision
         resolveGroundCollision();
 
+        for (Obstacle obstacle : obstacles) {
+            obstacle.update(deltaTime);
+        }
+
         // 4. Obstacle collisions
         resolveObstacleCollisions();
 
