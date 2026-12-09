@@ -87,6 +87,20 @@ public class PlayerTest {
     }
 
     @Test
+    void shouldTransitionToAirborneAndFallWhenGroundDisappears() {
+        // Nel setUp() player è a y = 200.0 (bottomY = 232.0) in GroundedState
+        player.checkGroundCollision(400.0);
+
+        assertInstanceOf(AirborneState.class, player.getState());
+
+        // Al tick fisico successivo deve applicare la gravità e scendere
+        player.updateVerticalPhysics(800.0, 0.5);
+        assertEquals(400.0, player.getVy(), tolerance);
+        assertEquals(400.0, player.getY(), tolerance);
+    }
+
+
+    @Test
     void shouldIgnoreNullStateWhenSettingState() {
         PlayerState previousState = player.getState();
 
