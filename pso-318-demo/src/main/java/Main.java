@@ -1,18 +1,21 @@
 import controller.GameController;
 import controller.InputHandler;
+
+import model.CarnivorousPlantCreator;
+import model.GeyserCreator;
 import model.LevelModel;
+import model.GameConfig;
+import model.ObstacleCreator;
 import model.Player;
+
 import view.GameView;
 import view.HUDView;
+
+import java.io.IOException;
+
 import javax.swing.JFrame;
 import javax.swing.SwingUtilities;
 import javax.swing.Timer;
-import model.ObstacleCreator;
-import model.CarnivorousPlantCreator;
-import model.GeyserCreator;
-
-
-
 
 public class Main {
   private static final int WINDOW_WIDTH = 1280;
@@ -31,7 +34,24 @@ public class Main {
   }
   
   private static void start() {
-    Player player = new Player(START_X, START_Y, PLAYER_SIZE, PLAYER_SIZE);
+
+    GameConfig config = GameConfig.getInstance();
+    try {
+      config.loadFromFile("config.properties");
+    } catch (IOException e) {
+      System.err.println("Avviso: impossibile leggere config.properties, uso valori di default. Dettagli: " + e.getMessage());
+    }
+
+    Player player = new Player(
+            START_X,
+            START_Y,
+            PLAYER_SIZE,
+            PLAYER_SIZE,
+            5,
+            config.getInitialHealth(),
+            config.getInitialStarbits()
+    );
+    
     LevelModel model = new LevelModel(player, GROUND_Y, MOVE_SPEED, JUMP_IMPULSE, GRAVITY);
     model.setRequiredStarbits(20);
     ObstacleCreator plantCreator = new CarnivorousPlantCreator();
