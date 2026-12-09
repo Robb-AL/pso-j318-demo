@@ -1,6 +1,7 @@
 package model;
 
-public abstract class Obstacle {
+public abstract class
+Obstacle {
     private double x;
     private double y;
     private final double width;

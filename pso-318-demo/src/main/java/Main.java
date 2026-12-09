@@ -10,6 +10,7 @@ import javax.swing.Timer;
 import model.ObstacleCreator;
 import model.CarnivorousPlantCreator;
 import model.GeyserCreator;
+import model.StarFragmentCreator;
 
 
 
@@ -42,7 +43,13 @@ public class Main {
     double geyserWidth = 32.0;
     double geyserHeight = 48.0;
     geyserCreator.spawnObstacle(model, 550.0, GROUND_Y - geyserHeight, geyserWidth, geyserHeight);
-    
+
+    ObstacleCreator fragmentCreator = new StarFragmentCreator(-60.0, 140.0, GROUND_Y);
+    double fragmentSize = 18.0;
+    fragmentCreator.spawnObstacle(model, 500.0, 40.0, fragmentSize, fragmentSize);
+
+
+
     GameController controller = new GameController(model);
     GameView view = new GameView(model, WINDOW_WIDTH, WINDOW_HEIGHT);
     HUDView hudView = new HUDView(model);

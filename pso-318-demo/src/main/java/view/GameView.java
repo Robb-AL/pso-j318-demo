@@ -13,6 +13,7 @@ import model.CarnivorousPlant;
 import model.Obstacle;
 import java.awt.BorderLayout;
 import model.Geyser;
+import model.StarFragment;
 
 
 
@@ -91,6 +92,17 @@ public class GameView extends JPanel implements GameModelListener {
                 g2d.fillRect(ox, oy, ow, oh);
 
                 g2d.setColor(new Color(60, 40, 40));
+                g2d.drawRect(ox, oy, ow, oh);
+            } else if (obstacle instanceof StarFragment) {
+                int ox = (int) Math.round(obstacle.getX());
+                int oy = (int) Math.round(obstacle.getY());
+                int ow = (int) Math.round(obstacle.getWidth());
+                int oh = (int) Math.round(obstacle.getHeight());
+
+                g2d.setColor(new Color(255, 210, 50));
+                g2d.fillRect(ox, oy, ow, oh);
+
+                g2d.setColor(new Color(180, 130, 10));
                 g2d.drawRect(ox, oy, ow, oh);
             }
         }

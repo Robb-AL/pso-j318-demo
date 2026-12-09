@@ -2,7 +2,6 @@ package model;
 
 public class StarFragment extends Obstacle {
     private static final int CONTACT_DAMAGE = 1;
-
     private final double vx;
     private final double vy;
     private final double groundY;
