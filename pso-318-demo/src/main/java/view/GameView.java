@@ -14,12 +14,17 @@ import model.Obstacle;
 import java.awt.BorderLayout;
 import model.Geyser;
 import model.StarFragment;
+import java.awt.image.BufferedImage;
+import javax.imageio.ImageIO;
+import java.io.IOException;
 
 
 
 
 public class GameView extends JPanel implements GameModelListener {
     private final LevelModel model;
+    private BufferedImage background;
+
     public GameView(LevelModel model, int width, int height) {
         this.model = model;
         this.model.addListener(this);
@@ -27,6 +32,16 @@ public class GameView extends JPanel implements GameModelListener {
         setPreferredSize(new Dimension(width, height));
         setBackground(new Color(242, 244, 248));
         setFocusable(true);
+
+        // Caricamento dell'immagine di sfondo
+        try {
+            background = ImageIO.read(
+                    getClass().getResource("/images/background2.png")
+            );
+        } catch (IOException | IllegalArgumentException e) {
+            System.out.println("Errore nel caricamento dello sfondo");
+            e.printStackTrace();
+        }
     }
     public void setHudView(HUDView hudView) {
         this.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT, 12, 12));
@@ -44,8 +59,18 @@ public class GameView extends JPanel implements GameModelListener {
     @Override
     protected void paintComponent(Graphics g) {
         super.paintComponent(g);
-        
+
+
         Graphics2D g2d = (Graphics2D) g.create();
+        int cameraX = (int) (model.getPlayer().getX() + model.getPlayer().getWidth() / 2.0 - getWidth() / 2.0);
+
+        cameraX = Math.max(0, Math.min(model.getWorldWidth() - getWidth(), cameraX));
+
+        g2d.translate(-cameraX, 0);
+        // Disegno dello sfondo
+        if (background != null) {
+            g2d.drawImage(background, 0, 0, this);
+        }
         g2d.setRenderingHint(
                 RenderingHints.KEY_ANTIALIASING,
                 RenderingHints.VALUE_ANTIALIAS_ON
@@ -63,10 +88,10 @@ public class GameView extends JPanel implements GameModelListener {
         int groundHeight = Math.max(0, panelHeight - groundY);
         
         g2d.setColor(new Color(90, 100, 115));
-        g2d.fillRect(0, groundY, getWidth(), groundHeight);
+        g2d.fillRect(0, groundY, model.getWorldWidth(), groundHeight);
     
         g2d.setColor(new Color(55, 62, 72));
-        g2d.drawLine(0, groundY, getWidth(), groundY);
+        g2d.drawLine(0, groundY, model.getWorldWidth(), groundY);
     }
 
     private void drawObstacles(Graphics2D g2d) {
