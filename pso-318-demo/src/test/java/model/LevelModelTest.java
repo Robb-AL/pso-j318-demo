@@ -137,4 +137,29 @@ class LevelModelTest {
         assertEquals(1, notifications.get());
     }
 
+    @Test
+    void shouldNotMovePlayerBeyondLeftWorldBoundary() {
+        player.setX(0.0);
+
+        model.setMovingLeft(true);
+        model.update(0.5);
+
+        assertEquals(0.0, player.getX(), tolerance);
+    }
+
+    @Test
+    void shouldNotMovePlayerBeyondRightWorldBoundary() {
+        player.setX(model.getWorldWidth() - player.getWidth());
+
+        model.setMovingRight(true);
+        model.update(0.5);
+
+        assertEquals(
+                model.getWorldWidth() - player.getWidth(),
+                player.getX(),
+                tolerance
+        );
+    }
+
+
 }
