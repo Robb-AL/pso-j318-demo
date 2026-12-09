@@ -28,7 +28,7 @@ public class GameConfigTest {
         try (FileWriter writer = new FileWriter(configFile)) {
             writer.write("initialHealth=5\n");
             writer.write("initialStarbits=10\n");
-            writer.write("starRainFrequency=2.5\n");
+            writer.write("starbitRainFrequency=2.5\n");
         }
 
         GameConfig config = GameConfig.getInstance();
@@ -36,6 +36,6 @@ public class GameConfigTest {
 
         assertEquals(5, config.getInitialHealth(), "La salute iniziale deve corrispondere a quella configurata.");
         assertEquals(10, config.getInitialStarbits(), "I frammenti iniziali devono corrispondere a quelli configurati.");
-        assertEquals(2.5, config.getStarRainFrequency(), 0.001, "La frequenza della pioggia di stelle deve corrispondere a quella configurata.");
+        assertEquals(2.5, config.getStarbitRainFrequency(), 0.001, "La frequenza della pioggia di stelle deve corrispondere a quella configurata.");
     }
 }
