@@ -1,0 +1,97 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+skinparam nodesep 60
+skinparam ranksep 60
+
+' --- COLONNA SINISTRA: VIEW ---
+package view {
+    interface ScreenNavigator {
+        + showMainMenu() : void
+        + startNewGame() : void
+        + startLoadedGame(saveData : SaveData) : void
+        + exitApplication() : void
+    }
+
+    class GameView {
+        - model : LevelModel
+        + setPauseView(pauseView : PauseView) : void
+        + onModelUpdated(model : LevelModel) : void
+    }
+
+    class PauseView {
+        - model : LevelModel
+        - controller : GameController
+        - resumeButton : JButton
+        - mainMenuButton : JButton
+        + setController(controller : GameController) : void
+        + onModelUpdated(model : LevelModel) : void
+    }
+}
+
+' --- COLONNA CENTRALE: CONTROLLER ---
+package controller {
+    class InputHandler {
+        - controller : GameController
+        + keyPressed(e : KeyEvent) : void
+    }
+
+    class GameController {
+        - model : LevelModel
+        - navigator : ScreenNavigator
+        + onPausePressed() : void
+        + onResumeClicked() : void
+        + onReturnToMenuClicked() : void
+        + onTick(deltaTime : double) : void
+    }
+}
+
+' --- COLONNA DESTRA: MODEL ---
+package model {
+    interface GameModelListener {
+        + onModelUpdated(model : LevelModel) : void
+    }
+
+    class LevelModel {
+        - gameState : GameState
+        - listeners : List<GameModelListener>
+        + setGameState(state : GameState) : void
+        + pause() : void
+        + resume() : void
+        + isPaused() : boolean
+        + update(deltaTime : double) : void
+        + addListener(listener : GameModelListener) : void
+    }
+
+    interface GameState {
+        + update(model : LevelModel, deltaTime : double) : void
+        + isPaused() : boolean
+    }
+
+    class PlayingState {
+        + update(model : LevelModel, deltaTime : double) : void
+        + isPaused() : boolean
+    }
+
+    class PausedState {
+        + update(model : LevelModel, deltaTime : double) : void
+        + isPaused() : boolean
+    }
+}
+
+' --- RELAZIONI ORDINATE SENZA INCROCI ---
+InputHandler -down-> GameController : invoca >
+GameController -left-> ScreenNavigator : naviga >
+GameController -right-> LevelModel : controlla >
+
+PauseView -right-> GameController : delega click >
+GameView -down-> PauseView : contiene >
+PauseView .up.|> GameModelListener
+GameView .up.|> GameModelListener
+
+LevelModel -up-> GameModelListener : notifica >
+LevelModel -down-> GameState : delega update >
+PlayingState .up.|> GameState
+PausedState .up.|> GameState
+
+@enduml
