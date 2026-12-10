@@ -53,6 +53,8 @@ public class GameController {
     }
 
     public void onReturnToMenuClicked() {
+        model.setMovingLeft(false);
+        model.setMovingRight(false);
         if (navigator != null) {
             navigator.showMainMenu();
         }
