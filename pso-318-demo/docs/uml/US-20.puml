@@ -1,0 +1,62 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam nodesep 60
+skinparam ranksep 60
+
+title US-20 - GameView & TutorialView Class Diagram
+
+package "view" {
+    class TutorialView {
+        + draw(g2d : Graphics2D) : void
+        ~ getInstructions() : List<String>
+    }
+
+    class GameView {
+        - model : LevelModel
+        - background : BufferedImage
+        - tutorialView : TutorialView
+        + GameView(model : LevelModel, width : int, height : int)
+        + setHudView(hudView : HUDView) : void
+        + onModelUpdated(updatedModel : LevelModel) : void
+        # paintComponent(g : Graphics) : void
+        - drawGround(g2d : Graphics2D) : void
+        - drawPlayer(g2d : Graphics2D) : void
+    }
+
+    class HUDView
+}
+
+package "model" {
+    class LevelModel {
+        - listeners : List<GameModelListener>
+        + addListener(listener : GameModelListener) : void
+        + getGroundY() : double
+        + getPlayer() : Player
+    }
+
+    interface GameModelListener {
+        + onModelUpdated(updatedModel : LevelModel) : void
+    }
+
+    class Player {
+        + getX() : double
+        + getY() : double
+        + getWidth() : double
+        + getHeight() : double
+    }
+}
+
+' Internal View relationships (aligned horizontally)
+GameView *-left- TutorialView : contains
+GameView -right-> HUDView : hosts
+
+' View to Model relationships (aligned vertically without crossings)
+GameView -down-> LevelModel : reads state (MVC View)
+GameView ..|> GameModelListener : implements (Observer)
+
+' Internal Model relationships
+LevelModel -down-> Player : contains
+LevelModel "1" o-right- "*" GameModelListener : notifies (Observer)
+
+@enduml
