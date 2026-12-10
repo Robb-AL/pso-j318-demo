@@ -11,7 +11,7 @@ public class LevelModel {
     private final double jumpImpulse;
     private final double gravity;
     private int requiredStarbits;
-
+    private GameState gameState = new PlayingState();
 
     private boolean movingLeft;
     private boolean movingRight;
@@ -77,6 +77,10 @@ public class LevelModel {
         player.checkGroundCollision(groundY);
     }
     public void update(double deltaTime) {
+        gameState.update(this, deltaTime);
+    }
+
+    void updatePlaying(double deltaTime) {
         if (deltaTime <= 0.0) {
             return;
         }
@@ -149,5 +153,28 @@ public class LevelModel {
     public void setRequiredStarbits(int cost) {
         this.requiredStarbits = cost;
         notifyListeners();
+    }
+
+    public GameState getGameState() {
+        return gameState;
+    }
+
+    public void setGameState(GameState gameState) {
+        if (gameState != null) {
+            this.gameState = gameState;
+            notifyListeners();
+        }
+    }
+
+    public void pause() {
+        setGameState(new PausedState());
+    }
+
+    public void resume() {
+        setGameState(new PlayingState());
+    }
+
+    public boolean isPaused() {
+        return gameState.isPaused();
     }
 }

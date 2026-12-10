@@ -1,12 +1,19 @@
 package controller;
 
 import model.LevelModel;
+import view.ScreenNavigator;
 
 public class GameController {
     private final LevelModel model;
+    private final ScreenNavigator navigator;
 
     public GameController(LevelModel model) {
+        this(model, null);
+    }
+
+    public GameController(LevelModel model, ScreenNavigator navigator) {
         this.model = model;
+        this.navigator = navigator;
     }
 
     public void onLeftPressed() {
@@ -31,5 +38,23 @@ public class GameController {
 
     public void onTick(double deltaTime) {
         model.update(deltaTime);
+    }
+
+    public void onPausePressed() {
+        if (model.isPaused()) {
+            model.resume();
+        } else {
+            model.pause();
+        }
+    }
+
+    public void onResumeClicked() {
+        model.resume();
+    }
+
+    public void onReturnToMenuClicked() {
+        if (navigator != null) {
+            navigator.showMainMenu();
+        }
     }
 }

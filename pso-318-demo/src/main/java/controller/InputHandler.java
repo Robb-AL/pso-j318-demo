@@ -16,6 +16,7 @@ public class InputHandler extends KeyAdapter{
             case KeyEvent.VK_LEFT, KeyEvent.VK_A -> controller.onLeftPressed();
             case KeyEvent.VK_RIGHT, KeyEvent.VK_D -> controller.onRightPressed();
             case KeyEvent.VK_SPACE, KeyEvent.VK_W, KeyEvent.VK_UP -> controller.onJumpPressed();
+            case KeyEvent.VK_ESCAPE, KeyEvent.VK_P -> controller.onPausePressed();
         }
     }
 
