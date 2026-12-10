@@ -18,6 +18,15 @@ import javax.swing.JFrame;
 import javax.swing.SwingUtilities;
 import javax.swing.Timer;
 
+
+import controller.MainMenuController;
+import model.FileSaveRepository;
+import model.MainMenuModel;
+import model.SaveData;
+import view.MainMenuView;
+import view.ScreenNavigator;
+
+
 public class Main {
   private static final int WINDOW_WIDTH = 1280;
   private static final int WINDOW_HEIGHT = 720;
@@ -35,7 +44,51 @@ public class Main {
   }
   
   private static void start() {
+    JFrame frame = new JFrame("PSO J318.5-22 - Avventura nello Spazio");
+    frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+    frame.setResizable(false);
 
+    MainMenuModel menuModel = new MainMenuModel(new FileSaveRepository());
+    MainMenuView menuView = new MainMenuView(menuModel, WINDOW_WIDTH, WINDOW_HEIGHT);
+
+    ScreenNavigator navigator = new ScreenNavigator() {
+      @Override
+      public void showMainMenu() {
+        frame.getContentPane().removeAll();
+        menuModel.refreshSaveAvailability();
+        frame.add(menuView);
+        frame.revalidate();
+        frame.repaint();
+      }
+
+      @Override
+      public void startNewGame() {
+        launchLevel(frame, 5);
+      }
+
+      @Override
+      public void startLoadedGame(SaveData saveData) {
+        int lives = (saveData != null) ? saveData.getRemainingLives() : 5;
+        launchLevel(frame, lives);
+      }
+
+      @Override
+      public void exitApplication() {
+        frame.dispose();
+        System.exit(0);
+      }
+    };
+
+    MainMenuController menuController = new MainMenuController(menuModel, navigator);
+    menuView.setController(menuController);
+
+    frame.add(menuView);
+    frame.pack();
+    frame.setLocationRelativeTo(null);
+    frame.setVisible(true);
+  }
+  
+private static void launchLevel(JFrame frame, int initialLives) {
     GameConfig config = GameConfig.getInstance();
     try {
       config.loadFromFile("config.properties");
@@ -48,7 +101,7 @@ public class Main {
             START_Y,
             PLAYER_SIZE,
             PLAYER_SIZE,
-            5,
+            initialLives,
             config.getInitialHealth(),
             config.getInitialStarbits()
     );
@@ -78,15 +131,10 @@ public class Main {
     InputHandler inputHandler = new InputHandler(controller);
     view.addKeyListener(inputHandler);
 
-    JFrame frame = new JFrame("Sprint 1 - Greybox Prototype");
-    
-    frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-    frame.setResizable(false);
+    frame.getContentPane().removeAll();
     frame.add(view);
-    frame.pack();
-
-    frame.setLocationRelativeTo(null);
-    frame.setVisible(true);
+    frame.revalidate();
+    frame.repaint();
     view.requestFocusInWindow();
 
     final long[] lastTimeNanos = {System.nanoTime()};

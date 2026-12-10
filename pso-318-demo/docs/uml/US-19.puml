@@ -1,0 +1,126 @@
+@startuml
+left to right direction
+skinparam linetype ortho
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam nodesep 50
+skinparam ranksep 65
+hide empty members
+
+title Diagramma delle Classi - US-19: Menu Iniziale (Layout Ottimizzato)
+
+package "view" {
+    interface ScreenNavigator {
+        + showMainMenu(): void
+        + startNewGame(): void
+        + startLoadedGame(saveData: SaveData): void
+        + exitApplication(): void
+    }
+
+    class MainMenuView <<JPanel>> {
+        - model: MainMenuModel
+        - controller: MainMenuController
+        - newGameButton: JButton
+        - loadGameButton: JButton
+        - exitButton: JButton
+        + MainMenuView(model: MainMenuModel, width: int, height: int)
+        + setController(controller: MainMenuController): void
+        + onMenuModelUpdated(model: MainMenuModel): void
+        - updateLoadButtonState(): void
+    }
+
+    class GameView <<JPanel>> {
+        - model: LevelModel
+        + GameView(model: LevelModel, width: int, height: int)
+        + onModelUpdated(updatedModel: LevelModel): void
+    }
+}
+
+class Main <<JFrame>> {
+    - mainMenuView: MainMenuView
+    - gameView: GameView
+    - gameLoopTimer: Timer
+    + {static} main(args: String[]): void
+    + showMainMenu(): void
+    + startNewGame(): void
+    + startLoadedGame(saveData: SaveData): void
+    + exitApplication(): void
+}
+
+package "controller" {
+    class MainMenuController {
+        - model: MainMenuModel
+        - navigator: ScreenNavigator
+        + MainMenuController(model: MainMenuModel, navigator: ScreenNavigator)
+        + onNewGameClicked(): void
+        + onLoadGameClicked(): void
+        + onExitClicked(): void
+    }
+
+    class GameController {
+        - model: LevelModel
+        + GameController(model: LevelModel)
+        + onTick(deltaTime: double): void
+    }
+}
+
+package "model" {
+    interface MenuModelListener {
+        + onMenuModelUpdated(model: MainMenuModel): void
+    }
+
+    class MainMenuModel {
+        - saveAvailable: boolean
+        - listeners: List<MenuModelListener>
+        + MainMenuModel(saveRepository: SaveRepository)
+        + refreshSaveAvailability(): void
+        + isSaveAvailable(): boolean
+        + loadSavedGame(): SaveData
+        + addListener(listener: MenuModelListener): void
+        + removeListener(listener: MenuModelListener): void
+        - notifyListeners(): void
+    }
+
+    interface SaveRepository {
+        + hasSaveFile(): boolean
+        + loadSave(): SaveData
+    }
+
+    class SaveData {
+        - nextLevelIndex: int
+        - remainingLives: int
+        + SaveData(nextLevelIndex: int, remainingLives: int)
+        + getNextLevelIndex(): int
+        + getRemainingLives(): int
+    }
+
+    class LevelModel {
+        - player: Player
+        - groundY: double
+        - requiredStarbits: int
+        + update(deltaTime: double): void
+    }
+}
+
+' --- Flusso superiore: Menu Iniziale (View -> Controller -> Model -> Save) ---
+MainMenuView -right-> MainMenuController : delegates events
+MainMenuView -down-> MainMenuModel : observes
+MainMenuView .down.|> MenuModelListener
+
+MainMenuController -up-> ScreenNavigator : triggers transitions
+MainMenuController -right-> MainMenuModel : queries & updates
+
+MainMenuModel o-up- "0..*" MenuModelListener : notifies
+MainMenuModel -right-> SaveRepository : checks & loads
+SaveRepository .right.> SaveData : creates
+
+' --- Flusso centrale: Finestra Principale ---
+Main .up.|> ScreenNavigator
+Main *-up- MainMenuView : displays initially
+Main *-down- GameView : switches on start
+
+' --- Flusso inferiore: Gioco Attivo ---
+GameView -right-> LevelModel : observes
+GameController -right-> LevelModel : updates
+
+@enduml
