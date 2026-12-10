@@ -1,15 +1,23 @@
 import controller.GameController;
 import controller.InputHandler;
+
+import model.CarnivorousPlantCreator;
+import model.GeyserCreator;
 import model.LevelModel;
+import model.GameConfig;
+import model.ObstacleCreator;
 import model.Player;
+import model.StarFragmentCreator;
+
 import view.GameView;
 import view.HUDView;
+
+import java.io.IOException;
+
 import javax.swing.JFrame;
 import javax.swing.SwingUtilities;
 import javax.swing.Timer;
-import model.ObstacleCreator;
-import model.CarnivorousPlantCreator;
-import model.GeyserCreator;
+
 
 import controller.MainMenuController;
 import model.FileSaveRepository;
@@ -17,6 +25,7 @@ import model.MainMenuModel;
 import model.SaveData;
 import view.MainMenuView;
 import view.ScreenNavigator;
+
 
 public class Main {
   private static final int WINDOW_WIDTH = 1280;
@@ -78,9 +87,25 @@ public class Main {
     frame.setLocationRelativeTo(null);
     frame.setVisible(true);
   }
+  
+private static void launchLevel(JFrame frame, int initialLives) {
+    GameConfig config = GameConfig.getInstance();
+    try {
+      config.loadFromFile("config.properties");
+    } catch (IOException e) {
+      System.err.println("Avviso: impossibile leggere config.properties, uso valori di default. Dettagli: " + e.getMessage());
+    }
 
-  private static void launchLevel(JFrame frame, int initialLives) {
-    Player player = new Player(START_X, START_Y, PLAYER_SIZE, PLAYER_SIZE, initialLives, 4, 0);
+    Player player = new Player(
+            START_X,
+            START_Y,
+            PLAYER_SIZE,
+            PLAYER_SIZE,
+            initialLives,
+            config.getInitialHealth(),
+            config.getInitialStarbits()
+    );
+    
     LevelModel model = new LevelModel(player, GROUND_Y, MOVE_SPEED, JUMP_IMPULSE, GRAVITY);
     model.setRequiredStarbits(20);
     ObstacleCreator plantCreator = new CarnivorousPlantCreator();
@@ -91,7 +116,13 @@ public class Main {
     double geyserWidth = 32.0;
     double geyserHeight = 48.0;
     geyserCreator.spawnObstacle(model, 550.0, GROUND_Y - geyserHeight, geyserWidth, geyserHeight);
-    
+
+    ObstacleCreator fragmentCreator = new StarFragmentCreator(-60.0, 140.0, GROUND_Y);
+    double fragmentSize = 18.0;
+    fragmentCreator.spawnObstacle(model, 500.0, 40.0, fragmentSize, fragmentSize);
+
+
+
     GameController controller = new GameController(model);
     GameView view = new GameView(model, WINDOW_WIDTH, WINDOW_HEIGHT);
     HUDView hudView = new HUDView(model);

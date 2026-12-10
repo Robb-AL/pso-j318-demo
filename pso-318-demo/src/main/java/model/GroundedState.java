@@ -10,7 +10,10 @@ public class GroundedState implements PlayerState {
     }
     @Override
     public void checkGroundCollision(Player player, double groundY) {
-        // Already grounded
+        double bottomY = player.getY() + player.getHeight();
+        if (bottomY < groundY) {
+            player.setState(new AirborneState());
+        }
     }
     @Override
     public void updateVerticalPhysics(Player player, double gravity, double deltaTime) {

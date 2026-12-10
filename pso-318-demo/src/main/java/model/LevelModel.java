@@ -15,6 +15,7 @@ public class LevelModel {
 
     private boolean movingLeft;
     private boolean movingRight;
+    private final int worldWidth = 7000;
 
     private final List<GameModelListener> listeners = new ArrayList<>();
     private final List<Obstacle> obstacles = new ArrayList<>();
@@ -80,9 +81,18 @@ public class LevelModel {
             return;
         }
 
-        // 1. Uniform horizontal linear motion
-        double deltaX = player.getVx() * deltaTime;
-        player.moveHorizontally(deltaX);
+        // 1. Horizontal movement with world boundaries
+        double nuovaX = player.getX() + player.getVx() * deltaTime;
+
+        if (nuovaX < 0) {
+            nuovaX = 0;
+        }
+
+        if (nuovaX > worldWidth - player.getWidth()) {
+            nuovaX = worldWidth - player.getWidth();
+        }
+
+        player.setX(nuovaX);
 
         // 2. Free fall motion
         player.updateVerticalPhysics(gravity, deltaTime);
@@ -109,6 +119,10 @@ public class LevelModel {
         return groundY;
     }
 
+    public int getWorldWidth() {
+        return worldWidth;
+    }
+
     public void addObstacle(Obstacle obstacle) {
         if (obstacle != null) {
             obstacles.add(obstacle);
@@ -121,10 +135,11 @@ public class LevelModel {
 
     public void resolveObstacleCollisions() {
         for (Obstacle obstacle : obstacles) {
-            if (obstacle.intersects(player)) {
+            if (!obstacle.isRemoved() && obstacle.intersects(player)) {
                 obstacle.onPlayerContact(player);
             }
         }
+        obstacles.removeIf(Obstacle::isRemoved);
     }
 
     public int getRequiredStarbits() {

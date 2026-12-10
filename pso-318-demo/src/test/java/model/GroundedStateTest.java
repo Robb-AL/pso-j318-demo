@@ -36,4 +36,18 @@ class GroundedStateTest {
         assertEquals(0.0, player.getVy(), tolerance);
         assertEquals(368.0, player.getY(), tolerance);
     }
+    @Test
+    void shouldRemainGroundedWhenTouchingGround() {
+        groundedState.checkGroundCollision(player, 400.0);
+
+        assertInstanceOf(GroundedState.class, player.getState());
+        assertEquals(368.0, player.getY(), tolerance);
+    }
+
+    @Test
+    void shouldTransitionToAirborneStateWhenNoLongerTouchingGround() {
+        groundedState.checkGroundCollision(player, 500.0);
+
+        assertInstanceOf(AirborneState.class, player.getState());
+    }
 }

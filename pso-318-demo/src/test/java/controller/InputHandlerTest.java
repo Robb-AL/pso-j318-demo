@@ -3,12 +3,13 @@ package controller;
 import model.AirborneState;
 import model.LevelModel;
 import model.Player;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import javax.swing.JPanel;
 import java.awt.Component;
 import java.awt.event.KeyEvent;
+import javax.swing.JPanel;
 
 import static org.junit.jupiter.api.Assertions.*;
 
