@@ -19,6 +19,7 @@ public class LevelModel {
 
     private final List<GameModelListener> listeners = new ArrayList<>();
     private final List<Obstacle> obstacles = new ArrayList<>();
+    private StarFragmentSpawner starFragmentSpawner;  // NUOVO
 
     public LevelModel(
             Player player,
@@ -104,6 +105,11 @@ public class LevelModel {
         //3. Ground collision
         resolveGroundCollision();
 
+        // comparsa di nuovi frammenti di stelle (US-13), avviene solo in PlayingState
+        if (starFragmentSpawner != null) {
+            starFragmentSpawner.update(this, deltaTime);
+        }
+
         for (Obstacle obstacle : obstacles) {
             obstacle.update(deltaTime);
         }
@@ -144,6 +150,15 @@ public class LevelModel {
             }
         }
         obstacles.removeIf(Obstacle::isRemoved);
+    }
+
+    public StarFragmentSpawner getStarFragmentSpawner() {
+        return starFragmentSpawner;
+    }
+
+
+    public void setStarFragmentSpawner(StarFragmentSpawner starFragmentSpawner) {
+        this.starFragmentSpawner = starFragmentSpawner;
     }
 
     public int getRequiredStarbits() {

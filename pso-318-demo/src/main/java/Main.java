@@ -7,13 +7,17 @@ import model.LevelModel;
 import model.GameConfig;
 import model.ObstacleCreator;
 import model.Player;
+import model.RandomIntervalStrategy;
+import model.SpawnIntervalStrategy;
 import model.StarFragmentCreator;
+import model.StarFragmentSpawner;
 
 import view.GameView;
 import view.HUDView;
 import view.PauseView;
 
 import java.io.IOException;
+import java.util.Random;
 
 import javax.swing.JFrame;
 import javax.swing.SwingUtilities;
@@ -121,6 +125,17 @@ public class Main {
     ObstacleCreator fragmentCreator = new StarFragmentCreator(-60.0, 140.0, GROUND_Y);
     double fragmentSize = 18.0;
     fragmentCreator.spawnObstacle(model, 500.0, 40.0, fragmentSize, fragmentSize);
+
+    // i frammenti continuano a cadere a intervalli variabili, entro i limiti di config.properties
+
+     Random random = new Random();
+     SpawnIntervalStrategy fragmentIntervals = new RandomIntervalStrategy(
+              config.getStarFragmentMinSpawnInterval(),
+              config.getStarFragmentMaxSpawnInterval(),
+              random );
+
+     model.setStarFragmentSpawner(new StarFragmentSpawner(
+             fragmentCreator, fragmentIntervals, random, fragmentSize, 40.0, WINDOW_WIDTH / 2.0));
 
 
 
