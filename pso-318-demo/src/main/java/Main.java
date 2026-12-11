@@ -11,6 +11,7 @@ import model.StarFragmentCreator;
 
 import view.GameView;
 import view.HUDView;
+import view.PauseView;
 
 import java.io.IOException;
 
@@ -63,13 +64,13 @@ public class Main {
 
       @Override
       public void startNewGame() {
-        launchLevel(frame, 5);
+        launchLevel(frame, 5, this);
       }
 
       @Override
       public void startLoadedGame(SaveData saveData) {
         int lives = (saveData != null) ? saveData.getRemainingLives() : 5;
-        launchLevel(frame, lives);
+        launchLevel(frame, lives, this);
       }
 
       @Override
@@ -87,8 +88,8 @@ public class Main {
     frame.setLocationRelativeTo(null);
     frame.setVisible(true);
   }
-  
-private static void launchLevel(JFrame frame, int initialLives) {
+
+    private static void launchLevel(JFrame frame, int initialLives, ScreenNavigator navigator) {
     GameConfig config = GameConfig.getInstance();
     try {
       config.loadFromFile("config.properties");
@@ -123,10 +124,19 @@ private static void launchLevel(JFrame frame, int initialLives) {
 
 
 
-    GameController controller = new GameController(model);
-    GameView view = new GameView(model, WINDOW_WIDTH, WINDOW_HEIGHT);
-    HUDView hudView = new HUDView(model);
-    view.setHudView(hudView);
+        GameController controller = new GameController(model, navigator);
+        GameView view = new GameView(model, WINDOW_WIDTH, WINDOW_HEIGHT);
+        HUDView hudView = new HUDView(model);
+        view.setHudView(hudView);
+
+        PauseView pauseView = new PauseView(model);
+        pauseView.setController(controller);
+        view.setPauseView(pauseView);
+        model.addListener(updated -> {
+            if (!updated.isPaused()) {
+                view.requestFocusInWindow();
+            }
+        });
 
     InputHandler inputHandler = new InputHandler(controller);
     view.addKeyListener(inputHandler);
@@ -140,6 +150,10 @@ private static void launchLevel(JFrame frame, int initialLives) {
     final long[] lastTimeNanos = {System.nanoTime()};
 
     Timer timer = new Timer(FRAME_DELAY_MS, e -> {
+        if (!view.isDisplayable()) {
+            ((Timer) e.getSource()).stop();
+            return;
+        }
       long now = System.nanoTime();
       double deltaTime = (now - lastTimeNanos[0]) / 1_000_000_000.0;
       lastTimeNanos[0] = now;

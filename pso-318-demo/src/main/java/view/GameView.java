@@ -49,6 +49,13 @@ public class GameView extends JPanel implements GameModelListener {
         this.revalidate();
         this.repaint();
     }
+    public void setPauseView(PauseView pauseView) {
+        pauseView.setBounds(0, 0, getPreferredSize().width, getPreferredSize().height);
+        this.add(pauseView);
+        this.setComponentZOrder(pauseView, 0);
+        this.revalidate();
+        this.repaint();
+    }
 
     @Override
     public void onModelUpdated(LevelModel updatedModel) {
@@ -147,6 +154,14 @@ public class GameView extends JPanel implements GameModelListener {
         g2d.drawRect(px, py, pw, ph);
         
     }
-
+    @Override
+    public void doLayout() {
+        super.doLayout();
+        for (java.awt.Component comp : getComponents()) {
+            if (comp instanceof PauseView) {
+                comp.setBounds(0, 0, getWidth(), getHeight());
+            }
+        }
+    }
 
 }
