@@ -24,10 +24,12 @@ import java.io.IOException;
 public class GameView extends JPanel implements GameModelListener {
     private final LevelModel model;
     private BufferedImage background;
+    private final TutorialView tutorialView;
 
     public GameView(LevelModel model, int width, int height) {
         this.model = model;
         this.model.addListener(this);
+        this.tutorialView = new TutorialView();
 
         setPreferredSize(new Dimension(width, height));
         setBackground(new Color(242, 244, 248));
@@ -87,6 +89,12 @@ public class GameView extends JPanel implements GameModelListener {
         drawPlayer(g2d);
 
         g2d.dispose();
+        // Disegno del tutorial in coordinate dello schermo
+        Graphics2D tutorialGraphics = (Graphics2D) g.create();
+
+        tutorialView.draw(tutorialGraphics);
+
+        tutorialGraphics.dispose();
     }
         
     private void drawGround(Graphics2D g2d) {
