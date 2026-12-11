@@ -12,6 +12,9 @@ public class GameConfig {
     public static final int DEFAULT_INITIAL_HEALTH = 4;
     public static final int DEFAULT_INITIAL_STARBITS = 0;
     public static final double DEFAULT_STARBIT_RAIN_FREQUENCY = 2.0;
+    public static final double DEFAULT_STAR_FRAGMENT_MIN_SPAWN_INTERVAL = 1.0;
+    public static final double DEFAULT_STAR_FRAGMENT_MAX_SPAWN_INTERVAL = 3.0;
+
 
     private int initialHealth;
     private int initialStarbits;
@@ -96,5 +99,15 @@ public class GameConfig {
 
     public double getStarbitRainFrequency() {
         return starbitRainFrequency;
+    }
+
+    public double getStarFragmentMinSpawnInterval() {
+        return -1.0;
+        //TDD:fase rossa
+    }
+
+    public double getStarFragmentMaxSpawnInterval() {
+        return -1.0;
+        //TDD: fase rossa
     }
 }

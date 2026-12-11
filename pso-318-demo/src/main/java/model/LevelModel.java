@@ -177,4 +177,13 @@ public class LevelModel {
     public boolean isPaused() {
         return gameState.isPaused();
     }
+
+    public StarFragmentSpawner getStarFragmentSpawner() {
+        // Serve il throw: con return null il test di default passerebbe già
+        throw new UnsupportedOperationException("Non ancora implementato"); //TDD: fase rossa
+    }
+
+    public void setStarFragmentSpawner(StarFragmentSpawner starFragmentSpawner) {
+        //TDD: fase rossa
+    }
 }
