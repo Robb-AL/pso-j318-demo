@@ -1,6 +1,5 @@
 package model;
 
-import model.GameConfig;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -59,8 +58,8 @@ public class GameConfigTest {
         GameConfig config = GameConfig.getInstance();
         config.loadFromFile(configFile.getAbsolutePath());
 
-        assertEquals(0.5, config.getStarFragmentMinSpawnInterval(), 0.001, "L'intervallo minimo deve corrispondere a quello configurato.");
-        assertEquals(4.0, config.getStarFragmentMaxSpawnInterval(), 0.001, "L'intervallo massimo deve corrispondere a quello configurato.");
+        assertEquals(0.5, config.getStarbitMinSpawnInterval(), 0.001, "L'intervallo minimo deve corrispondere a quello configurato.");
+        assertEquals(4.0, config.getStarbitMaxSpawnInterval(), 0.001, "L'intervallo massimo deve corrispondere a quello configurato.");
     }
 
     @Test
@@ -70,8 +69,8 @@ public class GameConfigTest {
         GameConfig config = GameConfig.getInstance();
         config.loadFromFile(configFile.getAbsolutePath());
 
-        assertEquals(GameConfig.DEFAULT_STAR_FRAGMENT_MIN_SPAWN_INTERVAL, config.getStarFragmentMinSpawnInterval(), 0.001);
-        assertEquals(GameConfig.DEFAULT_STAR_FRAGMENT_MAX_SPAWN_INTERVAL, config.getStarFragmentMaxSpawnInterval(), 0.001);
+        assertEquals(GameConfig.DEFAULT_STAR_FRAGMENT_MIN_SPAWN_INTERVAL, config.getStarbitMinSpawnInterval(), 0.001);
+        assertEquals(GameConfig.DEFAULT_STAR_FRAGMENT_MAX_SPAWN_INTERVAL, config.getStarbitMaxSpawnInterval(), 0.001);
     }
 
     @Test
@@ -83,8 +82,8 @@ public class GameConfigTest {
         GameConfig config = GameConfig.getInstance();
         config.loadFromFile(configFile.getAbsolutePath());
 
-        assertEquals(GameConfig.DEFAULT_STAR_FRAGMENT_MIN_SPAWN_INTERVAL, config.getStarFragmentMinSpawnInterval(), 0.001);
-        assertEquals(GameConfig.DEFAULT_STAR_FRAGMENT_MAX_SPAWN_INTERVAL, config.getStarFragmentMaxSpawnInterval(), 0.001);
+        assertEquals(GameConfig.DEFAULT_STAR_FRAGMENT_MIN_SPAWN_INTERVAL, config.getStarbitMinSpawnInterval(), 0.001);
+        assertEquals(GameConfig.DEFAULT_STAR_FRAGMENT_MAX_SPAWN_INTERVAL, config.getStarbitMaxSpawnInterval(), 0.001);
     }
 
     @Test
@@ -96,8 +95,8 @@ public class GameConfigTest {
         GameConfig config = GameConfig.getInstance();
         config.loadFromFile(configFile.getAbsolutePath());
 
-        assertEquals(GameConfig.DEFAULT_STAR_FRAGMENT_MIN_SPAWN_INTERVAL, config.getStarFragmentMinSpawnInterval(), 0.001);
-        assertEquals(GameConfig.DEFAULT_STAR_FRAGMENT_MAX_SPAWN_INTERVAL, config.getStarFragmentMaxSpawnInterval(), 0.001);
+        assertEquals(GameConfig.DEFAULT_STAR_FRAGMENT_MIN_SPAWN_INTERVAL, config.getStarbitMinSpawnInterval(), 0.001);
+        assertEquals(GameConfig.DEFAULT_STAR_FRAGMENT_MAX_SPAWN_INTERVAL, config.getStarbitMaxSpawnInterval(), 0.001);
     }
 
     @Test
@@ -110,7 +109,7 @@ public class GameConfigTest {
         try (java.io.FileInputStream fis = new java.io.FileInputStream(configFile)) {
             props.load(fis);
         }
-        assertEquals(String.valueOf(GameConfig.DEFAULT_STAR_FRAGMENT_MIN_SPAWN_INTERVAL), props.getProperty("starFragmentMinSpawnInterval"));
-        assertEquals(String.valueOf(GameConfig.DEFAULT_STAR_FRAGMENT_MAX_SPAWN_INTERVAL), props.getProperty("starFragmentMaxSpawnInterval"));
+        assertEquals(String.valueOf(GameConfig.DEFAULT_STAR_FRAGMENT_MIN_SPAWN_INTERVAL), props.getProperty("starbitMinSpawnInterval"));
+        assertEquals(String.valueOf(GameConfig.DEFAULT_STAR_FRAGMENT_MAX_SPAWN_INTERVAL), props.getProperty("starbitMaxSpawnInterval"));
     }
 }

@@ -116,8 +116,8 @@ public class Main {
 
      Random random = new Random();
      SpawnIntervalStrategy fragmentIntervals = new RandomIntervalStrategy(
-              config.getStarFragmentMinSpawnInterval(),
-              config.getStarFragmentMaxSpawnInterval(),
+              config.getStarbitMinSpawnInterval(),
+              config.getStarbitMaxSpawnInterval(),
               random );
 
      model.setStarFragmentSpawner(new StarbitSpawner(

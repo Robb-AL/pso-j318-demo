@@ -18,8 +18,8 @@ public class GameConfig {
     private int initialHealth;
     private int initialStarbits;
     private double starbitRainFrequency;
-    private double starFragmentMinSpawnInterval; // NUOVO
-    private double starFragmentMaxSpawnInterval; // NUOVO
+    private double starbitMinSpawnInterval; // NUOVO
+    private double starbitMaxSpawnInterval; // NUOVO
 
     private GameConfig() {
         resetToDefaults();
@@ -36,8 +36,8 @@ public class GameConfig {
         this.initialHealth = DEFAULT_INITIAL_HEALTH;
         this.initialStarbits = DEFAULT_INITIAL_STARBITS;
         this.starbitRainFrequency = DEFAULT_STARBIT_RAIN_FREQUENCY;
-        this.starFragmentMinSpawnInterval = DEFAULT_STAR_FRAGMENT_MIN_SPAWN_INTERVAL; // NUOVO
-        this.starFragmentMaxSpawnInterval = DEFAULT_STAR_FRAGMENT_MAX_SPAWN_INTERVAL; // NUOVO
+        this.starbitMinSpawnInterval = DEFAULT_STAR_FRAGMENT_MIN_SPAWN_INTERVAL; // NUOVO
+        this.starbitMaxSpawnInterval = DEFAULT_STAR_FRAGMENT_MAX_SPAWN_INTERVAL; // NUOVO
     }
 
     private void createDefaultFile(File file) throws IOException {
@@ -45,8 +45,8 @@ public class GameConfig {
         props.setProperty("initialHealth", String.valueOf(DEFAULT_INITIAL_HEALTH));
         props.setProperty("initialStarbits", String.valueOf(DEFAULT_INITIAL_STARBITS));
         props.setProperty("starbitRainFrequency", String.valueOf(DEFAULT_STARBIT_RAIN_FREQUENCY));
-        props.setProperty("starFragmentMinSpawnInterval", String.valueOf(DEFAULT_STAR_FRAGMENT_MIN_SPAWN_INTERVAL)); // NUOVO
-        props.setProperty("starFragmentMaxSpawnInterval", String.valueOf(DEFAULT_STAR_FRAGMENT_MAX_SPAWN_INTERVAL)); // NUOVO
+        props.setProperty("starbitMinSpawnInterval", String.valueOf(DEFAULT_STAR_FRAGMENT_MIN_SPAWN_INTERVAL)); // NUOVO
+        props.setProperty("starbitMaxSpawnInterval", String.valueOf(DEFAULT_STAR_FRAGMENT_MAX_SPAWN_INTERVAL)); // NUOVO
 
         try (FileOutputStream fos = new FileOutputStream(file)) {
             props.store(fos, "Configurazione parametri di bilanciamento del gioco");
@@ -93,15 +93,15 @@ public class GameConfig {
 
             // intervalli di comparsa dei frammenti di stelle (US-13).
             // La coppia viene accettata solo se 0 < min <= max, altrimenti restano i default.
-            double parsedMin = props.containsKey("starFragmentMinSpawnInterval")
-                    ? Double.parseDouble(props.getProperty("starFragmentMinSpawnInterval").trim())
+            double parsedMin = props.containsKey("starbitMinSpawnInterval")
+                    ? Double.parseDouble(props.getProperty("starbitMinSpawnInterval").trim())
                     : DEFAULT_STAR_FRAGMENT_MIN_SPAWN_INTERVAL;
-            double parsedMax = props.containsKey("starFragmentMaxSpawnInterval")
-                    ? Double.parseDouble(props.getProperty("starFragmentMaxSpawnInterval").trim())
+            double parsedMax = props.containsKey("starbitMaxSpawnInterval")
+                    ? Double.parseDouble(props.getProperty("starbitMaxSpawnInterval").trim())
                     : DEFAULT_STAR_FRAGMENT_MAX_SPAWN_INTERVAL;
             if (parsedMin > 0.0 && parsedMax >= parsedMin) {
-                this.starFragmentMinSpawnInterval = parsedMin;
-                this.starFragmentMaxSpawnInterval = parsedMax;
+                this.starbitMinSpawnInterval = parsedMin;
+                this.starbitMaxSpawnInterval = parsedMax;
             }
         } catch (NumberFormatException e) {
             throw new IOException("Formato numerico non valido nel file di configurazione: " + filePath, e);
@@ -120,11 +120,11 @@ public class GameConfig {
         return starbitRainFrequency;
     }
 
-    public double getStarFragmentMinSpawnInterval() { // NUOVO
-        return starFragmentMinSpawnInterval;
+    public double getStarbitMinSpawnInterval() { // NUOVO
+        return starbitMinSpawnInterval;
     }
 
-    public double getStarFragmentMaxSpawnInterval() { // NUOVO
-        return starFragmentMaxSpawnInterval;
+    public double getStarbitMaxSpawnInterval() { // NUOVO
+        return starbitMaxSpawnInterval;
     }
 }
