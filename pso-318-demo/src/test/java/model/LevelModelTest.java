@@ -3,6 +3,7 @@ package model;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.util.Random;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -160,6 +161,51 @@ class LevelModelTest {
                 tolerance
         );
     }
+//US-13: frammenti di stelle con frequenza variabile
 
+    private StarFragmentSpawner newFixedSpawner(double interval) {
+        return new StarFragmentSpawner(
+                new StarFragmentCreator(-60.0, 140.0, 400.0),
+                () -> interval,
+                new Random(7),
+                18.0,   // dimensione frammento
+                40.0,   // quota di comparsa
+                400.0   // raggio orizzontale attorno al giocatore
+        );
+    }
 
+    @Test
+    void shouldHaveNoStarFragmentSpawnerByDefault() {
+        assertNull(model.getStarFragmentSpawner());
+        model.update(5.0);
+        assertTrue(model.getObstacles().isEmpty());
+    }
+
+    @Test
+    void shouldSpawnStarFragmentsDuringPlay() {
+        StarFragmentSpawner spawner = newFixedSpawner(1.0);
+        model.setStarFragmentSpawner(spawner);
+
+        assertSame(spawner, model.getStarFragmentSpawner());
+
+        model.update(0.5);
+        assertTrue(model.getObstacles().isEmpty());
+
+        model.update(0.5);
+        assertEquals(1, model.getObstacles().size());
+        assertInstanceOf(StarFragment.class, model.getObstacles().get(0));
+    }
+
+    @Test
+    void shouldNotSpawnStarFragmentsWhilePaused() {
+        model.setStarFragmentSpawner(newFixedSpawner(1.0));
+
+        model.pause();
+        model.update(5.0);
+        assertTrue(model.getObstacles().isEmpty(), "In pausa non devono comparire frammenti.");
+
+        model.resume();
+        model.update(1.0);
+        assertEquals(1, model.getObstacles().size());
+    }
 }
