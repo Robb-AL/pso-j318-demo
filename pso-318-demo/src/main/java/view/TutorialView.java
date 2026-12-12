@@ -55,7 +55,7 @@ public class TutorialView {
         istruzioni.add("SINISTRA: \u2190 / A");
         istruzioni.add("DESTRA: \u2192 / D");
         istruzioni.add("SALTO: SPAZIO / W / \u2191");
-        istruzioni.add("PAUSA: P");
+        istruzioni.add("PAUSA: ESC / P");
 
         return istruzioni;
     }
