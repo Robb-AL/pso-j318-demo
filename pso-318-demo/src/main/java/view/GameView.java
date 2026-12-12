@@ -13,7 +13,7 @@ import model.CarnivorousPlant;
 import model.Obstacle;
 import java.awt.BorderLayout;
 import model.Geyser;
-import model.StarFragment;
+import model.Starbit;
 import java.awt.image.BufferedImage;
 import javax.imageio.ImageIO;
 import java.io.IOException;
@@ -133,7 +133,7 @@ public class GameView extends JPanel implements GameModelListener {
 
                 g2d.setColor(new Color(60, 40, 40));
                 g2d.drawRect(ox, oy, ow, oh);
-            } else if (obstacle instanceof StarFragment) {
+            } else if (obstacle instanceof Starbit) {
                 int ox = (int) Math.round(obstacle.getX());
                 int oy = (int) Math.round(obstacle.getY());
                 int ow = (int) Math.round(obstacle.getWidth());

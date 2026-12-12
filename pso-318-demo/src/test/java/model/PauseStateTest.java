@@ -54,7 +54,7 @@ class PauseStateTest {
         // Geyser inizialmente inattivo con durata fase 1.0s
         Geyser geyser = new Geyser(200.0, 360.0, 32.0, 40.0, 1.0, 1.0, false);
         // Frammento di stella in caduta libera
-        StarFragment fragment = new StarFragment(250.0, 100.0, 16.0, 16.0, 20.0, 150.0, 400.0);
+        Starbit fragment = new Starbit(250.0, 100.0, 16.0, 16.0, 20.0, 150.0, 400.0);
         model.addObstacle(geyser);
         model.addObstacle(fragment);
 

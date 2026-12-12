@@ -19,7 +19,7 @@ public class LevelModel {
 
     private final List<GameModelListener> listeners = new ArrayList<>();
     private final List<Obstacle> obstacles = new ArrayList<>();
-    private StarFragmentSpawner starFragmentSpawner;  // NUOVO
+    private StarbitSpawner starbitSpawner;  // NUOVO
 
     public LevelModel(
             Player player,
@@ -106,8 +106,8 @@ public class LevelModel {
         resolveGroundCollision();
 
         // comparsa di nuovi frammenti di stelle (US-13), avviene solo in PlayingState
-        if (starFragmentSpawner != null) {
-            starFragmentSpawner.update(this, deltaTime);
+        if (starbitSpawner != null) {
+            starbitSpawner.update(this, deltaTime);
         }
 
         for (Obstacle obstacle : obstacles) {
@@ -152,13 +152,13 @@ public class LevelModel {
         obstacles.removeIf(Obstacle::isRemoved);
     }
 
-    public StarFragmentSpawner getStarFragmentSpawner() {
-        return starFragmentSpawner;
+    public StarbitSpawner getStarFragmentSpawner() {
+        return starbitSpawner;
     }
 
 
-    public void setStarFragmentSpawner(StarFragmentSpawner starFragmentSpawner) {
-        this.starFragmentSpawner = starFragmentSpawner;
+    public void setStarFragmentSpawner(StarbitSpawner starbitSpawner) {
+        this.starbitSpawner = starbitSpawner;
     }
 
     public int getRequiredStarbits() {

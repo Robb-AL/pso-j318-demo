@@ -163,9 +163,9 @@ class LevelModelTest {
     }
 //US-13: frammenti di stelle con frequenza variabile
 
-    private StarFragmentSpawner newFixedSpawner(double interval) {
-        return new StarFragmentSpawner(
-                new StarFragmentCreator(-60.0, 140.0, 400.0),
+    private StarbitSpawner newFixedSpawner(double interval) {
+        return new StarbitSpawner(
+                new StarbitCreator(-60.0, 140.0, 400.0),
                 () -> interval,
                 new Random(7),
                 18.0,   // dimensione frammento
@@ -183,7 +183,7 @@ class LevelModelTest {
 
     @Test
     void shouldSpawnStarFragmentsDuringPlay() {
-        StarFragmentSpawner spawner = newFixedSpawner(1.0);
+        StarbitSpawner spawner = newFixedSpawner(1.0);
         model.setStarFragmentSpawner(spawner);
 
         assertSame(spawner, model.getStarFragmentSpawner());
@@ -193,7 +193,7 @@ class LevelModelTest {
 
         model.update(0.5);
         assertEquals(1, model.getObstacles().size());
-        assertInstanceOf(StarFragment.class, model.getObstacles().get(0));
+        assertInstanceOf(Starbit.class, model.getObstacles().get(0));
     }
 
     @Test

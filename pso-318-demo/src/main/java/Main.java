@@ -1,17 +1,6 @@
 import controller.GameController;
 import controller.InputHandler;
-
-import model.CarnivorousPlantCreator;
-import model.GeyserCreator;
-import model.LevelModel;
-import model.GameConfig;
-import model.ObstacleCreator;
-import model.Player;
-import model.RandomIntervalStrategy;
-import model.SpawnIntervalStrategy;
-import model.StarFragmentCreator;
-import model.StarFragmentSpawner;
-
+import model.*;
 import view.GameView;
 import view.HUDView;
 import view.PauseView;
@@ -25,9 +14,6 @@ import javax.swing.Timer;
 
 
 import controller.MainMenuController;
-import model.FileSaveRepository;
-import model.MainMenuModel;
-import model.SaveData;
 import view.MainMenuView;
 import view.ScreenNavigator;
 
@@ -122,7 +108,7 @@ public class Main {
     double geyserHeight = 48.0;
     geyserCreator.spawnObstacle(model, 550.0, GROUND_Y - geyserHeight, geyserWidth, geyserHeight);
 
-    ObstacleCreator fragmentCreator = new StarFragmentCreator(-60.0, 140.0, GROUND_Y);
+    ObstacleCreator fragmentCreator = new StarbitCreator(-60.0, 140.0, GROUND_Y);
     double fragmentSize = 18.0;
     fragmentCreator.spawnObstacle(model, 500.0, 40.0, fragmentSize, fragmentSize);
 
@@ -134,7 +120,7 @@ public class Main {
               config.getStarFragmentMaxSpawnInterval(),
               random );
 
-     model.setStarFragmentSpawner(new StarFragmentSpawner(
+     model.setStarFragmentSpawner(new StarbitSpawner(
              fragmentCreator, fragmentIntervals, random, fragmentSize, 40.0, WINDOW_WIDTH / 2.0));
 
 
