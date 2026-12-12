@@ -71,6 +71,6 @@ class TutorialViewTest {
         List<String> istruzioni = tutorial.getInstructions();
 
         assertTrue(istruzioni.contains("SALTO: SPAZIO / W / ↑"));
-        assertTrue(istruzioni.contains("PAUSA: P"));
+        assertTrue(istruzioni.contains("PAUSA: ESC / P"));
     }
 }
