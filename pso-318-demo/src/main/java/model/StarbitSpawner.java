@@ -8,10 +8,10 @@ import java.util.Random;
  * - Context del pattern Strategy: delega a SpawnIntervalStrategy il calcolo dell'intervallo;
  * - Client del pattern Factory Method: crea i frammenti tramite un ObstacleCreator.
  */
-public class StarFragmentSpawner {
+public class StarbitSpawner {
     private final ObstacleCreator creator;
     private final Random random;
-    private final double fragmentSize;
+    private final double starbitSize;
     private final double spawnY;
     private final double horizontalRange;
 
@@ -20,15 +20,15 @@ public class StarFragmentSpawner {
     private double nextInterval;
 
     /**
-     * @param creator          factory dei frammenti (tipicamente StarFragmentCreator)
+     * @param creator          factory dei frammenti (tipicamente StarbitCreator)
      * @param intervalStrategy strategia per il calcolo degli intervalli di comparsa
      * @param random           generatore usato per la posizione orizzontale di comparsa
-     * @param fragmentSize     lato del frammento
+     * @param starbitSize     lato del frammento
      * @param spawnY           quota (y) da cui compaiono i frammenti
      * @param horizontalRange  distanza massima, a destra o a sinistra del giocatore, del punto di comparsa
      */
-    public StarFragmentSpawner(ObstacleCreator creator, SpawnIntervalStrategy intervalStrategy,
-                               Random random, double fragmentSize, double spawnY, double horizontalRange) {
+    public StarbitSpawner(ObstacleCreator creator, SpawnIntervalStrategy intervalStrategy,
+                          Random random, double starbitSize, double spawnY, double horizontalRange) {
         if (creator == null) {
             throw new IllegalArgumentException("Il creator dei frammenti non può essere null.");
         }
@@ -37,7 +37,7 @@ public class StarFragmentSpawner {
         }
         this.creator = creator;
         this.random = random;
-        this.fragmentSize = fragmentSize;
+        this.starbitSize = starbitSize;
         this.spawnY = spawnY;
         this.horizontalRange = horizontalRange;
         setIntervalStrategy(intervalStrategy);
@@ -81,8 +81,8 @@ public class StarFragmentSpawner {
     private void spawnFragment(LevelModel model) {
         double playerX = model.getPlayer().getX();
         double offset = (random.nextDouble() * 2.0 - 1.0) * horizontalRange;
-        double maxX = model.getWorldWidth() - fragmentSize;
+        double maxX = model.getWorldWidth() - starbitSize;
         double x = Math.max(0.0, Math.min(playerX + offset, maxX));
-        creator.spawnObstacle(model, x, spawnY, fragmentSize, fragmentSize);
+        creator.spawnObstacle(model, x, spawnY, starbitSize, starbitSize);
     }
 }

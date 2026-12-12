@@ -47,12 +47,12 @@ package "model" {
     + isActive(): boolean
   }
 
-  class StarFragment {
+  class Starbit {
     - {static} CONTACT_DAMAGE: int = 1
     - vx: double
     - vy: double
     - groundY: double
-    + StarFragment(x: double, y: double, width: double, height: double, vx: double, vy: double, groundY: double)
+    + Starbit(x: double, y: double, width: double, height: double, vx: double, vy: double, groundY: double)
     + getVx(): double
     + getVy(): double
     + update(deltaTime: double): void
@@ -71,25 +71,25 @@ package "model" {
     # createObstacle(x: double, y: double, width: double, height: double): Obstacle
   }
 
-  class StarFragmentCreator {
+  class StarbitCreator {
     - vx: double
     - vy: double
     - groundY: double
-    + StarFragmentCreator(vx: double, vy: double, groundY: double)
+    + StarbitCreator(vx: double, vy: double, groundY: double)
     # createObstacle(x: double, y: double, width: double, height: double): Obstacle
   }
 
   Obstacle <|-- CarnivorousPlant
   Obstacle <|-- Geyser
-  Obstacle <|-- StarFragment
+  Obstacle <|-- Starbit
 
   ObstacleCreator <|-- CarnivorousPlantCreator
   ObstacleCreator <|-- GeyserCreator
-  ObstacleCreator <|-- StarFragmentCreator
+  ObstacleCreator <|-- StarbitCreator
 
   ObstacleCreator .left.> Obstacle : <<uses>>
   CarnivorousPlantCreator ..> CarnivorousPlant : <<create>>
   GeyserCreator ..> Geyser : <<create>>
-  StarFragmentCreator ..> StarFragment : <<create>>
+  StarbitCreator ..> Starbit : <<create>>
 }
 @enduml

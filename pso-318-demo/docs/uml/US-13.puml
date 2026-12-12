@@ -22,7 +22,7 @@ package "model" {
   }
 
   ' --- CONTEXT dello Strategy e CLIENT del Factory Method ---
-  class StarFragmentSpawner <<Context>> {
+  class StarbitSpawner <<Context>> {
     - creator: ObstacleCreator
     - intervalStrategy: SpawnIntervalStrategy
     - random: Random
@@ -31,7 +31,7 @@ package "model" {
     - horizontalRange: double
     - elapsedTime: double
     - nextInterval: double
-    + StarFragmentSpawner(creator: ObstacleCreator, intervalStrategy: SpawnIntervalStrategy, random: Random, fragmentSize: double, spawnY: double, horizontalRange: double)
+    + StarbitSpawner(creator: ObstacleCreator, intervalStrategy: SpawnIntervalStrategy, random: Random, fragmentSize: double, spawnY: double, horizontalRange: double)
     + update(model: LevelModel, deltaTime: double): void
     + setIntervalStrategy(intervalStrategy: SpawnIntervalStrategy): void
     + getNextInterval(): double
@@ -43,39 +43,39 @@ package "model" {
     + spawnObstacle(model: LevelModel, x: double, y: double, width: double, height: double): Obstacle
   }
 
-  class StarFragmentCreator <<ConcreteCreator>> {
-    + StarFragmentCreator(vx: double, vy: double, groundY: double)
+  class StarbitCreator <<ConcreteCreator>> {
+    + StarbitCreator(vx: double, vy: double, groundY: double)
     # createObstacle(x: double, y: double, width: double, height: double): Obstacle
   }
 
-  class StarFragment {
+  class Starbit {
     + update(deltaTime: double): void
     + onPlayerContact(player: Player): void
   }
 
   class LevelModel {
-    - starFragmentSpawner: StarFragmentSpawner
-    + setStarFragmentSpawner(spawner: StarFragmentSpawner): void
-    + getStarFragmentSpawner(): StarFragmentSpawner
+    - starFragmentSpawner: StarbitSpawner
+    + setStarbitSpawner(spawner: StarbitSpawner): void
+    + getStarbitSpawner(): StarbitSpawner
     ~ updatePlaying(deltaTime: double): void
   }
 
   class GameConfig <<Singleton>> {
-    + {static} DEFAULT_STAR_FRAGMENT_MIN_SPAWN_INTERVAL: double = 1.0
-    + {static} DEFAULT_STAR_FRAGMENT_MAX_SPAWN_INTERVAL: double = 3.0
-    - starFragmentMinSpawnInterval: double
-    - starFragmentMaxSpawnInterval: double
-    + getStarFragmentMinSpawnInterval(): double
-    + getStarFragmentMaxSpawnInterval(): double
+    + {static} DEFAULT_STARBIT_MIN_SPAWN_INTERVAL: double = 1.0
+    + {static} DEFAULT_STARBIT_MAX_SPAWN_INTERVAL: double = 3.0
+    - starbitMinSpawnInterval: double
+    - starbitMaxSpawnInterval: double
+    + getStarbitMinSpawnInterval(): double
+    + getStarbitMaxSpawnInterval(): double
   }
 
   SpawnIntervalStrategy <|.. RandomIntervalStrategy
-  StarFragmentSpawner o--> "1" SpawnIntervalStrategy : intervalStrategy
-  StarFragmentSpawner o--> "1" ObstacleCreator : creator
-  ObstacleCreator <|-- StarFragmentCreator
-  StarFragmentCreator ..> StarFragment : <<create>>
-  LevelModel o--> "0..1" StarFragmentSpawner : starFragmentSpawner
-  StarFragmentSpawner ..> LevelModel : spawnObstacle(model, ...)
+  StarbitSpawner o--> "1" SpawnIntervalStrategy : intervalStrategy
+  StarbitSpawner o--> "1" ObstacleCreator : creator
+  ObstacleCreator <|-- StarbitCreator
+  StarbitCreator ..> Starbit : <<create>>
+  LevelModel o--> "0..1" StarbitSpawner : starFragmentSpawner
+  StarbitSpawner ..> LevelModel : spawnObstacle(model, ...)
 
   note right of SpawnIntervalStrategy
     US-14 aggiungerà RainIntervalStrategy

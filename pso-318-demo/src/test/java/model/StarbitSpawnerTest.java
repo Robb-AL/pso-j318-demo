@@ -10,7 +10,7 @@ import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-class StarFragmentSpawnerTest {
+class StarbitSpawnerTest {
 
     private static final double TOLERANCE = 1e-6;
     private static final double GROUND_Y = 400.0;
@@ -26,7 +26,7 @@ class StarFragmentSpawnerTest {
     void setUp() {
         player = new Player(1000.0, 368.0, 32.0, 32.0);
         model = new LevelModel(player, GROUND_Y, 200.0, 300.0, 800.0);
-        creator = new StarFragmentCreator(-60.0, 140.0, GROUND_Y);
+        creator = new StarbitCreator(-60.0, 140.0, GROUND_Y);
     }
 
     /** Strategia finta che restituisce intervalli prefissati, per test deterministici. */
@@ -35,14 +35,14 @@ class StarFragmentSpawnerTest {
         return () -> queue.size() > 1 ? queue.poll() : queue.peek();
     }
 
-    private StarFragmentSpawner newSpawner(SpawnIntervalStrategy strategy) {
-        return new StarFragmentSpawner(creator, strategy, new Random(7),
+    private StarbitSpawner newSpawner(SpawnIntervalStrategy strategy) {
+        return new StarbitSpawner(creator, strategy, new Random(7),
                 FRAGMENT_SIZE, SPAWN_Y, HORIZONTAL_RANGE);
     }
 
     @Test
     void shouldNotSpawnBeforeIntervalHasElapsed() {
-        StarFragmentSpawner spawner = newSpawner(fixedIntervals(2.0));
+        StarbitSpawner spawner = newSpawner(fixedIntervals(2.0));
 
         spawner.update(model, 1.0);
         spawner.update(model, 0.9);
@@ -52,14 +52,14 @@ class StarFragmentSpawnerTest {
 
     @Test
     void shouldSpawnExactlyOneFragmentWhenIntervalElapses() {
-        StarFragmentSpawner spawner = newSpawner(fixedIntervals(2.0));
+        StarbitSpawner spawner = newSpawner(fixedIntervals(2.0));
 
         spawner.update(model, 1.0);
         spawner.update(model, 1.0);
 
         assertEquals(1, model.getObstacles().size());
         Obstacle spawned = model.getObstacles().get(0);
-        assertInstanceOf(StarFragment.class, spawned);
+        assertInstanceOf(Starbit.class, spawned);
         assertEquals(SPAWN_Y, spawned.getY(), TOLERANCE);
         assertEquals(FRAGMENT_SIZE, spawned.getWidth(), TOLERANCE);
         assertEquals(FRAGMENT_SIZE, spawned.getHeight(), TOLERANCE);
@@ -67,7 +67,7 @@ class StarFragmentSpawnerTest {
 
     @Test
     void shouldAskStrategyForNewIntervalAfterEachSpawn() {
-        StarFragmentSpawner spawner = newSpawner(fixedIntervals(1.0, 2.0, 0.5));
+        StarbitSpawner spawner = newSpawner(fixedIntervals(1.0, 2.0, 0.5));
 
         spawner.update(model, 1.0);   // t = 1.0 -> primo frammento, prossimo intervallo 2.0
         assertEquals(1, model.getObstacles().size());
@@ -83,7 +83,7 @@ class StarFragmentSpawnerTest {
 
     @Test
     void shouldSpawnMultipleFragmentsWhenDeltaCoversSeveralIntervals() {
-        StarFragmentSpawner spawner = newSpawner(fixedIntervals(1.0));
+        StarbitSpawner spawner = newSpawner(fixedIntervals(1.0));
 
         spawner.update(model, 3.0);
 
@@ -92,7 +92,7 @@ class StarFragmentSpawnerTest {
 
     @Test
     void shouldIgnoreNonPositiveDeltaTime() {
-        StarFragmentSpawner spawner = newSpawner(fixedIntervals(1.0));
+        StarbitSpawner spawner = newSpawner(fixedIntervals(1.0));
 
         spawner.update(model, 0.0);
         spawner.update(model, -5.0);
@@ -102,7 +102,7 @@ class StarFragmentSpawnerTest {
 
     @Test
     void shouldSpawnFragmentsNearPlayerAndInsideWorld() {
-        StarFragmentSpawner spawner = newSpawner(fixedIntervals(0.1));
+        StarbitSpawner spawner = newSpawner(fixedIntervals(0.1));
 
         spawner.update(model, 10.0);
 
@@ -118,7 +118,7 @@ class StarFragmentSpawnerTest {
     @Test
     void shouldClampSpawnPositionToWorldBounds() {
         player.setX(0.0);
-        StarFragmentSpawner spawner = newSpawner(fixedIntervals(0.1));
+        StarbitSpawner spawner = newSpawner(fixedIntervals(0.1));
 
         spawner.update(model, 10.0);
 
@@ -129,7 +129,7 @@ class StarFragmentSpawnerTest {
 
     @Test
     void shouldUseNewStrategyAfterItIsSwapped() {
-        StarFragmentSpawner spawner = newSpawner(fixedIntervals(1.0));
+        StarbitSpawner spawner = newSpawner(fixedIntervals(1.0));
 
         spawner.update(model, 1.0);   // primo frammento, prossimo intervallo 1.0
         spawner.setIntervalStrategy(fixedIntervals(5.0));
@@ -147,7 +147,7 @@ class StarFragmentSpawnerTest {
         double max = 3.0;
         double sessionLength = 120.0;
         double tick = 1.0 / 60.0;
-        StarFragmentSpawner spawner = newSpawner(new RandomIntervalStrategy(min, max, new Random(123)));
+        StarbitSpawner spawner = newSpawner(new RandomIntervalStrategy(min, max, new Random(123)));
 
         for (double t = 0.0; t < sessionLength; t += tick) {
             spawner.update(model, tick);
@@ -161,10 +161,10 @@ class StarFragmentSpawnerTest {
     @Test
     void shouldRejectNullCreatorOrStrategy() {
         assertThrows(IllegalArgumentException.class,
-                () -> new StarFragmentSpawner(null, fixedIntervals(1.0), new Random(1),
+                () -> new StarbitSpawner(null, fixedIntervals(1.0), new Random(1),
                         FRAGMENT_SIZE, SPAWN_Y, HORIZONTAL_RANGE));
         assertThrows(IllegalArgumentException.class,
-                () -> new StarFragmentSpawner(creator, null, new Random(1),
+                () -> new StarbitSpawner(creator, null, new Random(1),
                         FRAGMENT_SIZE, SPAWN_Y, HORIZONTAL_RANGE));
     }
 }

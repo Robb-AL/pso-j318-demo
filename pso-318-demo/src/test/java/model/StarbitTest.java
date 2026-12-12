@@ -4,17 +4,17 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
-class StarFragmentTest {
+class StarbitTest {
 
     private static final double TOLERANCE = 0.0001;
 
     private Player player;
-    private StarFragment fragment;
+    private Starbit fragment;
 
     @BeforeEach
     void setUp() {
         player = new Player(100.0, 368.0, 32.0, 32.0);
-        fragment = new StarFragment(100.0, 100.0, 16.0, 16.0, 20.0, 150.0, 400.0);
+        fragment = new Starbit(100.0, 100.0, 16.0, 16.0, 20.0, 150.0, 400.0);
     }
 
     @Test
@@ -46,7 +46,7 @@ class StarFragmentTest {
     @Test
     void shouldRemoveFragmentFromLevelModelAfterCollision() {
         LevelModel model = new LevelModel(player, 400.0, 200.0, 300.0, 800.0);
-        StarFragment fallingFragment = new StarFragment(100.0, 340.0, 16.0, 16.0, 0.0, 100.0, 400.0);
+        Starbit fallingFragment = new Starbit(100.0, 340.0, 16.0, 16.0, 0.0, 100.0, 400.0);
         model.addObstacle(fallingFragment);
 
         model.update(0.3);

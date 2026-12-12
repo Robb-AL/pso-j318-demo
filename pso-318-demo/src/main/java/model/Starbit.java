@@ -1,13 +1,13 @@
 package model;
 
-public class StarFragment extends Obstacle {
+public class Starbit extends Obstacle {
     private static final int CONTACT_DAMAGE = 1;
     private final double vx;
     private final double vy;
     private final double groundY;
 
-    public StarFragment(double x, double y, double width, double height,
-                        double vx, double vy, double groundY) {
+    public Starbit(double x, double y, double width, double height,
+                   double vx, double vy, double groundY) {
         super(x, y, width, height);
         this.vx = vx;
         this.vy = vy;
