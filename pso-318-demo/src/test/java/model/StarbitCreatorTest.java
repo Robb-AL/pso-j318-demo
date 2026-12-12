@@ -19,7 +19,7 @@ class StarbitCreatorTest {
     }
 
     @Test
-    void shouldCreateStarFragmentInstanceWithGivenBoundsAndVelocity() {
+    void shouldCreateStarbitInstanceWithGivenBoundsAndVelocity() {
         Obstacle obstacle = creator.createObstacle(250.0, 50.0, 16.0, 16.0);
 
         assertInstanceOf(Starbit.class, obstacle);
@@ -34,7 +34,7 @@ class StarbitCreatorTest {
     }
 
     @Test
-    void shouldSpawnStarFragmentIntoLevelModel() {
+    void shouldSpawnStarbitIntoLevelModel() {
         Obstacle spawned = creator.spawnObstacle(model, 250.0, 50.0, 16.0, 16.0);
 
         assertEquals(1, model.getObstacles().size());

@@ -50,10 +50,10 @@ public class GameConfigTest {
     }
 
     @Test
-    public void testLoadStarFragmentSpawnIntervals(@TempDir Path tempDir) throws IOException {
+    public void testLoadStarbitSpawnIntervals(@TempDir Path tempDir) throws IOException {
         File configFile = writeConfig(tempDir,
-                "starFragmentMinSpawnInterval=0.5",
-                "starFragmentMaxSpawnInterval=4.0");
+                "starbitMinSpawnInterval=0.5",
+                "starbitMaxSpawnInterval=4.0");
 
         GameConfig config = GameConfig.getInstance();
         config.loadFromFile(configFile.getAbsolutePath());
@@ -69,34 +69,34 @@ public class GameConfigTest {
         GameConfig config = GameConfig.getInstance();
         config.loadFromFile(configFile.getAbsolutePath());
 
-        assertEquals(GameConfig.DEFAULT_STAR_FRAGMENT_MIN_SPAWN_INTERVAL, config.getStarbitMinSpawnInterval(), 0.001);
-        assertEquals(GameConfig.DEFAULT_STAR_FRAGMENT_MAX_SPAWN_INTERVAL, config.getStarbitMaxSpawnInterval(), 0.001);
+        assertEquals(GameConfig.DEFAULT_STARBIT_MIN_SPAWN_INTERVAL, config.getStarbitMinSpawnInterval(), 0.001);
+        assertEquals(GameConfig.DEFAULT_STARBIT_MAX_SPAWN_INTERVAL, config.getStarbitMaxSpawnInterval(), 0.001);
     }
 
     @Test
     public void testMinGreaterThanMaxFallsBackToDefaults(@TempDir Path tempDir) throws IOException {
         File configFile = writeConfig(tempDir,
-                "starFragmentMinSpawnInterval=5.0",
-                "starFragmentMaxSpawnInterval=2.0");
+                "starbitMinSpawnInterval=5.0",
+                "starbitMaxSpawnInterval=2.0");
 
         GameConfig config = GameConfig.getInstance();
         config.loadFromFile(configFile.getAbsolutePath());
 
-        assertEquals(GameConfig.DEFAULT_STAR_FRAGMENT_MIN_SPAWN_INTERVAL, config.getStarbitMinSpawnInterval(), 0.001);
-        assertEquals(GameConfig.DEFAULT_STAR_FRAGMENT_MAX_SPAWN_INTERVAL, config.getStarbitMaxSpawnInterval(), 0.001);
+        assertEquals(GameConfig.DEFAULT_STARBIT_MIN_SPAWN_INTERVAL, config.getStarbitMinSpawnInterval(), 0.001);
+        assertEquals(GameConfig.DEFAULT_STARBIT_MAX_SPAWN_INTERVAL, config.getStarbitMaxSpawnInterval(), 0.001);
     }
 
     @Test
     public void testNonPositiveSpawnIntervalFallsBackToDefaults(@TempDir Path tempDir) throws IOException {
         File configFile = writeConfig(tempDir,
-                "starFragmentMinSpawnInterval=0",
-                "starFragmentMaxSpawnInterval=3.0");
+                "starbitMinSpawnInterval=0",
+                "starbitMaxSpawnInterval=3.0");
 
         GameConfig config = GameConfig.getInstance();
         config.loadFromFile(configFile.getAbsolutePath());
 
-        assertEquals(GameConfig.DEFAULT_STAR_FRAGMENT_MIN_SPAWN_INTERVAL, config.getStarbitMinSpawnInterval(), 0.001);
-        assertEquals(GameConfig.DEFAULT_STAR_FRAGMENT_MAX_SPAWN_INTERVAL, config.getStarbitMaxSpawnInterval(), 0.001);
+        assertEquals(GameConfig.DEFAULT_STARBIT_MIN_SPAWN_INTERVAL, config.getStarbitMinSpawnInterval(), 0.001);
+        assertEquals(GameConfig.DEFAULT_STARBIT_MAX_SPAWN_INTERVAL, config.getStarbitMaxSpawnInterval(), 0.001);
     }
 
     @Test
@@ -109,7 +109,7 @@ public class GameConfigTest {
         try (java.io.FileInputStream fis = new java.io.FileInputStream(configFile)) {
             props.load(fis);
         }
-        assertEquals(String.valueOf(GameConfig.DEFAULT_STAR_FRAGMENT_MIN_SPAWN_INTERVAL), props.getProperty("starbitMinSpawnInterval"));
-        assertEquals(String.valueOf(GameConfig.DEFAULT_STAR_FRAGMENT_MAX_SPAWN_INTERVAL), props.getProperty("starbitMaxSpawnInterval"));
+        assertEquals(String.valueOf(GameConfig.DEFAULT_STARBIT_MIN_SPAWN_INTERVAL), props.getProperty("starbitMinSpawnInterval"));
+        assertEquals(String.valueOf(GameConfig.DEFAULT_STARBIT_MAX_SPAWN_INTERVAL), props.getProperty("starbitMaxSpawnInterval"));
     }
 }

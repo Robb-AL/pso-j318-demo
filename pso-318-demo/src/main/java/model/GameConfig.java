@@ -12,8 +12,8 @@ public class GameConfig {
     public static final int DEFAULT_INITIAL_HEALTH = 4;
     public static final int DEFAULT_INITIAL_STARBITS = 0;
     public static final double DEFAULT_STARBIT_RAIN_FREQUENCY = 2.0;
-    public static final double DEFAULT_STAR_FRAGMENT_MIN_SPAWN_INTERVAL = 1.0; // NUOVO
-    public static final double DEFAULT_STAR_FRAGMENT_MAX_SPAWN_INTERVAL = 3.0; // NUOVO
+    public static final double DEFAULT_STARBIT_MIN_SPAWN_INTERVAL = 0.1; // NUOVO
+    public static final double DEFAULT_STARBIT_MAX_SPAWN_INTERVAL = 0.3; // NUOVO
 
     private int initialHealth;
     private int initialStarbits;
@@ -36,8 +36,8 @@ public class GameConfig {
         this.initialHealth = DEFAULT_INITIAL_HEALTH;
         this.initialStarbits = DEFAULT_INITIAL_STARBITS;
         this.starbitRainFrequency = DEFAULT_STARBIT_RAIN_FREQUENCY;
-        this.starbitMinSpawnInterval = DEFAULT_STAR_FRAGMENT_MIN_SPAWN_INTERVAL; // NUOVO
-        this.starbitMaxSpawnInterval = DEFAULT_STAR_FRAGMENT_MAX_SPAWN_INTERVAL; // NUOVO
+        this.starbitMinSpawnInterval = DEFAULT_STARBIT_MIN_SPAWN_INTERVAL; // NUOVO
+        this.starbitMaxSpawnInterval = DEFAULT_STARBIT_MAX_SPAWN_INTERVAL; // NUOVO
     }
 
     private void createDefaultFile(File file) throws IOException {
@@ -45,8 +45,8 @@ public class GameConfig {
         props.setProperty("initialHealth", String.valueOf(DEFAULT_INITIAL_HEALTH));
         props.setProperty("initialStarbits", String.valueOf(DEFAULT_INITIAL_STARBITS));
         props.setProperty("starbitRainFrequency", String.valueOf(DEFAULT_STARBIT_RAIN_FREQUENCY));
-        props.setProperty("starbitMinSpawnInterval", String.valueOf(DEFAULT_STAR_FRAGMENT_MIN_SPAWN_INTERVAL)); // NUOVO
-        props.setProperty("starbitMaxSpawnInterval", String.valueOf(DEFAULT_STAR_FRAGMENT_MAX_SPAWN_INTERVAL)); // NUOVO
+        props.setProperty("starbitMinSpawnInterval", String.valueOf(DEFAULT_STARBIT_MIN_SPAWN_INTERVAL)); // NUOVO
+        props.setProperty("starbitMaxSpawnInterval", String.valueOf(DEFAULT_STARBIT_MAX_SPAWN_INTERVAL)); // NUOVO
 
         try (FileOutputStream fos = new FileOutputStream(file)) {
             props.store(fos, "Configurazione parametri di bilanciamento del gioco");
@@ -95,10 +95,10 @@ public class GameConfig {
             // La coppia viene accettata solo se 0 < min <= max, altrimenti restano i default.
             double parsedMin = props.containsKey("starbitMinSpawnInterval")
                     ? Double.parseDouble(props.getProperty("starbitMinSpawnInterval").trim())
-                    : DEFAULT_STAR_FRAGMENT_MIN_SPAWN_INTERVAL;
+                    : DEFAULT_STARBIT_MIN_SPAWN_INTERVAL;
             double parsedMax = props.containsKey("starbitMaxSpawnInterval")
                     ? Double.parseDouble(props.getProperty("starbitMaxSpawnInterval").trim())
-                    : DEFAULT_STAR_FRAGMENT_MAX_SPAWN_INTERVAL;
+                    : DEFAULT_STARBIT_MAX_SPAWN_INTERVAL;
             if (parsedMin > 0.0 && parsedMax >= parsedMin) {
                 this.starbitMinSpawnInterval = parsedMin;
                 this.starbitMaxSpawnInterval = parsedMax;

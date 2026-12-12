@@ -54,7 +54,7 @@ package "model" {
   }
 
   class LevelModel {
-    - starFragmentSpawner: StarbitSpawner
+    - starbitSpawner: StarbitSpawner
     + setStarbitSpawner(spawner: StarbitSpawner): void
     + getStarbitSpawner(): StarbitSpawner
     ~ updatePlaying(deltaTime: double): void
@@ -74,7 +74,7 @@ package "model" {
   StarbitSpawner o--> "1" ObstacleCreator : creator
   ObstacleCreator <|-- StarbitCreator
   StarbitCreator ..> Starbit : <<create>>
-  LevelModel o--> "0..1" StarbitSpawner : starFragmentSpawner
+  LevelModel o--> "0..1" StarbitSpawner : starbitSpawner
   StarbitSpawner ..> LevelModel : spawnObstacle(model, ...)
 
   note right of SpawnIntervalStrategy
