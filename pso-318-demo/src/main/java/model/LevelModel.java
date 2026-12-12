@@ -152,12 +152,12 @@ public class LevelModel {
         obstacles.removeIf(Obstacle::isRemoved);
     }
 
-    public StarbitSpawner getStarFragmentSpawner() {
+    public StarbitSpawner getStarbitSpawner() {
         return starbitSpawner;
     }
 
 
-    public void setStarFragmentSpawner(StarbitSpawner starbitSpawner) {
+    public void setStarbitSpawner(StarbitSpawner starbitSpawner) {
         this.starbitSpawner = starbitSpawner;
     }
 

@@ -176,7 +176,7 @@ class LevelModelTest {
 
     @Test
     void shouldHaveNoStarFragmentSpawnerByDefault() {
-        assertNull(model.getStarFragmentSpawner());
+        assertNull(model.getStarbitSpawner());
         model.update(5.0);
         assertTrue(model.getObstacles().isEmpty());
     }
@@ -184,9 +184,9 @@ class LevelModelTest {
     @Test
     void shouldSpawnStarFragmentsDuringPlay() {
         StarbitSpawner spawner = newFixedSpawner(1.0);
-        model.setStarFragmentSpawner(spawner);
+        model.setStarbitSpawner(spawner);
 
-        assertSame(spawner, model.getStarFragmentSpawner());
+        assertSame(spawner, model.getStarbitSpawner());
 
         model.update(0.5);
         assertTrue(model.getObstacles().isEmpty());
@@ -198,7 +198,7 @@ class LevelModelTest {
 
     @Test
     void shouldNotSpawnStarFragmentsWhilePaused() {
-        model.setStarFragmentSpawner(newFixedSpawner(1.0));
+        model.setStarbitSpawner(newFixedSpawner(1.0));
 
         model.pause();
         model.update(5.0);

@@ -120,7 +120,7 @@ public class Main {
               config.getStarbitMaxSpawnInterval(),
               random );
 
-     model.setStarFragmentSpawner(new StarbitSpawner(
+     model.setStarbitSpawner(new StarbitSpawner(
              fragmentCreator, fragmentIntervals, random, fragmentSize, 40.0, WINDOW_WIDTH / 2.0));
 
 
