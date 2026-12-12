@@ -54,7 +54,7 @@ public class StarbitSpawner {
         elapsedTime += deltaTime;
         while (elapsedTime >= nextInterval) {
             elapsedTime -= nextInterval;
-            spawnFragment(model);
+            spawnStarbit(model);
             nextInterval = intervalStrategy.nextInterval();
         }
     }
@@ -78,7 +78,7 @@ public class StarbitSpawner {
         return nextInterval;
     }
 
-    private void spawnFragment(LevelModel model) {
+    private void spawnStarbit(LevelModel model) {
         double playerX = model.getPlayer().getX();
         double offset = (random.nextDouble() * 2.0 - 1.0) * horizontalRange;
         double maxX = model.getWorldWidth() - starbitSize;

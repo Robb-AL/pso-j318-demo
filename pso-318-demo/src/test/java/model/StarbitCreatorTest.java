@@ -28,9 +28,9 @@ class StarbitCreatorTest {
         assertEquals(16.0, obstacle.getWidth(), TOLERANCE);
         assertEquals(16.0, obstacle.getHeight(), TOLERANCE);
 
-        Starbit fragment = (Starbit) obstacle;
-        assertEquals(20.0, fragment.getVx(), TOLERANCE);
-        assertEquals(150.0, fragment.getVy(), TOLERANCE);
+        Starbit starbit = (Starbit) obstacle;
+        assertEquals(20.0, starbit.getVx(), TOLERANCE);
+        assertEquals(150.0, starbit.getVy(), TOLERANCE);
     }
 
     @Test

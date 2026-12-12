@@ -108,20 +108,20 @@ public class Main {
     double geyserHeight = 48.0;
     geyserCreator.spawnObstacle(model, 550.0, GROUND_Y - geyserHeight, geyserWidth, geyserHeight);
 
-    ObstacleCreator fragmentCreator = new StarbitCreator(-60.0, 140.0, GROUND_Y);
-    double fragmentSize = 18.0;
-    fragmentCreator.spawnObstacle(model, 500.0, 40.0, fragmentSize, fragmentSize);
+    ObstacleCreator starbitCreator = new StarbitCreator(-60.0, 140.0, GROUND_Y);
+    double starbitSize = 18.0;
+    starbitCreator.spawnObstacle(model, 500.0, 40.0, starbitSize, starbitSize);
 
     // i frammenti continuano a cadere a intervalli variabili, entro i limiti di config.properties
 
      Random random = new Random();
-     SpawnIntervalStrategy fragmentIntervals = new RandomIntervalStrategy(
+     SpawnIntervalStrategy starbitIntervals = new RandomIntervalStrategy(
               config.getStarbitMinSpawnInterval(),
               config.getStarbitMaxSpawnInterval(),
               random );
 
      model.setStarbitSpawner(new StarbitSpawner(
-             fragmentCreator, fragmentIntervals, random, fragmentSize, 40.0, WINDOW_WIDTH / 2.0));
+             starbitCreator, starbitIntervals, random, starbitSize, 40.0, WINDOW_WIDTH / 2.0));
 
 
 

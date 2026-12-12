@@ -50,20 +50,20 @@ class PauseStateTest {
     }
 
     @Test
-    void shouldFreezeEntityTimersAndFallingFragmentsWhenPaused() {
+    void shouldFreezeEntityTimersAndFallingStarbitsWhenPaused() {
         // Geyser inizialmente inattivo con durata fase 1.0s
         Geyser geyser = new Geyser(200.0, 360.0, 32.0, 40.0, 1.0, 1.0, false);
         // Frammento di stella in caduta libera
-        Starbit fragment = new Starbit(250.0, 100.0, 16.0, 16.0, 20.0, 150.0, 400.0);
+        Starbit starbit = new Starbit(250.0, 100.0, 16.0, 16.0, 20.0, 150.0, 400.0);
         model.addObstacle(geyser);
-        model.addObstacle(fragment);
+        model.addObstacle(starbit);
 
         model.pause();
         model.update(1.5); // Supererebbe il timer di 1.0s del geyser e sposterebbe il frammento
 
         assertFalse(geyser.isActive());
-        assertEquals(250.0, fragment.getX(), TOLERANCE);
-        assertEquals(100.0, fragment.getY(), TOLERANCE);
+        assertEquals(250.0, starbit.getX(), TOLERANCE);
+        assertEquals(100.0, starbit.getY(), TOLERANCE);
     }
 
     @Test

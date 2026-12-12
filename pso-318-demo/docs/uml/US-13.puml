@@ -26,16 +26,16 @@ package "model" {
     - creator: ObstacleCreator
     - intervalStrategy: SpawnIntervalStrategy
     - random: Random
-    - fragmentSize: double
+    - starbitSize: double
     - spawnY: double
     - horizontalRange: double
     - elapsedTime: double
     - nextInterval: double
-    + StarbitSpawner(creator: ObstacleCreator, intervalStrategy: SpawnIntervalStrategy, random: Random, fragmentSize: double, spawnY: double, horizontalRange: double)
+    + StarbitSpawner(creator: ObstacleCreator, intervalStrategy: SpawnIntervalStrategy, random: Random, starbitSize: double, spawnY: double, horizontalRange: double)
     + update(model: LevelModel, deltaTime: double): void
     + setIntervalStrategy(intervalStrategy: SpawnIntervalStrategy): void
     + getNextInterval(): double
-    - spawnFragment(model: LevelModel): void
+    - spawnStarbit(model: LevelModel): void
   }
 
   abstract class ObstacleCreator <<Creator>> {

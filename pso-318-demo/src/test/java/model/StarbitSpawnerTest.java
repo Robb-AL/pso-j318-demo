@@ -14,7 +14,7 @@ class StarbitSpawnerTest {
 
     private static final double TOLERANCE = 1e-6;
     private static final double GROUND_Y = 400.0;
-    private static final double FRAGMENT_SIZE = 18.0;
+    private static final double STARBIT_SIZE = 18.0;
     private static final double SPAWN_Y = 40.0;
     private static final double HORIZONTAL_RANGE = 400.0;
 
@@ -37,7 +37,7 @@ class StarbitSpawnerTest {
 
     private StarbitSpawner newSpawner(SpawnIntervalStrategy strategy) {
         return new StarbitSpawner(creator, strategy, new Random(7),
-                FRAGMENT_SIZE, SPAWN_Y, HORIZONTAL_RANGE);
+                STARBIT_SIZE, SPAWN_Y, HORIZONTAL_RANGE);
     }
 
     @Test
@@ -51,7 +51,7 @@ class StarbitSpawnerTest {
     }
 
     @Test
-    void shouldSpawnExactlyOneFragmentWhenIntervalElapses() {
+    void shouldSpawnExactlyOneStarbitWhenIntervalElapses() {
         StarbitSpawner spawner = newSpawner(fixedIntervals(2.0));
 
         spawner.update(model, 1.0);
@@ -61,8 +61,8 @@ class StarbitSpawnerTest {
         Obstacle spawned = model.getObstacles().get(0);
         assertInstanceOf(Starbit.class, spawned);
         assertEquals(SPAWN_Y, spawned.getY(), TOLERANCE);
-        assertEquals(FRAGMENT_SIZE, spawned.getWidth(), TOLERANCE);
-        assertEquals(FRAGMENT_SIZE, spawned.getHeight(), TOLERANCE);
+        assertEquals(STARBIT_SIZE, spawned.getWidth(), TOLERANCE);
+        assertEquals(STARBIT_SIZE, spawned.getHeight(), TOLERANCE);
     }
 
     @Test
@@ -82,7 +82,7 @@ class StarbitSpawnerTest {
     }
 
     @Test
-    void shouldSpawnMultipleFragmentsWhenDeltaCoversSeveralIntervals() {
+    void shouldSpawnMultipleStarbitsWhenDeltaCoversSeveralIntervals() {
         StarbitSpawner spawner = newSpawner(fixedIntervals(1.0));
 
         spawner.update(model, 3.0);
@@ -101,7 +101,7 @@ class StarbitSpawnerTest {
     }
 
     @Test
-    void shouldSpawnFragmentsNearPlayerAndInsideWorld() {
+    void shouldSpawnStarbitsNearPlayerAndInsideWorld() {
         StarbitSpawner spawner = newSpawner(fixedIntervals(0.1));
 
         spawner.update(model, 10.0);
@@ -111,7 +111,7 @@ class StarbitSpawnerTest {
             assertTrue(obstacle.getX() >= player.getX() - HORIZONTAL_RANGE - TOLERANCE);
             assertTrue(obstacle.getX() <= player.getX() + HORIZONTAL_RANGE + TOLERANCE);
             assertTrue(obstacle.getX() >= 0.0);
-            assertTrue(obstacle.getX() <= model.getWorldWidth() - FRAGMENT_SIZE);
+            assertTrue(obstacle.getX() <= model.getWorldWidth() - STARBIT_SIZE);
         }
     }
 
@@ -162,9 +162,9 @@ class StarbitSpawnerTest {
     void shouldRejectNullCreatorOrStrategy() {
         assertThrows(IllegalArgumentException.class,
                 () -> new StarbitSpawner(null, fixedIntervals(1.0), new Random(1),
-                        FRAGMENT_SIZE, SPAWN_Y, HORIZONTAL_RANGE));
+                        STARBIT_SIZE, SPAWN_Y, HORIZONTAL_RANGE));
         assertThrows(IllegalArgumentException.class,
                 () -> new StarbitSpawner(creator, null, new Random(1),
-                        FRAGMENT_SIZE, SPAWN_Y, HORIZONTAL_RANGE));
+                        STARBIT_SIZE, SPAWN_Y, HORIZONTAL_RANGE));
     }
 }
