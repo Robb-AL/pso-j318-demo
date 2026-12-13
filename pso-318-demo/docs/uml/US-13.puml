@@ -61,10 +61,12 @@ package "model" {
   }
 
   class GameConfig <<Singleton>> {
-    + {static} DEFAULT_STARBIT_MIN_SPAWN_INTERVAL: double = 1.0
-    + {static} DEFAULT_STARBIT_MAX_SPAWN_INTERVAL: double = 3.0
-    - starbitMinSpawnInterval: double
-    - starbitMaxSpawnInterval: double
+    + {static} DEFAULT_STARBIT_MIN_SPAWN_FREQUENCY: double = 3.33
+    + {static} DEFAULT_STARBIT_MAX_SPAWN_FREQUENCY: double = 10.0
+    - starbitMinSpawnFrequency: double
+    - starbitMaxSpawnFrequency: double
+    + getStarbitMinSpawnFrequency(): double
+    + getStarbitMaxSpawnFrequency(): double
     + getStarbitMinSpawnInterval(): double
     + getStarbitMaxSpawnInterval(): double
   }
@@ -81,6 +83,12 @@ package "model" {
     US-14 aggiungerà RainIntervalStrategy
     (intervalli più brevi durante la pioggia),
     scambiata a runtime con setIntervalStrategy().
+  end note
+
+  note right of GameConfig
+    Frequenze in frammenti al secondo (config.properties).
+    Intervallo minimo = 1 / frequenza massima,
+    intervallo massimo = 1 / frequenza minima.
   end note
 
   note bottom of LevelModel

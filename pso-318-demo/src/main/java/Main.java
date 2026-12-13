@@ -112,7 +112,8 @@ public class Main {
     double starbitSize = 18.0;
     starbitCreator.spawnObstacle(model, 500.0, 40.0, starbitSize, starbitSize);
 
-    // i frammenti continuano a cadere a intervalli variabili, entro i limiti di config.properties
+    // i frammenti continuano a cadere con frequenza variabile, entro i limiti di config.properties
+    // (frammenti al secondo, convertiti da GameConfig in intervalli per la strategia)
 
      Random random = new Random();
      SpawnIntervalStrategy starbitIntervals = new RandomIntervalStrategy(
