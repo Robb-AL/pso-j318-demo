@@ -12,14 +12,15 @@ public class GameConfig {
     public static final int DEFAULT_INITIAL_HEALTH = 4;
     public static final int DEFAULT_INITIAL_STARBITS = 0;
     public static final double DEFAULT_STARBIT_RAIN_FREQUENCY = 2.0;
-    public static final double DEFAULT_STARBIT_MIN_SPAWN_INTERVAL = 0.1; // NUOVO
-    public static final double DEFAULT_STARBIT_MAX_SPAWN_INTERVAL = 0.3; // NUOVO
+    // US-13: frequenze di caduta in frammenti al secondo (valori più alti = più frammenti)
+    public static final double DEFAULT_STARBIT_MIN_SPAWN_FREQUENCY = 3.33;
+    public static final double DEFAULT_STARBIT_MAX_SPAWN_FREQUENCY = 10.0;
 
     private int initialHealth;
     private int initialStarbits;
     private double starbitRainFrequency;
-    private double starbitMinSpawnInterval; // NUOVO
-    private double starbitMaxSpawnInterval; // NUOVO
+    private double starbitMinSpawnFrequency;
+    private double starbitMaxSpawnFrequency;
 
     private GameConfig() {
         resetToDefaults();
@@ -36,8 +37,8 @@ public class GameConfig {
         this.initialHealth = DEFAULT_INITIAL_HEALTH;
         this.initialStarbits = DEFAULT_INITIAL_STARBITS;
         this.starbitRainFrequency = DEFAULT_STARBIT_RAIN_FREQUENCY;
-        this.starbitMinSpawnInterval = DEFAULT_STARBIT_MIN_SPAWN_INTERVAL; // NUOVO
-        this.starbitMaxSpawnInterval = DEFAULT_STARBIT_MAX_SPAWN_INTERVAL; // NUOVO
+        this.starbitMinSpawnFrequency = DEFAULT_STARBIT_MIN_SPAWN_FREQUENCY;
+        this.starbitMaxSpawnFrequency = DEFAULT_STARBIT_MAX_SPAWN_FREQUENCY;
     }
 
     private void createDefaultFile(File file) throws IOException {
@@ -45,8 +46,8 @@ public class GameConfig {
         props.setProperty("initialHealth", String.valueOf(DEFAULT_INITIAL_HEALTH));
         props.setProperty("initialStarbits", String.valueOf(DEFAULT_INITIAL_STARBITS));
         props.setProperty("starbitRainFrequency", String.valueOf(DEFAULT_STARBIT_RAIN_FREQUENCY));
-        props.setProperty("starbitMinSpawnInterval", String.valueOf(DEFAULT_STARBIT_MIN_SPAWN_INTERVAL)); // NUOVO
-        props.setProperty("starbitMaxSpawnInterval", String.valueOf(DEFAULT_STARBIT_MAX_SPAWN_INTERVAL)); // NUOVO
+        props.setProperty("starbitMinSpawnFrequency", String.valueOf(DEFAULT_STARBIT_MIN_SPAWN_FREQUENCY));
+        props.setProperty("starbitMaxSpawnFrequency", String.valueOf(DEFAULT_STARBIT_MAX_SPAWN_FREQUENCY));
 
         try (FileOutputStream fos = new FileOutputStream(file)) {
             props.store(fos, "Configurazione parametri di bilanciamento del gioco");
@@ -91,17 +92,17 @@ public class GameConfig {
                 }
             }
 
-            // intervalli di comparsa dei frammenti di stelle (US-13).
+            // frequenze di caduta dei frammenti di stelle (US-13), in frammenti al secondo.
             // La coppia viene accettata solo se 0 < min <= max, altrimenti restano i default.
-            double parsedMin = props.containsKey("starbitMinSpawnInterval")
-                    ? Double.parseDouble(props.getProperty("starbitMinSpawnInterval").trim())
-                    : DEFAULT_STARBIT_MIN_SPAWN_INTERVAL;
-            double parsedMax = props.containsKey("starbitMaxSpawnInterval")
-                    ? Double.parseDouble(props.getProperty("starbitMaxSpawnInterval").trim())
-                    : DEFAULT_STARBIT_MAX_SPAWN_INTERVAL;
+            double parsedMin = props.containsKey("starbitMinSpawnFrequency")
+                    ? Double.parseDouble(props.getProperty("starbitMinSpawnFrequency").trim())
+                    : DEFAULT_STARBIT_MIN_SPAWN_FREQUENCY;
+            double parsedMax = props.containsKey("starbitMaxSpawnFrequency")
+                    ? Double.parseDouble(props.getProperty("starbitMaxSpawnFrequency").trim())
+                    : DEFAULT_STARBIT_MAX_SPAWN_FREQUENCY;
             if (parsedMin > 0.0 && parsedMax >= parsedMin) {
-                this.starbitMinSpawnInterval = parsedMin;
-                this.starbitMaxSpawnInterval = parsedMax;
+                this.starbitMinSpawnFrequency = parsedMin;
+                this.starbitMaxSpawnFrequency = parsedMax;
             }
         } catch (NumberFormatException e) {
             throw new IOException("Formato numerico non valido nel file di configurazione: " + filePath, e);
@@ -120,11 +121,25 @@ public class GameConfig {
         return starbitRainFrequency;
     }
 
-    public double getStarbitMinSpawnInterval() { // NUOVO
-        return starbitMinSpawnInterval;
+    public double getStarbitMinSpawnFrequency() {
+        return starbitMinSpawnFrequency;
     }
 
-    public double getStarbitMaxSpawnInterval() { // NUOVO
-        return starbitMaxSpawnInterval;
+    public double getStarbitMaxSpawnFrequency() {
+        return starbitMaxSpawnFrequency;
+    }
+
+    /**
+     * Intervallo più breve tra due frammenti, in secondi: corrisponde alla frequenza massima.
+     */
+    public double getStarbitMinSpawnInterval() {
+        return 1.0 / starbitMaxSpawnFrequency;
+    }
+
+    /**
+     * Intervallo più lungo tra due frammenti, in secondi: corrisponde alla frequenza minima.
+     */
+    public double getStarbitMaxSpawnInterval() {
+        return 1.0 / starbitMinSpawnFrequency;
     }
 }
