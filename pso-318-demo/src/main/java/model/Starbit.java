@@ -22,6 +22,22 @@ public class Starbit extends Obstacle {
         return vy;
     }
 
+    public double getGroundY() {
+        return groundY;
+    }
+
+    // --- US-15: stub per la fase rossa ---
+    public StarbitState getState() {
+        return null;
+    }
+
+    public void setState(StarbitState state) {
+    }
+
+    public boolean isCollectible() {
+        return false;
+    }
+
     @Override
     public void update(double deltaTime) {
         if (deltaTime <= 0.0 || isRemoved() || getY() + getHeight() >= groundY) {
