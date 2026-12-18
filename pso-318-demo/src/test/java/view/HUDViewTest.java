@@ -70,4 +70,14 @@ public class HUDViewTest {
         assertEquals("NECESSARI  ◆ 25",
                 ((JLabel) hud.getComponent(3)).getText());
     }
+    @Test
+    void shouldUpdateLivesWhenPlayerCollectsExtraLife() {
+        player.addLife(1);
+
+        model.update(0.1);
+
+        assertEquals("VITE  x6",
+                ((JLabel) hud.getComponent(1)).getText());
+    }
+
 }

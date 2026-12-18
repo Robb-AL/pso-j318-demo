@@ -2,6 +2,8 @@ import controller.GameController;
 import controller.InputHandler;
 
 import model.CarnivorousPlantCreator;
+import model.CollectibleCreator;
+import model.ExtraLifeCreator;
 import model.GeyserCreator;
 import model.LevelModel;
 import model.GameConfig;
@@ -122,9 +124,12 @@ public class Main {
     double fragmentSize = 18.0;
     fragmentCreator.spawnObstacle(model, 500.0, 40.0, fragmentSize, fragmentSize);
 
+      CollectibleCreator extraLifeCreator = new ExtraLifeCreator();
+      double lifeSize = 24.0;
+      extraLifeCreator.spawnCollectible(model, 430.0, GROUND_Y - lifeSize, lifeSize, lifeSize);
 
 
-        GameController controller = new GameController(model, navigator);
+      GameController controller = new GameController(model, navigator);
         GameView view = new GameView(model, WINDOW_WIDTH, WINDOW_HEIGHT);
         HUDView hudView = new HUDView(model);
         view.setHudView(hudView);
