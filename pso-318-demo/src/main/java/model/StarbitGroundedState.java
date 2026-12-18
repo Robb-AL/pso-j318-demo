@@ -1,23 +1,27 @@
 package model;
 
 public class StarbitGroundedState implements StarbitState {
+    private double elapsed = 0.0;
 
     @Override
     public void update(Starbit starbit, double deltaTime) {
-        // stub fase rossa
+        elapsed += deltaTime;
+        if (elapsed >= 10.0) {
+            starbit.markRemoved();
+        }
     }
 
     @Override
     public void onPlayerContact(Starbit starbit, Player player) {
-        // stub fase rossa
+        // a terra non fa danno
     }
 
     @Override
     public boolean isCollectible() {
-        return false;
+        return true;
     }
 
     public double getElapsed() {
-        return 0.0;
+        return elapsed;
     }
 }
