@@ -126,4 +126,24 @@ public class PlayerTest {
         player.takeDamage(-2);
         assertEquals(4, player.getHealth());
     }
+    @Test
+    void shouldIncreaseLivesByOneWhenAddingLife() {
+        player.addLife(1);
+        assertEquals(6, player.getLives());
+    }
+
+    @Test
+    void shouldCapLivesAtNinetyNine() {
+        Player richPlayer = new Player(100.0, 200.0, 32.0, 32.0, 99, 4, 0);
+        richPlayer.addLife(1);
+        assertEquals(99, richPlayer.getLives());
+    }
+
+    @Test
+    void shouldIgnoreNonPositiveLifeAddition() {
+        player.addLife(0);
+        player.addLife(-1);
+        assertEquals(5, player.getLives());
+    }
+
 }
