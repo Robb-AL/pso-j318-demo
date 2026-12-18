@@ -1,5 +1,11 @@
 package model;
 
+import java.util.Objects;
+
+/**
+ * Context del pattern State (US-15): parte in caduta e delega update e contatto
+ * allo stato corrente.
+ */
 public class Starbit extends Obstacle {
     private final double vx;
     private final double vy;
@@ -31,7 +37,7 @@ public class Starbit extends Obstacle {
     }
 
     public void setState(StarbitState state) {
-        this.state = state;
+        this.state = Objects.requireNonNull(state, "state");
     }
 
     public boolean isCollectible() {

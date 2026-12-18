@@ -42,6 +42,7 @@ class StarbitFallingState <<ConcreteState>> {
   + onPlayerContact(starbit : Starbit, player : Player) : void
   + isCollectible() : boolean
   - hasLanded(starbit : Starbit, nextY : double) : boolean
+  - landOnGround(starbit : Starbit) : void
 }
 
 class StarbitGroundedState <<ConcreteState>> {

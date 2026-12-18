@@ -1,19 +1,25 @@
 package model;
 
+/**
+ * Stato "a terra" dello starbit (US-15): non si muove, non fa danno, è collezionabile
+ * (la raccolta arriva con la US-16) e sparisce dopo {@link #LIFETIME_SECONDS} secondi.
+ */
 public class StarbitGroundedState implements StarbitState {
+    private static final double LIFETIME_SECONDS = 10.0;
+
     private double elapsed = 0.0;
 
     @Override
     public void update(Starbit starbit, double deltaTime) {
         elapsed += deltaTime;
-        if (elapsed >= 10.0) {
+        if (elapsed >= LIFETIME_SECONDS) {
             starbit.markRemoved();
         }
     }
 
     @Override
     public void onPlayerContact(Starbit starbit, Player player) {
-        // a terra non fa danno
+        // A terra non fa danno. US-16: qui avverrà la raccolta.
     }
 
     @Override
