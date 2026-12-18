@@ -1,0 +1,69 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+skinparam nodesep 50
+skinparam ranksep 60
+
+package model {
+
+  class Player {
+    + {static} MAX_LIVES : int = 99
+    - lives : int
+    - health : int
+    - starbits : int
+    + getLives() : int
+    + addLife(amount : int) : void
+  }
+
+  class LevelModel {
+    - player : Player
+    - collectibles : List<Collectible>
+    + addCollectible(collectible : Collectible) : void
+    + getCollectibles() : List<Collectible>
+    + resolveCollectibleCollisions() : void
+    ~ updatePlaying(deltaTime : double) : void
+  }
+
+  abstract class Collectible {
+    - x : double
+    - y : double
+    - width : double
+    - height : double
+    - collected : boolean
+    # Collectible(x : double, y : double, width : double, height : double)
+    + {abstract} onPlayerCollect(player : Player) : void
+    + intersects(player : Player) : boolean
+    + getX() : double
+    + getY() : double
+    + getWidth() : double
+    + getHeight() : double
+    + isCollected() : boolean
+    # markCollected() : void
+  }
+
+  class ExtraLife {
+    - {static} LIFE_BONUS : int = 1
+    + ExtraLife(x : double, y : double, width : double, height : double)
+    + onPlayerCollect(player : Player) : void
+  }
+
+  abstract class CollectibleCreator {
+    # {abstract} createCollectible(x : double, y : double, width : double, height : double) : Collectible
+    + spawnCollectible(model : LevelModel, x : double, y : double, width : double, height : double) : Collectible
+  }
+
+  class ExtraLifeCreator {
+    # createCollectible(x : double, y : double, width : double, height : double) : Collectible
+  }
+
+  ' Disposizione senza intrecci di frecce
+  Player <-right- LevelModel : -player
+  LevelModel o-right-> "*" Collectible : -collectibles
+  Collectible <|-- ExtraLife
+
+  LevelModel <.. CollectibleCreator : <<uses>>
+  Collectible <.. CollectibleCreator : <<creates>>
+  CollectibleCreator <|-- ExtraLifeCreator
+  ExtraLife <.. ExtraLifeCreator : <<creates>>
+}
+@enduml
