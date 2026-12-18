@@ -1,0 +1,87 @@
+@startuml US-15
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam nodesep 50
+skinparam ranksep 45
+
+abstract class Obstacle {
+  ...
+  + {abstract} onPlayerContact(player : Player) : void
+  + update(deltaTime : double) : void
+  # setX(x : double) : void
+  # setY(y : double) : void
+  # markRemoved() : void
+  ...
+}
+
+class Starbit <<Context>> {
+  - vx : double
+  - vy : double
+  - groundY : double
+  - state : StarbitState
+  + Starbit(x, y, width, height, vx, vy, groundY : double)
+  + getVx() : double
+  + getVy() : double
+  + getGroundY() : double
+  + getState() : StarbitState
+  + setState(state : StarbitState) : void
+  + isCollectible() : boolean
+  + update(deltaTime : double) : void
+  + onPlayerContact(player : Player) : void
+}
+
+interface StarbitState <<State>> {
+  + update(starbit : Starbit, deltaTime : double) : void
+  + onPlayerContact(starbit : Starbit, player : Player) : void
+  + isCollectible() : boolean
+}
+
+class StarbitFallingState <<ConcreteState>> {
+  - {static} CONTACT_DAMAGE : int = 1
+  + update(starbit : Starbit, deltaTime : double) : void
+  + onPlayerContact(starbit : Starbit, player : Player) : void
+  + isCollectible() : boolean
+  - hasLanded(starbit : Starbit, nextY : double) : boolean
+}
+
+class StarbitGroundedState <<ConcreteState>> {
+  - {static} LIFETIME_SECONDS : double = 10.0
+  - elapsed : double
+  + getElapsed() : double
+  + update(starbit : Starbit, deltaTime : double) : void
+  + onPlayerContact(starbit : Starbit, player : Player) : void
+  + isCollectible() : boolean
+}
+
+class LevelModel {
+  ...
+  + update(deltaTime : double) : void
+  + resolveObstacleCollisions() : void
+}
+
+Starbit --|> Obstacle
+Starbit "1" *-- "1" StarbitState : state
+StarbitFallingState ..|> StarbitState : implements
+StarbitGroundedState ..|> StarbitState : implements
+StarbitFallingState ..> StarbitGroundedState : transitions when\nhasLanded()
+LevelModel "1" o-- "*" Obstacle : obstacles
+
+note right of StarbitFallingState
+  update: x += vx*dt, y += vy*dt
+  hasLanded(): nuovo bottom >= groundY
+  (unico punto da cambiare per il nuovo ground)
+  y = groundY - height, poi cambio stato
+  contatto: player.takeDamage(1)
+  + markRemoved()
+  isCollectible() = false
+end note
+
+note right of StarbitGroundedState
+  update: fermo, elapsed += dt;
+  se elapsed >= LIFETIME_SECONDS
+  -> markRemoved() (scompare)
+  contatto: nessun danno
+  (US-16: raccolta + contatore)
+  isCollectible() = true
+end note
+@enduml
