@@ -12,12 +12,24 @@ public class GameConfig {
     public static final int DEFAULT_INITIAL_HEALTH = 4;
     public static final int DEFAULT_INITIAL_LIVES = 5;
     public static final int DEFAULT_INITIAL_STARBITS = 0;
-    public static final double DEFAULT_STARBIT_MIN_SPAWN_FREQUENCY = 2.0;
-    public static final double DEFAULT_STARBIT_MAX_SPAWN_FREQUENCY = 5.0;
+
+    public static final double DEFAULT_GRAVITY = 500.0;
+    public static final double DEFAULT_MOVE_SPEED = 250.0;
+    public static final double DEFAULT_JUMP_IMPULSE = 500.0;
+    public static final double DEFAULT_INVULNERABILITY_DURATION = 3.0;
+
+    public static final double DEFAULT_STARBIT_MIN_SPAWN_FREQUENCY = 1.0;
+    public static final double DEFAULT_STARBIT_MAX_SPAWN_FREQUENCY = 3.0;
 
     private int initialHealth;
     private int initialLives;
     private int initialStarbits;
+
+    private double gravity;
+    private double moveSpeed;
+    private double jumpImpulse;
+    private double invulnerabilityDuration;
+
     private double starbitMinSpawnFrequency;
     private double starbitMaxSpawnFrequency;
 
@@ -36,6 +48,12 @@ public class GameConfig {
         this.initialHealth = DEFAULT_INITIAL_HEALTH;
         this.initialLives = DEFAULT_INITIAL_LIVES;
         this.initialStarbits = DEFAULT_INITIAL_STARBITS;
+
+        this.gravity = DEFAULT_GRAVITY;
+        this.moveSpeed = DEFAULT_MOVE_SPEED;
+        this.jumpImpulse = DEFAULT_JUMP_IMPULSE;
+        this.invulnerabilityDuration = DEFAULT_INVULNERABILITY_DURATION;
+
         this.starbitMinSpawnFrequency = DEFAULT_STARBIT_MIN_SPAWN_FREQUENCY;
         this.starbitMaxSpawnFrequency = DEFAULT_STARBIT_MAX_SPAWN_FREQUENCY;
     }
@@ -45,6 +63,12 @@ public class GameConfig {
         props.setProperty("initialHealth", String.valueOf(DEFAULT_INITIAL_HEALTH));
         props.setProperty("initialLives", String.valueOf(DEFAULT_INITIAL_LIVES));
         props.setProperty("initialStarbits", String.valueOf(DEFAULT_INITIAL_STARBITS));
+
+        props.setProperty("gravity", String.valueOf(DEFAULT_GRAVITY));
+        props.setProperty("moveSpeed", String.valueOf(DEFAULT_MOVE_SPEED));
+        props.setProperty("jumpImpulse", String.valueOf(DEFAULT_JUMP_IMPULSE));
+        props.setProperty("invulnerabilityDuration", String.valueOf(DEFAULT_INVULNERABILITY_DURATION));
+
         props.setProperty("starbitMinSpawnFrequency", String.valueOf(DEFAULT_STARBIT_MIN_SPAWN_FREQUENCY));
         props.setProperty("starbitMaxSpawnFrequency", String.valueOf(DEFAULT_STARBIT_MAX_SPAWN_FREQUENCY));
 
@@ -103,6 +127,34 @@ public class GameConfig {
                 this.starbitMinSpawnFrequency = parsedMin;
                 this.starbitMaxSpawnFrequency = parsedMax;
             }
+
+            if (props.containsKey("gravity")) {
+                double parsedGravity = Double.parseDouble(props.getProperty("gravity").trim());
+                if (parsedGravity > 0.0) {
+                    this.gravity = parsedGravity;
+                }
+            }
+
+            if (props.containsKey("moveSpeed")) {
+                double parsedMoveSpeed = Double.parseDouble(props.getProperty("moveSpeed").trim());
+                if (parsedMoveSpeed > 0.0) {
+                    this.moveSpeed = parsedMoveSpeed;
+                }
+            }
+
+            if (props.containsKey("jumpImpulse")) {
+                double parsedJumpImpulse = Double.parseDouble(props.getProperty("jumpImpulse").trim());
+                if (parsedJumpImpulse > 0.0) {
+                    this.jumpImpulse = parsedJumpImpulse;
+                }
+            }
+
+            if (props.containsKey("invulnerabilityDuration")) {
+                double parsedInvuln = Double.parseDouble(props.getProperty("invulnerabilityDuration").trim());
+                if (parsedInvuln >= 0.0) {
+                    this.invulnerabilityDuration = parsedInvuln;
+                }
+            }
         } catch (NumberFormatException e) {
             throw new IOException("Formato numerico non valido nel file di configurazione: " + filePath, e);
         }
@@ -111,17 +163,19 @@ public class GameConfig {
     public int getInitialHealth() {
         return initialHealth;
     }
-
     public int getInitialLives() {return initialLives;}
-
     public int getInitialStarbits() {
         return initialStarbits;
     }
 
+    public double getGravity() {return gravity;}
+    public double getMoveSpeed() {return moveSpeed;}
+    public double getJumpImpulse() {return jumpImpulse;}
+    public double getInvulnerabilityDuration() {return invulnerabilityDuration;}
+
     public double getStarbitMinSpawnFrequency() {
         return starbitMinSpawnFrequency;
     }
-
     public double getStarbitMaxSpawnFrequency() {
         return starbitMaxSpawnFrequency;
     }

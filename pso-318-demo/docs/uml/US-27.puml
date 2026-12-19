@@ -1,21 +1,44 @@
 @startuml
 skinparam classAttributeIconSize 0
+class GameConfig <<Singleton>> {
+  - {static} instance : GameConfig
 
-package "model" {
+  + {static} {final} DEFAULT_INITIAL_HEALTH : int = 4
+  + {static} {final} DEFAULT_INITIAL_LIVES : int = 5
+  + {static} {final} DEFAULT_INITIAL_STARBITS : int = 0
+  + {static} {final} DEFAULT_GRAVITY : double = 500.0
+  + {static} {final} DEFAULT_MOVE_SPEED : double = 250.0
+  + {static} {final} DEFAULT_JUMP_IMPULSE : double = 500.0
+  + {static} {final} DEFAULT_INVULNERABILITY_DURATION : double = 3.0
+  + {static} {final} DEFAULT_STARBIT_MIN_SPAWN_FREQUENCY : double = 1.0
+  + {static} {final} DEFAULT_STARBIT_MAX_SPAWN_FREQUENCY : double = 3.0
 
-    class GameConfig <<Singleton>> {
-        - {static} instance: GameConfig
-        - initialHealth: int
-        - initialStarbits: int
-        - starRainFrequency: double
+  - initialHealth : int
+  - initialLives : int
+  - initialStarbits : int
+  - gravity : double
+  - moveSpeed : double
+  - jumpImpulse : double
+  - invulnerabilityDuration : double
+  - starbitMinSpawnFrequency : double
+  - starbitMaxSpawnFrequency : double
 
-        - GameConfig()
-        + {static} getInstance(): GameConfig
-        + loadFromFile(filePath: String): void
-        + getInitialHealth(): int
-        + getInitialStarbits(): int
-        + getStarRainFrequency(): double
-    }
+  - GameConfig()
+  + {static} getInstance() : GameConfig
+  + {final} resetToDefaults() : void
+  - createDefaultFile(file : File) : void
+  + loadFromFile(filePath : String) : void
 
+  + getInitialHealth() : int
+  + getInitialLives() : int
+  + getInitialStarbits() : int
+  + getGravity() : double
+  + getMoveSpeed() : double
+  + getJumpImpulse() : double
+  + getInvulnerabilityDuration() : double
+  + getStarbitMinSpawnFrequency() : double
+  + getStarbitMaxSpawnFrequency() : double
+  + getStarbitMinSpawnInterval() : double
+  + getStarbitMaxSpawnInterval() : double
 }
 @enduml

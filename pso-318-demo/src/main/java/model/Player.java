@@ -18,7 +18,11 @@ public class Player {
     private DamageState damageState;
 
     public Player(double x, double y, double width, double height) {
-        this(x, y, width, height, 5, 4, 0);
+        this(x, y, width, height,
+                GameConfig.getInstance().getInitialLives(),
+                GameConfig.getInstance().getInitialHealth(),
+                GameConfig.getInstance().getInitialStarbits()
+        );
     }
 
     public Player(
