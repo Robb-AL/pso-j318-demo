@@ -25,9 +25,6 @@ public class Main {
   private static final double PLAYER_SIZE = 32.0;
   private static final double START_X = 120.0;
   private static final double START_Y = GROUND_Y - PLAYER_SIZE;
-  private static final double MOVE_SPEED = 160.0; // px/s
-  private static final double JUMP_IMPULSE = 500.0; // px/s
-  private static final double GRAVITY = 500.0; // px/s^2
   private static final int FRAME_DELAY_MS = 16; // ~60 FPS
 
   public static void main(String[] args) {
@@ -54,14 +51,17 @@ public class Main {
 
       @Override
       public void startNewGame() {
-        launchLevel(frame, 5, this);
+        launchLevel(frame, GameConfig.getInstance().getInitialLives(), this);
       }
 
       @Override
       public void startLoadedGame(SaveData saveData) {
-        int lives = (saveData != null) ? saveData.getRemainingLives() : 5;
+        int lives = (saveData != null)
+                ? saveData.getRemainingLives()
+                : GameConfig.getInstance().getInitialLives();
         launchLevel(frame, lives, this);
       }
+
 
       @Override
       public void exitApplication() {
@@ -133,9 +133,9 @@ public class Main {
       LevelModel model = new LevelModel(
               player,
               terrainMap,
-              MOVE_SPEED,
-              JUMP_IMPULSE,
-              GRAVITY
+              config.getMoveSpeed(),
+              config.getJumpImpulse(),
+              config.getGravity()
       );
     model.setRequiredStarbits(20);
     ObstacleCreator plantCreator = new CarnivorousPlantCreator();
