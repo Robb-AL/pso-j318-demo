@@ -14,7 +14,8 @@ public class Player {
     private int health;
     private int starbits;
 
-    private PlayerState state;
+    private VerticalState verticalState;
+    private DamageState damageState;
 
     public Player(double x, double y, double width, double height) {
         this(x, y, width, height, 5, 4, 0);
@@ -36,18 +37,22 @@ public class Player {
         this.lives = Math.min(MAX_LIVES, Math.max(0, lives));
         this.health = health;
         this.starbits = starbits;
-        this.state = new GroundedState();
+        this.verticalState = new GroundedState();
+        this.damageState = new VulnerableState();
     }
 
-    public void setState(PlayerState state) {
-        if (state != null) {
-            this.state = state;
+    public void setVerticalState(VerticalState verticalState) {
+        if (verticalState != null) {
+            this.verticalState = verticalState;
         }
     }
     public void setX(double x) {this.x = x;}
     public void setY(double y) {this.y = y;}
     public void setVx(double vx) {this.vx = vx;}
     public void setVy(double vy) {this.vy = vy;}
+    public void setDamageState(DamageState damageState){
+        if (damageState != null) this.damageState = damageState;
+    }
 
 
     public double getX() {return this.x;}
@@ -59,24 +64,29 @@ public class Player {
     public int getLives(){return this.lives;}
     public int getHealth(){return this.health;}
     public int getStarbits(){return this.starbits;}
-    public PlayerState getState() {return state;}
+    public VerticalState getVerticalState() {return this.verticalState;}
+    public DamageState getDamageState() {return this.damageState;}
 
     public void moveHorizontally(double deltaX){
         this.x += deltaX;
     }
     public void jump(double jumpImpulse) {
-        state.jump(this, jumpImpulse);
+        verticalState.jump(this, jumpImpulse);
     }
     public void updateVerticalPhysics(double gravity, double deltaTime) {
-        state.updateVerticalPhysics(this, gravity, deltaTime);
+        verticalState.updateVerticalPhysics(this, gravity, deltaTime);
     }
     public void checkGroundCollision(double groundY) {
-        state.checkGroundCollision(this, groundY);
+        verticalState.checkGroundCollision(this, groundY);
     }
-    public void takeDamage(int amount) {
-        if (amount <= 0) {
-            return;
-        }
+
+    public boolean isInvulnerable(){return this.damageState.isInvulnerable();}
+    public void updateDamageState(double deltaTime){this.damageState.update(this, deltaTime);}
+
+    public void takeDamage(int amount) {this.damageState.takeDamage(this, amount);}
+    public void takeFatalDamage (){this.health = 0;}
+    void applyDamage(int amount){
+        if (amount <= 0) return;
         this.health = Math.max(0, this.health - amount);
     }
     public void addLife(int amount) {                // <-- AGGIUNGI DA QUI

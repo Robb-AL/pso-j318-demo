@@ -1,0 +1,99 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+
+title US-13: Frequenza di caduta frammenti di stelle (Strategy + Factory Method)
+
+package "model" {
+
+  ' --- STRATEGY: algoritmo di calcolo dell'intervallo tra due comparse ---
+  interface SpawnIntervalStrategy <<Strategy>> {
+    + nextInterval(): double
+  }
+
+  class RandomIntervalStrategy <<ConcreteStrategy>> {
+    - minInterval: double
+    - maxInterval: double
+    - random: Random
+    + RandomIntervalStrategy(minInterval: double, maxInterval: double, random: Random)
+    + nextInterval(): double
+    + getMinInterval(): double
+    + getMaxInterval(): double
+  }
+
+  ' --- CONTEXT dello Strategy e CLIENT del Factory Method ---
+  class StarbitSpawner <<Context>> {
+    - creator: ObstacleCreator
+    - intervalStrategy: SpawnIntervalStrategy
+    - random: Random
+    - starbitSize: double
+    - spawnY: double
+    - horizontalRange: double
+    - elapsedTime: double
+    - nextInterval: double
+    + StarbitSpawner(creator: ObstacleCreator, intervalStrategy: SpawnIntervalStrategy, random: Random, starbitSize: double, spawnY: double, horizontalRange: double)
+    + update(model: LevelModel, deltaTime: double): void
+    + setIntervalStrategy(intervalStrategy: SpawnIntervalStrategy): void
+    + getNextInterval(): double
+    - spawnStarbit(model: LevelModel): void
+  }
+
+  abstract class ObstacleCreator <<Creator>> {
+    # {abstract} createObstacle(x: double, y: double, width: double, height: double): Obstacle
+    + spawnObstacle(model: LevelModel, x: double, y: double, width: double, height: double): Obstacle
+  }
+
+  class StarbitCreator <<ConcreteCreator>> {
+    + StarbitCreator(vx: double, vy: double, groundY: double)
+    # createObstacle(x: double, y: double, width: double, height: double): Obstacle
+  }
+
+  class Starbit {
+    + update(deltaTime: double): void
+    + onPlayerContact(player: Player): void
+  }
+
+  class LevelModel {
+    - starbitSpawner: StarbitSpawner
+    + setStarbitSpawner(spawner: StarbitSpawner): void
+    + getStarbitSpawner(): StarbitSpawner
+    ~ updatePlaying(deltaTime: double): void
+  }
+
+  class GameConfig <<Singleton>> {
+    + {static} DEFAULT_STARBIT_MIN_SPAWN_FREQUENCY: double = 3.33
+    + {static} DEFAULT_STARBIT_MAX_SPAWN_FREQUENCY: double = 10.0
+    - starbitMinSpawnFrequency: double
+    - starbitMaxSpawnFrequency: double
+    + getStarbitMinSpawnFrequency(): double
+    + getStarbitMaxSpawnFrequency(): double
+    + getStarbitMinSpawnInterval(): double
+    + getStarbitMaxSpawnInterval(): double
+  }
+
+  SpawnIntervalStrategy <|.. RandomIntervalStrategy
+  StarbitSpawner o--> "1" SpawnIntervalStrategy : intervalStrategy
+  StarbitSpawner o--> "1" ObstacleCreator : creator
+  ObstacleCreator <|-- StarbitCreator
+  StarbitCreator ..> Starbit : <<create>>
+  LevelModel o--> "0..1" StarbitSpawner : starbitSpawner
+  StarbitSpawner ..> LevelModel : spawnObstacle(model, ...)
+
+  note right of SpawnIntervalStrategy
+    US-14 aggiungerà RainIntervalStrategy
+    (intervalli più brevi durante la pioggia),
+    scambiata a runtime con setIntervalStrategy().
+  end note
+
+  note right of GameConfig
+    Frequenze in frammenti al secondo (config.properties).
+    Intervallo minimo = 1 / frequenza massima,
+    intervallo massimo = 1 / frequenza minima.
+  end note
+
+  note bottom of LevelModel
+    updatePlaying() è invocato solo da PlayingState:
+    in PausedState non compaiono nuovi frammenti.
+  end note
+}
+@enduml

@@ -16,7 +16,7 @@ class GroundedStateTest {
     void setUp() {
         player = new Player(100.0, 368.0, 32.0, 32.0);
         groundedState = new GroundedState();
-        player.setState(groundedState);
+        player.setVerticalState(groundedState);
     }
 
     @Test
@@ -24,7 +24,7 @@ class GroundedStateTest {
         groundedState.jump(player, 300.0);
 
         assertEquals(-300.0, player.getVy(), tolerance);
-        assertInstanceOf(AirborneState.class, player.getState());
+        assertInstanceOf(AirborneState.class, player.getVerticalState());
     }
 
     @Test
@@ -40,7 +40,7 @@ class GroundedStateTest {
     void shouldRemainGroundedWhenTouchingGround() {
         groundedState.checkGroundCollision(player, 400.0);
 
-        assertInstanceOf(GroundedState.class, player.getState());
+        assertInstanceOf(GroundedState.class, player.getVerticalState());
         assertEquals(368.0, player.getY(), tolerance);
     }
 
@@ -48,6 +48,6 @@ class GroundedStateTest {
     void shouldTransitionToAirborneStateWhenNoLongerTouchingGround() {
         groundedState.checkGroundCollision(player, 500.0);
 
-        assertInstanceOf(AirborneState.class, player.getState());
+        assertInstanceOf(AirborneState.class, player.getVerticalState());
     }
 }

@@ -20,6 +20,8 @@ public class LevelModel {
     private final List<GameModelListener> listeners = new ArrayList<>();
     private final List<Obstacle> obstacles = new ArrayList<>();
     private final List<Collectible> collectibles = new ArrayList<>();
+    private StarbitSpawner starbitSpawner;  // NUOVO
+    private TerrainMap terrainMap;
 
     public LevelModel(
             Player player,
@@ -33,6 +35,13 @@ public class LevelModel {
         this.moveSpeed = moveSpeed;
         this.jumpImpulse = jumpImpulse;
         this.gravity = gravity;
+        this.terrainMap = null;
+    }
+
+    public LevelModel(Player player, TerrainMap terrainMap,
+                      double moveSpeed, double jumpImpulse, double gravity) {
+        this(player, 600.0, moveSpeed, jumpImpulse, gravity);
+        this.terrainMap = terrainMap;
     }
 
     public void addListener(GameModelListener listener) {
@@ -75,7 +84,118 @@ public class LevelModel {
         player.jump(jumpImpulse);
     }
     public void resolveGroundCollision() {
-        player.checkGroundCollision(groundY);
+        if (terrainMap == null) {
+            player.checkGroundCollision(groundY);
+            return;
+        }
+
+        double currentBottomY = player.getY() + player.getHeight();
+        resolveGroundCollision(currentBottomY);
+    }
+
+    private void resolveGroundCollision(double previousBottomY) {
+        // Keep the old behavior when no terrain map is available
+        if (terrainMap == null) {
+            player.checkGroundCollision(groundY);
+            return;
+        }
+
+        double playerLeft = player.getX();
+        double playerRight = player.getX() + player.getWidth();
+
+        double currentBottomY = player.getY() + player.getHeight();
+
+        List<TerrainSurface> surfaces = terrainMap.getSurfaces();
+
+        // Check whether the player is already standing on a surface
+        if (player.getVerticalState() instanceof GroundedState) {
+
+            boolean supported = false;
+
+            for (TerrainSurface surface : surfaces) {
+
+                boolean horizontalOverlap =
+                        playerRight > surface.getX()
+                                && playerLeft < surface.getX() + surface.getWidth();
+
+                boolean onSurface =
+                        Math.abs(currentBottomY - surface.getY()) < 0.001;
+
+                if (horizontalOverlap && onSurface) {
+                    player.setY(surface.getY() - player.getHeight());
+                    player.setVy(0.0);
+                    supported = true;
+                    break;
+                }
+            }
+
+            // If there is no surface below the player, start falling
+            if (!supported) {
+                player.setVerticalState(new AirborneState());
+            }
+
+            return;
+        }
+
+        // Check collision with the underside of floating platforms while jumping
+        if (player.getVy() < 0.0) {
+
+            double previousTopY = previousBottomY - player.getHeight();
+            double currentTopY = player.getY();
+
+            for (TerrainSurface surface : surfaces) {
+
+                if (!(surface instanceof FloatingPlatform)) {
+                    continue;
+                }
+
+                boolean horizontalOverlap =
+                        playerRight > surface.getX()
+                                && playerLeft < surface.getX() + surface.getWidth();
+
+                boolean hitUnderside =
+                        previousTopY >= surface.getY() + surface.getHeight()
+                                && currentTopY <= surface.getY() + surface.getHeight();
+
+                if (horizontalOverlap && hitUnderside) {
+                    player.setY(surface.getY() + surface.getHeight());
+                    player.setVy(0.0);
+                    return;
+                }
+            }
+
+            return;
+        }
+
+        TerrainSurface landingSurface = null;
+
+        // Search for a surface crossed while falling
+        for (TerrainSurface surface : surfaces) {
+
+            boolean horizontalOverlap =
+                    playerRight > surface.getX()
+                            && playerLeft < surface.getX() + surface.getWidth();
+
+            boolean crossedSurface =
+                    previousBottomY <= surface.getY()
+                            && currentBottomY >= surface.getY();
+
+            if (horizontalOverlap && crossedSurface) {
+
+                // Select the first surface reached while falling
+                if (landingSurface == null
+                        || surface.getY() < landingSurface.getY()) {
+                    landingSurface = surface;
+                }
+            }
+        }
+
+        // Land on the selected surface
+        if (landingSurface != null) {
+            player.setY(landingSurface.getY() - player.getHeight());
+            player.setVy(0.0);
+            player.setVerticalState(new GroundedState());
+        }
     }
     public void update(double deltaTime) {
         gameState.update(this, deltaTime);
@@ -100,13 +220,26 @@ public class LevelModel {
         player.setX(nuovaX);
 
         // 2. Free fall motion
+        double previousBottomY = player.getY() + player.getHeight();
         player.updateVerticalPhysics(gravity, deltaTime);
 
-        //3. Ground collision
-        resolveGroundCollision();
+// 3. Ground collision
+        resolveGroundCollision(previousBottomY);
+
+        // Update invulnerability timer (US-08)
+        player.updateDamageState(deltaTime);
+
+        // comparsa di nuovi frammenti di stelle (US-13), avviene solo in PlayingState
+        if (starbitSpawner != null) {
+            starbitSpawner.update(this, deltaTime);
+        }
 
         for (Obstacle obstacle : obstacles) {
+            if (obstacle instanceof Starbit) {
+                ((Starbit) obstacle).update(deltaTime, terrainMap);
+            } else {
             obstacle.update(deltaTime);
+        }
         }
 
         // 4. Obstacle collisions
@@ -116,6 +249,7 @@ public class LevelModel {
         resolveCollectibleCollisions();
 
         // 5. Observer notification
+        // Observer notification
         notifyListeners();
     }
 
@@ -125,6 +259,10 @@ public class LevelModel {
 
     public double getGroundY() {
         return groundY;
+    }
+
+    public TerrainMap getTerrainMap() {
+        return terrainMap;
     }
 
     public int getWorldWidth() {
@@ -166,6 +304,15 @@ public class LevelModel {
             }
         }
         collectibles.removeIf(Collectible::isCollected);
+    }
+
+    public StarbitSpawner getStarbitSpawner() {
+        return starbitSpawner;
+    }
+
+
+    public void setStarbitSpawner(StarbitSpawner starbitSpawner) {
+        this.starbitSpawner = starbitSpawner;
     }
 
     public int getRequiredStarbits() {

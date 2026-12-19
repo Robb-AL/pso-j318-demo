@@ -16,9 +16,14 @@ import model.Geyser;
 import model.StarFragment;
 import model.Collectible;
 import model.ExtraLife;
+import model.Starbit;
 import java.awt.image.BufferedImage;
 import javax.imageio.ImageIO;
 import java.io.IOException;
+import model.TerrainMap;
+import model.TerrainSurface;
+import model.GroundSegment;
+import model.FloatingPlatform;
 
 
 
@@ -26,10 +31,12 @@ import java.io.IOException;
 public class GameView extends JPanel implements GameModelListener {
     private final LevelModel model;
     private BufferedImage background;
+    private final TutorialView tutorialView;
 
     public GameView(LevelModel model, int width, int height) {
         this.model = model;
         this.model.addListener(this);
+        this.tutorialView = new TutorialView();
 
         setPreferredSize(new Dimension(width, height));
         setBackground(new Color(242, 244, 248));
@@ -90,18 +97,54 @@ public class GameView extends JPanel implements GameModelListener {
         drawPlayer(g2d);
 
         g2d.dispose();
+        // Disegno del tutorial in coordinate dello schermo
+        Graphics2D tutorialGraphics = (Graphics2D) g.create();
+
+        tutorialView.draw(tutorialGraphics);
+
+        tutorialGraphics.dispose();
     }
-        
+
     private void drawGround(Graphics2D g2d) {
-        int groundY = (int) Math.round(model.getGroundY());
-        int panelHeight = getHeight();
-        int groundHeight = Math.max(0, panelHeight - groundY);
-        
-        g2d.setColor(new Color(90, 100, 115));
-        g2d.fillRect(0, groundY, model.getWorldWidth(), groundHeight);
-    
-        g2d.setColor(new Color(55, 62, 72));
-        g2d.drawLine(0, groundY, model.getWorldWidth(), groundY);
+        TerrainMap terrainMap = model.getTerrainMap();
+
+        // Draw the old ground if no terrain map is available
+        if (terrainMap == null) {
+            int groundY = (int) Math.round(model.getGroundY());
+            int panelHeight = getHeight();
+            int groundHeight = Math.max(0, panelHeight - groundY);
+
+            g2d.setColor(new Color(90, 100, 115));
+            g2d.fillRect(0, groundY, model.getWorldWidth(), groundHeight);
+
+            g2d.setColor(new Color(55, 62, 72));
+            g2d.drawLine(0, groundY, model.getWorldWidth(), groundY);
+
+            return;
+        }
+
+        // Draw each terrain surface separately
+        for (TerrainSurface surface : terrainMap.getSurfaces()) {
+            int x = (int) Math.round(surface.getX());
+            int y = (int) Math.round(surface.getY());
+            int width = (int) Math.round(surface.getWidth());
+            int height = (int) Math.round(surface.getHeight());
+
+            if (surface instanceof GroundSegment) {
+                g2d.setColor(new Color(90, 100, 115));
+                g2d.fillRect(x, y, width, height);
+
+                g2d.setColor(new Color(55, 62, 72));
+                g2d.drawLine(x, y, x + width, y);
+
+            } else if (surface instanceof FloatingPlatform) {
+                g2d.setColor(new Color(110, 125, 145));
+                g2d.fillRect(x, y, width, height);
+
+                g2d.setColor(new Color(75, 85, 105));
+                g2d.drawLine(x, y, x + width, y);
+            }
+        }
     }
 
     private void drawObstacles(Graphics2D g2d) {
@@ -128,16 +171,18 @@ public class GameView extends JPanel implements GameModelListener {
 
                 g2d.setColor(new Color(60, 40, 40));
                 g2d.drawRect(ox, oy, ow, oh);
-            } else if (obstacle instanceof StarFragment) {
+            } else if (obstacle instanceof Starbit starbit) {
                 int ox = (int) Math.round(obstacle.getX());
                 int oy = (int) Math.round(obstacle.getY());
                 int ow = (int) Math.round(obstacle.getWidth());
                 int oh = (int) Math.round(obstacle.getHeight());
 
-                g2d.setColor(new Color(255, 210, 50));
+                // US-15: giallo in caduta (fa danno), azzurro a terra (collezionabile)
+                boolean collectible = starbit.isCollectible();
+                g2d.setColor(collectible ? new Color(120, 220, 255) : new Color(255, 210, 50));
                 g2d.fillRect(ox, oy, ow, oh);
 
-                g2d.setColor(new Color(180, 130, 10));
+                g2d.setColor(collectible ? new Color(30, 120, 180) : new Color(180, 130, 10));
                 g2d.drawRect(ox, oy, ow, oh);
             }
         }
@@ -167,14 +212,35 @@ public class GameView extends JPanel implements GameModelListener {
         int py = (int) Math.round(player.getY());
         int pw = (int) Math.round(player.getWidth());
         int ph = (int) Math.round(player.getHeight());
-        
-        g2d.setColor(new Color(38, 120, 210));
+
+        Color fillColor = new Color(38, 120, 210);
+        Color borderColor = new Color(20, 68, 125);
+
+        if (player.isInvulnerable()) {
+            // Frequenza di pulsazione (più alto = pulsa più velocemente)
+            double frequency = 12.0;
+            double t = System.currentTimeMillis() / 1000.0;
+            // Normalizza Math.sin da [-1, 1] a [0, 1]
+            double pulse = (Math.sin(t * frequency) + 1.0) / 2.0;
+
+            fillColor = blendColors(fillColor, new Color(220, 50, 50), pulse);
+            borderColor = blendColors(borderColor, new Color(130, 20, 20), pulse);
+        }
+
+        g2d.setColor(fillColor);
         g2d.fillRect(px, py, pw, ph);
-        
-        g2d.setColor(new Color(20, 68, 125));
+
+        g2d.setColor(borderColor);
         g2d.drawRect(px, py, pw, ph);
-        
     }
+
+    private Color blendColors(Color from, Color to, double ratio) {
+        int r = (int) Math.round(from.getRed() + (to.getRed() - from.getRed()) * ratio);
+        int g = (int) Math.round(from.getGreen() + (to.getGreen() - from.getGreen()) * ratio);
+        int b = (int) Math.round(from.getBlue() + (to.getBlue() - from.getBlue()) * ratio);
+        return new Color(r, g, b);
+    }
+
     @Override
     public void doLayout() {
         super.doLayout();

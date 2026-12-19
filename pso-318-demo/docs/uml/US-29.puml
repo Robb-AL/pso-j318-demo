@@ -1,0 +1,209 @@
+
+@startuml
+
+title Progetto ISS - User Story: Terreno e piattaforme
+
+top to bottom direction
+
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam nodesep 50
+skinparam ranksep 60
+
+hide empty members
+
+' =====================================================
+' PACKAGE MODEL
+' =====================================================
+
+package "model" {
+
+    ' ---------------------------------------------
+    ' COMPOSITE PATTERN - SISTEMA DEL TERRENO
+    ' ---------------------------------------------
+
+    interface TerrainComponent {
+        +collectSurfaces(result: List<TerrainSurface>): void
+    }
+
+    abstract class TerrainSurface {
+        -x: double
+        -y: double
+        -width: double
+        -height: double
+
+        +getX(): double
+        +getY(): double
+        +getWidth(): double
+        +getHeight(): double
+        +getTopY(): double
+        +getCollisionType(): SurfaceCollisionType
+        +collectSurfaces(result: List<TerrainSurface>): void
+    }
+
+    class GroundSegment {
+        +GroundSegment(x: double, y: double, width: double, height: double)
+        +getCollisionType(): SurfaceCollisionType
+    }
+
+    class FloatingPlatform {
+        +FloatingPlatform(x: double, y: double, width: double, height: double)
+        +getCollisionType(): SurfaceCollisionType
+    }
+
+    class TerrainMap {
+        -components: List<TerrainComponent>
+        -mapWidth: double
+        -mapHeight: double
+
+        +TerrainMap(mapWidth: double, mapHeight: double)
+        +addComponent(component: TerrainComponent): void
+        +getSurfaces(): List<TerrainSurface>
+        +findLandingSurface(left: double, right: double, previousBottomY: double, currentBottomY: double): TerrainSurface
+        +findSupportSurface(left: double, right: double, footY: double): TerrainSurface
+    }
+
+    enum SurfaceCollisionType {
+        SOLID
+        ONE_WAY
+    }
+
+    ' Relazioni Composite
+    TerrainComponent <|.. TerrainSurface
+    TerrainComponent <|.. TerrainMap
+
+    TerrainSurface <|-- GroundSegment
+    TerrainSurface <|-- FloatingPlatform
+
+    TerrainMap "1" *-- "0..*" TerrainComponent : contiene
+
+    ' ---------------------------------------------
+    ' GESTIONE DEL GIOCATORE E DEL LIVELLO
+    ' ---------------------------------------------
+
+    class LevelModel {
+        -player: Player
+        -terrainMap: TerrainMap
+        -worldWidth: double
+        -groundY: double
+
+        +LevelModel(player: Player, terrainMap: TerrainMap, moveSpeed: double, jumpImpulse: double, gravity: double)
+        +LevelModel(player: Player, groundY: double, moveSpeed: double, jumpImpulse: double, gravity: double)
+        +getTerrainMap(): TerrainMap
+        +setTerrainMap(map: TerrainMap): void
+        +updatePlaying(deltaTime: double): void
+        +resolveTerrainCollision(previousBottomY: double): void
+    }
+
+    class Player {
+        -x: double
+        -y: double
+        -width: double
+        -height: double
+        -vx: double
+        -vy: double
+        -state: PlayerState
+
+        +getX(): double
+        +getY(): double
+        +getWidth(): double
+        +getHeight(): double
+        +getVy(): double
+        +getState(): PlayerState
+        +setState(state: PlayerState): void
+        +checkGroundCollision(map: TerrainMap, previousBottomY: double): void
+    }
+
+    interface PlayerState {
+        +jump(player: Player): void
+        +checkGroundCollision(player: Player, map: TerrainMap, previousBottomY: double): void
+        +updateVerticalPhysics(player: Player, gravity: double, deltaTime: double): void
+    }
+
+    class GroundedState {
+        +jump(player: Player): void
+        +checkGroundCollision(player: Player, map: TerrainMap, previousBottomY: double): void
+        +updateVerticalPhysics(player: Player, gravity: double, deltaTime: double): void
+    }
+
+    class AirborneState {
+        +jump(player: Player): void
+        +checkGroundCollision(player: Player, map: TerrainMap, previousBottomY: double): void
+        +updateVerticalPhysics(player: Player, gravity: double, deltaTime: double): void
+    }
+
+    Player --> PlayerState : utilizza
+
+    PlayerState <|.. GroundedState
+    PlayerState <|.. AirborneState
+
+    LevelModel "1" *-- "1" Player : gestisce
+    LevelModel "1" *-- "1" TerrainMap : gestisce
+
+    GroundedState ..> TerrainMap : verifica appoggio
+    AirborneState ..> TerrainMap : verifica atterraggio
+
+    ' ---------------------------------------------
+    ' OSTACOLI E FRAMMENTI
+    ' ---------------------------------------------
+
+    abstract class Obstacle {
+        -x: double
+        -y: double
+        -width: double
+        -height: double
+        -removed: boolean
+
+        +update(deltaTime: double): void
+        +onPlayerContact(player: Player): void
+    }
+
+    class Starbit {
+        -vx: double
+        -vy: double
+        -groundY: double
+
+        +update(deltaTime: double, map: TerrainMap): void
+    }
+
+    Starbit --|> Obstacle
+    Starbit ..> TerrainMap : verifica atterraggio
+}
+
+' =====================================================
+' PACKAGE VIEW
+' =====================================================
+
+package "view" {
+
+    class GameView {
+        -model: LevelModel
+
+        +paintComponent(g: Graphics): void
+        +drawTerrain(g: Graphics): void
+        +drawObstacles(g: Graphics): void
+        +drawPlayer(g: Graphics): void
+    }
+
+    class HUDView
+    class PauseView
+}
+
+GameView --> LevelModel : osserva
+GameView ..> TerrainMap : recupera superfici
+GameView ..> TerrainSurface : disegna
+
+' =====================================================
+' CLASSE DI AVVIO
+' =====================================================
+
+class Main
+
+Main ..> TerrainMap : crea
+Main ..> GroundSegment : istanzia
+Main ..> FloatingPlatform : istanzia
+Main ..> LevelModel : inizializza
+
+@enduml

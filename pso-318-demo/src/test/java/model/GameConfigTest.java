@@ -1,6 +1,5 @@
 package model;
 
-import model.GameConfig;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -37,5 +36,110 @@ public class GameConfigTest {
         assertEquals(5, config.getInitialHealth(), "La salute iniziale deve corrispondere a quella configurata.");
         assertEquals(10, config.getInitialStarbits(), "I frammenti iniziali devono corrispondere a quelli configurati.");
         assertEquals(2.5, config.getStarbitRainFrequency(), 0.001, "La frequenza della pioggia di stelle deve corrispondere a quella configurata.");
+    }
+    //US-13: frequenze di caduta dei frammenti di stelle
+
+    private File writeConfig(Path dir, String... lines) throws IOException {
+        File configFile = dir.resolve("config.properties").toFile();
+        try (FileWriter writer = new FileWriter(configFile)) {
+            for (String line : lines) {
+                writer.write(line + "\n");
+            }
+        }
+        return configFile;
+    }
+
+    @Test
+    public void testLoadStarbitSpawnFrequencies(@TempDir Path tempDir) throws IOException {
+        File configFile = writeConfig(tempDir,
+                "starbitMinSpawnFrequency=0.5",
+                "starbitMaxSpawnFrequency=4.0");
+
+        GameConfig config = GameConfig.getInstance();
+        config.loadFromFile(configFile.getAbsolutePath());
+
+        assertEquals(0.5, config.getStarbitMinSpawnFrequency(), 0.001, "La frequenza minima deve corrispondere a quella configurata.");
+        assertEquals(4.0, config.getStarbitMaxSpawnFrequency(), 0.001, "La frequenza massima deve corrispondere a quella configurata.");
+    }
+
+    @Test
+    public void testFrequenciesAreConvertedToIntervals(@TempDir Path tempDir) throws IOException {
+        File configFile = writeConfig(tempDir,
+                "starbitMinSpawnFrequency=0.5",
+                "starbitMaxSpawnFrequency=4.0");
+
+        GameConfig config = GameConfig.getInstance();
+        config.loadFromFile(configFile.getAbsolutePath());
+
+        assertEquals(0.25, config.getStarbitMinSpawnInterval(), 0.001, "L'intervallo minimo deve essere 1 / frequenza massima.");
+        assertEquals(2.0, config.getStarbitMaxSpawnInterval(), 0.001, "L'intervallo massimo deve essere 1 / frequenza minima.");
+    }
+
+    @Test
+    public void testHigherFrequencyMeansShorterIntervals(@TempDir Path tempDir) throws IOException {
+        GameConfig config = GameConfig.getInstance();
+
+        config.loadFromFile(writeConfig(tempDir,
+                "starbitMinSpawnFrequency=0.5",
+                "starbitMaxSpawnFrequency=1.0").getAbsolutePath());
+        double slowMaxInterval = config.getStarbitMaxSpawnInterval();
+
+        config.loadFromFile(writeConfig(tempDir,
+                "starbitMinSpawnFrequency=2.0",
+                "starbitMaxSpawnFrequency=4.0").getAbsolutePath());
+        double fastMaxInterval = config.getStarbitMaxSpawnInterval();
+
+        assertTrue(fastMaxInterval < slowMaxInterval, "Aumentando la frequenza i frammenti devono comparire più spesso.");
+    }
+
+    @Test
+    public void testMissingSpawnFrequenciesFallBackToDefaults(@TempDir Path tempDir) throws IOException {
+        File configFile = writeConfig(tempDir, "initialHealth=5");
+
+        GameConfig config = GameConfig.getInstance();
+        config.loadFromFile(configFile.getAbsolutePath());
+
+        assertEquals(GameConfig.DEFAULT_STARBIT_MIN_SPAWN_FREQUENCY, config.getStarbitMinSpawnFrequency(), 0.001);
+        assertEquals(GameConfig.DEFAULT_STARBIT_MAX_SPAWN_FREQUENCY, config.getStarbitMaxSpawnFrequency(), 0.001);
+    }
+
+    @Test
+    public void testMinGreaterThanMaxFallsBackToDefaults(@TempDir Path tempDir) throws IOException {
+        File configFile = writeConfig(tempDir,
+                "starbitMinSpawnFrequency=5.0",
+                "starbitMaxSpawnFrequency=2.0");
+
+        GameConfig config = GameConfig.getInstance();
+        config.loadFromFile(configFile.getAbsolutePath());
+
+        assertEquals(GameConfig.DEFAULT_STARBIT_MIN_SPAWN_FREQUENCY, config.getStarbitMinSpawnFrequency(), 0.001);
+        assertEquals(GameConfig.DEFAULT_STARBIT_MAX_SPAWN_FREQUENCY, config.getStarbitMaxSpawnFrequency(), 0.001);
+    }
+
+    @Test
+    public void testNonPositiveSpawnFrequencyFallsBackToDefaults(@TempDir Path tempDir) throws IOException {
+        File configFile = writeConfig(tempDir,
+                "starbitMinSpawnFrequency=0",
+                "starbitMaxSpawnFrequency=3.0");
+
+        GameConfig config = GameConfig.getInstance();
+        config.loadFromFile(configFile.getAbsolutePath());
+
+        assertEquals(GameConfig.DEFAULT_STARBIT_MIN_SPAWN_FREQUENCY, config.getStarbitMinSpawnFrequency(), 0.001);
+        assertEquals(GameConfig.DEFAULT_STARBIT_MAX_SPAWN_FREQUENCY, config.getStarbitMaxSpawnFrequency(), 0.001);
+    }
+
+    @Test
+    public void testDefaultFileContainsSpawnFrequencies(@TempDir Path tempDir) throws IOException {
+        File configFile = tempDir.resolve("nuovo-config.properties").toFile();
+
+        GameConfig.getInstance().loadFromFile(configFile.getAbsolutePath());
+
+        java.util.Properties props = new java.util.Properties();
+        try (java.io.FileInputStream fis = new java.io.FileInputStream(configFile)) {
+            props.load(fis);
+        }
+        assertEquals(String.valueOf(GameConfig.DEFAULT_STARBIT_MIN_SPAWN_FREQUENCY), props.getProperty("starbitMinSpawnFrequency"));
+        assertEquals(String.valueOf(GameConfig.DEFAULT_STARBIT_MAX_SPAWN_FREQUENCY), props.getProperty("starbitMaxSpawnFrequency"));
     }
 }

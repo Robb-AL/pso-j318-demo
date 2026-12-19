@@ -3,6 +3,7 @@ package model;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.util.Random;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -59,13 +60,13 @@ class LevelModelTest {
     @Test
     void shouldLandBackOnGroundAfterJumpThroughAirborneCollision() {
         model.jumpPlayer();
-        assertInstanceOf(AirborneState.class, player.getState());
+        assertInstanceOf(AirborneState.class, player.getVerticalState());
 
         for (int i = 0; i < 20; i++) {
             model.update(0.05);
         }
 
-        assertInstanceOf(GroundedState.class, player.getState());
+        assertInstanceOf(GroundedState.class, player.getVerticalState());
         assertEquals(0.0, player.getVy(), tolerance);
         assertEquals(400.0 - player.getHeight(), player.getY(), tolerance);
     }
@@ -74,14 +75,14 @@ class LevelModelTest {
     @Test
     void shouldJumpAndLandBackOnGroundWithoutSinking() {
         model.jumpPlayer();
-        assertInstanceOf(AirborneState.class, player.getState());
+        assertInstanceOf(AirborneState.class, player.getVerticalState());
 
         // Simula diversi tick fino alla ricaduta oltre groundY
         for (int i = 0; i < 20; i++) {
             model.update(0.05);
         }
 
-        assertInstanceOf(GroundedState.class, player.getState());
+        assertInstanceOf(GroundedState.class, player.getVerticalState());
         assertEquals(0.0, player.getVy(), tolerance);
         assertEquals(400.0 - player.getHeight(), player.getY(), tolerance);
     }
@@ -184,6 +185,51 @@ class LevelModelTest {
 
         assertEquals(99, maxLivesPlayer.getLives());
         assertTrue(customModel.getCollectibles().isEmpty());
+//US-13: frammenti di stelle con frequenza variabile
+
+    private StarbitSpawner newFixedSpawner(double interval) {
+        return new StarbitSpawner(
+                new StarbitCreator(-60.0, 140.0, 400.0),
+                () -> interval,
+                new Random(7),
+                18.0,   // dimensione frammento
+                40.0,   // quota di comparsa
+                400.0   // raggio orizzontale attorno al giocatore
+        );
     }
 
+    @Test
+    void shouldHaveNoStarbitSpawnerByDefault() {
+        assertNull(model.getStarbitSpawner());
+        model.update(5.0);
+        assertTrue(model.getObstacles().isEmpty());
+    }
+
+    @Test
+    void shouldSpawnStarbitsDuringPlay() {
+        StarbitSpawner spawner = newFixedSpawner(1.0);
+        model.setStarbitSpawner(spawner);
+
+        assertSame(spawner, model.getStarbitSpawner());
+
+        model.update(0.5);
+        assertTrue(model.getObstacles().isEmpty());
+
+        model.update(0.5);
+        assertEquals(1, model.getObstacles().size());
+        assertInstanceOf(Starbit.class, model.getObstacles().get(0));
+    }
+
+    @Test
+    void shouldNotSpawnStarbitsWhilePaused() {
+        model.setStarbitSpawner(newFixedSpawner(1.0));
+
+        model.pause();
+        model.update(5.0);
+        assertTrue(model.getObstacles().isEmpty(), "In pausa non devono comparire frammenti.");
+
+        model.resume();
+        model.update(1.0);
+        assertEquals(1, model.getObstacles().size());
+    }
 }

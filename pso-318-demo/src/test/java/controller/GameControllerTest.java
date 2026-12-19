@@ -48,7 +48,7 @@ class GameControllerTest {
     void shouldTriggerJumpAndAdvancePhysicsOnTick() {
         controller.onJumpPressed();
 
-        assertInstanceOf(AirborneState.class, player.getState());
+        assertInstanceOf(AirborneState.class, player.getVerticalState());
 
         controller.onTick(0.1);
         assertTrue(player.getY() < 368.0);
@@ -57,7 +57,7 @@ class GameControllerTest {
             controller.onTick(0.05);
         }
 
-        assertInstanceOf(GroundedState.class, player.getState());
+        assertInstanceOf(GroundedState.class, player.getVerticalState());
         assertEquals(368.0, player.getY(), DELTA);
     }
 }

@@ -31,7 +31,7 @@ class Player {
 
 class GameView <<ConcreteObserver>> {
   ...
-  + renderStatus(playerX : double, health : int, lives : int, fragments : int) : void
+  + renderStatus(playerX : double, health : int, lives : int, starbits : int) : void
   ...
 }
 
