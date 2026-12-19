@@ -83,6 +83,17 @@ public class LevelModel {
         player.jump(jumpImpulse);
     }
     public void resolveGroundCollision() {
+        if (terrainMap == null) {
+            player.checkGroundCollision(groundY);
+            return;
+        }
+
+        double currentBottomY = player.getY() + player.getHeight();
+        resolveGroundCollision(currentBottomY);
+    }
+
+    private void resolveGroundCollision(double previousBottomY) {
+            //test fase rossa: funzione non implementata
         player.checkGroundCollision(groundY);
     }
     public void update(double deltaTime) {
@@ -108,10 +119,12 @@ public class LevelModel {
         player.setX(nuovaX);
 
         // 2. Free fall motion
+        double previousBottomY = player.getY() + player.getHeight();
+
         player.updateVerticalPhysics(gravity, deltaTime);
 
-        //3. Ground collision
-        resolveGroundCollision();
+// 3. Ground collision
+        resolveGroundCollision(previousBottomY);
 
         // comparsa di nuovi frammenti di stelle (US-13), avviene solo in PlayingState
         if (starbitSpawner != null) {
@@ -119,7 +132,11 @@ public class LevelModel {
         }
 
         for (Obstacle obstacle : obstacles) {
-            obstacle.update(deltaTime);
+            if (obstacle instanceof Starbit) {
+                ((Starbit) obstacle).update(deltaTime, terrainMap);
+            } else {
+                obstacle.update(deltaTime);
+            }
         }
 
         // 4. Obstacle collisions
@@ -135,6 +152,10 @@ public class LevelModel {
 
     public double getGroundY() {
         return groundY;
+    }
+
+    public TerrainMap getTerrainMap() {
+        return terrainMap;
     }
 
     public int getWorldWidth() {

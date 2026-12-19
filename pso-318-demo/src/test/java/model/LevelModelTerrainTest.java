@@ -15,13 +15,10 @@ class LevelModelTerrainTest {
 
     @BeforeEach
     void setUp() {
-        // Creates a player and a map with one ground segment.
+        // Creates a player and an empty terrain map.
         player = new Player(50.0, 568.0, 32.0, 32.0);
 
         terrainMap = new TerrainMap();
-        terrainMap.addComponent(
-                new GroundSegment(0.0, 600.0, 100.0, 120.0)
-        );
 
         model = new LevelModel(player, terrainMap, 100.0, 200.0, 400.0);
     }
@@ -127,22 +124,6 @@ class LevelModelTerrainTest {
         assertEquals(468.0, player.getY(), DELTA);
     }
 
-    @Test
-    void shouldPassThroughFloatingPlatformFromBelow() {
-        // Verifies that the player can jump upward through a floating platform.
-        terrainMap.addComponent(
-                new FloatingPlatform(0.0, 450.0, 200.0, 20.0)
-        );
-
-        player.setY(500.0);
-        player.setVy(-400.0);
-        player.setState(new AirborneState());
-
-        model.update(0.4);
-
-        assertInstanceOf(AirborneState.class, player.getState());
-        assertEquals(404.0, player.getY(), DELTA);
-    }
 
     @Test
     void shouldLandOnFloatingPlatformFromAbove() {
@@ -215,6 +196,49 @@ class LevelModelTerrainTest {
         assertEquals(60.0, player.getX(), DELTA);
         assertEquals(568.0, player.getY(), DELTA);
         assertInstanceOf(GroundedState.class, player.getState());
+    }
+    @Test
+    void shouldStopJumpingWhenHittingFloatingPlatformFromBelow() {
+        // Verifies that jumping stops when the player hits a floating platform from below.
+        terrainMap.addComponent(
+                new FloatingPlatform(0.0, 450.0, 200.0, 20.0)
+        );
+
+        player.setY(470.0);
+        player.setState(new GroundedState());
+
+        player.jump(200.0);
+
+        model.update(0.1);
+
+        assertEquals(0.0, player.getVy(), DELTA);
+        assertEquals(470.0, player.getY(), DELTA);
+        assertInstanceOf(AirborneState.class, player.getState());
+    }
+
+    @Test
+    void shouldJumpAndLandOnFloatingPlatform() {
+        // Verifies that the player can jump from the ground and land on a floating platform.
+        terrainMap.addComponent(
+                new GroundSegment(0.0, 600.0, 300.0, 120.0)
+        );
+
+        terrainMap.addComponent(
+                new FloatingPlatform(100.0, 560.0, 150.0, 20.0)
+        );
+
+        player.setY(568.0);
+        player.setState(new GroundedState());
+
+        player.jump(200.0);
+        model.setMovingRight(true);
+
+        for (int i = 0; i < 10; i++) {
+            model.update(0.1);
+        }
+
+        assertInstanceOf(GroundedState.class, player.getState());
+        assertEquals(528.0, player.getY(), DELTA);
     }
 }
 
