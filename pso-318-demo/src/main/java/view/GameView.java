@@ -13,6 +13,8 @@ import model.CarnivorousPlant;
 import model.Obstacle;
 import java.awt.BorderLayout;
 import model.Geyser;
+import model.Collectible;
+import model.ExtraLife;
 import model.Starbit;
 import java.awt.image.BufferedImage;
 import javax.imageio.ImageIO;
@@ -90,6 +92,7 @@ public class GameView extends JPanel implements GameModelListener {
         );
         drawGround(g2d);
         drawObstacles(g2d);
+        drawCollectibles(g2d);
         drawPlayer(g2d);
 
         g2d.dispose();
@@ -183,6 +186,24 @@ public class GameView extends JPanel implements GameModelListener {
             }
         }
     }
+
+    private void drawCollectibles(Graphics2D g2d) {
+        for (Collectible collectible : model.getCollectibles()) {
+            if (collectible instanceof ExtraLife) {
+                int cx = (int) Math.round(collectible.getX());
+                int cy = (int) Math.round(collectible.getY());
+                int cw = (int) Math.round(collectible.getWidth());
+                int ch = (int) Math.round(collectible.getHeight());
+
+                g2d.setColor(new Color(255, 65, 170));
+                g2d.fillOval(cx, cy, cw, ch);
+
+                g2d.setColor(new Color(240, 225, 255));
+                g2d.drawOval(cx, cy, cw, ch);
+            }
+        }
+    }
+
 
     private void drawPlayer(Graphics2D g2d) {
         Player player = model.getPlayer();

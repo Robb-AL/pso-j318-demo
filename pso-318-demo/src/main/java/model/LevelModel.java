@@ -19,6 +19,7 @@ public class LevelModel {
 
     private final List<GameModelListener> listeners = new ArrayList<>();
     private final List<Obstacle> obstacles = new ArrayList<>();
+    private final List<Collectible> collectibles = new ArrayList<>();
     private StarbitSpawner starbitSpawner;  // NUOVO
     private TerrainMap terrainMap;
 
@@ -244,6 +245,10 @@ public class LevelModel {
         // 4. Obstacle collisions
         resolveObstacleCollisions();
 
+        // 4b. Collectible collisions
+        resolveCollectibleCollisions();
+
+        // 5. Observer notification
         // Observer notification
         notifyListeners();
     }
@@ -281,6 +286,24 @@ public class LevelModel {
             }
         }
         obstacles.removeIf(Obstacle::isRemoved);
+    }
+    public void addCollectible(Collectible collectible) {
+        if (collectible != null) {
+            collectibles.add(collectible);
+        }
+    }
+
+    public List<Collectible> getCollectibles() {
+        return Collections.unmodifiableList(collectibles);
+    }
+
+    public void resolveCollectibleCollisions() {
+        for (Collectible collectible : collectibles) {
+            if (!collectible.isCollected() && collectible.intersects(player)) {
+                collectible.onPlayerCollect(player);
+            }
+        }
+        collectibles.removeIf(Collectible::isCollected);
     }
 
     public StarbitSpawner getStarbitSpawner() {

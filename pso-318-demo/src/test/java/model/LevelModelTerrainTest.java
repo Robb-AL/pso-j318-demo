@@ -32,11 +32,11 @@ class LevelModelTerrainTest {
 
         player.setY(400.0);
         player.setVy(200.0);
-        player.setState(new AirborneState());
+        player.setVerticalState(new AirborneState());
 
         model.update(0.5);
 
-        assertInstanceOf(GroundedState.class, player.getState());
+        assertInstanceOf(GroundedState.class, player.getVerticalState());
         assertEquals(468.0, player.getY(), DELTA);
     }
 
@@ -49,11 +49,11 @@ class LevelModelTerrainTest {
 
         player.setY(400.0);
         player.setVy(200.0);
-        player.setState(new AirborneState());
+        player.setVerticalState(new AirborneState());
 
         model.update(1.0);
 
-        assertInstanceOf(GroundedState.class, player.getState());
+        assertInstanceOf(GroundedState.class, player.getVerticalState());
         assertEquals(468.0, player.getY(), DELTA);
     }
 
@@ -65,14 +65,14 @@ class LevelModelTerrainTest {
         );
 
         player.setY(468.0);
-        player.setState(new GroundedState());
+        player.setVerticalState(new GroundedState());
 
         model.setMovingRight(true);
         model.update(0.1);
 
         assertEquals(60.0, player.getX(), DELTA);
         assertEquals(468.0, player.getY(), DELTA);
-        assertInstanceOf(GroundedState.class, player.getState());
+        assertInstanceOf(GroundedState.class, player.getVerticalState());
     }
 
     @Test
@@ -82,7 +82,7 @@ class LevelModelTerrainTest {
         model.update(0.6);
 
         assertEquals(110.0, player.getX(), DELTA);
-        assertInstanceOf(AirborneState.class, player.getState());
+        assertInstanceOf(AirborneState.class, player.getVerticalState());
     }
 
     @Test
@@ -95,7 +95,7 @@ class LevelModelTerrainTest {
         model.setMovingRight(true);
         model.update(0.6);
 
-        assertInstanceOf(AirborneState.class, player.getState());
+        assertInstanceOf(AirborneState.class, player.getVerticalState());
     }
 
     @Test
@@ -109,7 +109,7 @@ class LevelModelTerrainTest {
         );
 
         player.setY(468.0);
-        player.setState(new GroundedState());
+        player.setVerticalState(new GroundedState());
 
         player.jump(200.0);
         model.setMovingRight(true);
@@ -120,7 +120,7 @@ class LevelModelTerrainTest {
 
         assertTrue(player.getX() + player.getWidth() > 160.0);
         assertTrue(player.getX() < 360.0);
-        assertInstanceOf(GroundedState.class, player.getState());
+        assertInstanceOf(GroundedState.class, player.getVerticalState());
         assertEquals(468.0, player.getY(), DELTA);
     }
 
@@ -134,11 +134,11 @@ class LevelModelTerrainTest {
 
         player.setY(400.0);
         player.setVy(100.0);
-        player.setState(new AirborneState());
+        player.setVerticalState(new AirborneState());
 
         model.update(0.3);
 
-        assertInstanceOf(GroundedState.class, player.getState());
+        assertInstanceOf(GroundedState.class, player.getVerticalState());
         assertEquals(418.0, player.getY(), DELTA);
     }
 
@@ -150,14 +150,14 @@ class LevelModelTerrainTest {
         );
 
         player.setY(418.0);
-        player.setState(new GroundedState());
+        player.setVerticalState(new GroundedState());
 
         model.setMovingRight(true);
         model.update(0.1);
 
         assertEquals(60.0, player.getX(), DELTA);
         assertEquals(418.0, player.getY(), DELTA);
-        assertInstanceOf(GroundedState.class, player.getState());
+        assertInstanceOf(GroundedState.class, player.getVerticalState());
     }
 
     @Test
@@ -168,16 +168,16 @@ class LevelModelTerrainTest {
         );
 
         player.setY(418.0);
-        player.setState(new GroundedState());
+        player.setVerticalState(new GroundedState());
 
         model.update(0.1);
-        assertInstanceOf(GroundedState.class, player.getState());
+        assertInstanceOf(GroundedState.class, player.getVerticalState());
 
         model.setMovingRight(true);
         model.update(0.6);
 
         assertEquals(110.0, player.getX(), DELTA);
-        assertInstanceOf(AirborneState.class, player.getState());
+        assertInstanceOf(AirborneState.class, player.getVerticalState());
     }
 
     @Test
@@ -195,7 +195,7 @@ class LevelModelTerrainTest {
 
         assertEquals(60.0, player.getX(), DELTA);
         assertEquals(568.0, player.getY(), DELTA);
-        assertInstanceOf(GroundedState.class, player.getState());
+        assertInstanceOf(GroundedState.class, player.getVerticalState());
     }
     @Test
     void shouldStopJumpingWhenHittingFloatingPlatformFromBelow() {
@@ -205,7 +205,7 @@ class LevelModelTerrainTest {
         );
 
         player.setY(470.0);
-        player.setState(new GroundedState());
+        player.setVerticalState(new GroundedState());
 
         player.jump(200.0);
 
@@ -213,7 +213,7 @@ class LevelModelTerrainTest {
 
         assertEquals(0.0, player.getVy(), DELTA);
         assertEquals(470.0, player.getY(), DELTA);
-        assertInstanceOf(AirborneState.class, player.getState());
+        assertInstanceOf(AirborneState.class, player.getVerticalState());
     }
 
     @Test
@@ -228,7 +228,7 @@ class LevelModelTerrainTest {
         );
 
         player.setY(568.0);
-        player.setState(new GroundedState());
+        player.setVerticalState(new GroundedState());
 
         player.jump(200.0);
         model.setMovingRight(true);
@@ -237,7 +237,7 @@ class LevelModelTerrainTest {
             model.update(0.1);
         }
 
-        assertInstanceOf(GroundedState.class, player.getState());
+        assertInstanceOf(GroundedState.class, player.getVerticalState());
         assertEquals(528.0, player.getY(), DELTA);
     }
 }

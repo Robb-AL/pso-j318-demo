@@ -1,6 +1,7 @@
 package model;
 
 public class Player {
+    public static final int MAX_LIVES = 99;
     private double x;
     private double y;
     private final double width;
@@ -33,7 +34,7 @@ public class Player {
         this.y = y;
         this.width = width;
         this.height = height;
-        this.lives = lives;
+        this.lives = Math.min(MAX_LIVES, Math.max(0, lives));
         this.health = health;
         this.starbits = starbits;
         this.verticalState = new GroundedState();
@@ -88,6 +89,11 @@ public class Player {
         if (amount <= 0) return;
         this.health = Math.max(0, this.health - amount);
     }
-
+    public void addLife(int amount) {                // <-- AGGIUNGI DA QUI
+        if (amount <= 0) {
+            return;
+        }
+        this.lives = Math.min(MAX_LIVES, this.lives + amount);
+    }
 
 }

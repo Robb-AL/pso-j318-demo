@@ -163,9 +163,12 @@ public class Main {
      model.setStarbitSpawner(new StarbitSpawner(
              starbitCreator, starbitIntervals, random, starbitSize, 40.0, WINDOW_WIDTH / 2.0));
 
+      CollectibleCreator extraLifeCreator = new ExtraLifeCreator();
+      double lifeSize = 24.0;
+      extraLifeCreator.spawnCollectible(model, 430.0, GROUND_Y - lifeSize, lifeSize, lifeSize);
 
 
-        GameController controller = new GameController(model, navigator);
+      GameController controller = new GameController(model, navigator);
         GameView view = new GameView(model, WINDOW_WIDTH, WINDOW_HEIGHT);
         HUDView hudView = new HUDView(model);
         view.setHudView(hudView);
