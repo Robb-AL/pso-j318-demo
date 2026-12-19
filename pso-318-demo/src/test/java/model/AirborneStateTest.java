@@ -16,7 +16,7 @@ class AirborneStateTest {
     void setUp() {
         player = new Player(100.0, 200.0, 32.0, 32.0);
         airborneState = new AirborneState();
-        player.setState(airborneState);
+        player.setVerticalState(airborneState);
         player.setVy(0.0);
     }
 
@@ -26,7 +26,7 @@ class AirborneStateTest {
 
         assertEquals(0.0, player.getVy(), DELTA);
         assertEquals(200.0, player.getY(), DELTA);
-        assertInstanceOf(AirborneState.class, player.getState());
+        assertInstanceOf(AirborneState.class, player.getVerticalState());
     }
 
     @Test
@@ -47,7 +47,7 @@ class AirborneStateTest {
 
         assertEquals(368.0, player.getY(), DELTA);
         assertEquals(0.0, player.getVy(), DELTA);
-        assertInstanceOf(GroundedState.class, player.getState());
+        assertInstanceOf(GroundedState.class, player.getVerticalState());
     }
 
     @Test
@@ -59,6 +59,6 @@ class AirborneStateTest {
 
         assertEquals(250.0, player.getY(), DELTA);
         assertEquals(100.0, player.getVy(), DELTA);
-        assertInstanceOf(AirborneState.class, player.getState());
+        assertInstanceOf(AirborneState.class, player.getVerticalState());
     }
 }

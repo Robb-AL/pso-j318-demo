@@ -1,18 +1,18 @@
 package model;
 
-public class GroundedState implements PlayerState {
+public class GroundedState implements VerticalState {
 
     @Override
     public void jump(Player player, double jumpImpulse) {
         // Assumendo y verso il basso, il salto imprime velocità verso l'alto (negativa)
         player.setVy(-Math.abs(jumpImpulse));
-        player.setState(new AirborneState());
+        player.setVerticalState(new AirborneState());
     }
     @Override
     public void checkGroundCollision(Player player, double groundY) {
         double bottomY = player.getY() + player.getHeight();
         if (bottomY < groundY) {
-            player.setState(new AirborneState());
+            player.setVerticalState(new AirborneState());
         }
     }
     @Override
