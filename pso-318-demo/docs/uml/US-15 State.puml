@@ -4,7 +4,9 @@ hide empty description
 state "In caduta\n(StarbitFallingState)" as InCaduta
 state "A terra\n(StarbitGroundedState)" as ATerra
 InCaduta --> InCaduta : update(dt) / sposta con vx, vy
-InCaduta --> ATerra : update(dt) [y + height >= groundY]\n/ y = groundY - height
+InCaduta --> InCaduta : update(dt) [centro sopra un fosso]\n/ continua a cadere
+InCaduta --> ATerra : update(dt) [attraversa la cima di una superficie\ne il centro è sopra di essa]\n/ y = surfaceY - height
+InCaduta --> [*] : update(dt) [y >= getBottomY()]\n/ markRemoved() (uscito dal fondo)
 InCaduta --> [*] : onPlayerContact / takeDamage(1), markRemoved()
 ATerra --> ATerra : onPlayerContact / nessun danno
 ATerra --> ATerra : update(dt) / elapsed += dt

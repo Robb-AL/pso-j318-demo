@@ -53,6 +53,17 @@ class StarbitPitTest {
     }
 
     @Test
+    void shouldLandOnEdgeWhenCenterIsOverGround() {
+        // test di protezione: x 192..202, il centro (197) è ancora sopra il terreno
+        Starbit starbit = starbitAt(192.0, 585.0);
+
+        starbit.update(0.1, terrainMap);
+
+        assertInstanceOf(StarbitGroundedState.class, starbit.getState());
+        assertEquals(GROUND_TOP - 10.0, starbit.getY(), DELTA);
+    }
+
+    @Test
     void shouldBeRemovedOnlyAfterFallingBelowTheBottomOfTheMap() {
         Starbit starbit = starbitAt(245.0, 650.0);   // in mezzo al fosso
 
