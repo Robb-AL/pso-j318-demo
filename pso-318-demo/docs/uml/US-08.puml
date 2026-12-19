@@ -1,0 +1,50 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+
+package "model" {
+
+class Player {
+    - health: int
+    - lives: int
+    - damageState: DamageState
+    ...
+    --
+    + takeDamage(amount: int): void
+    + takeUnblockableDamage(amount: int): void
+    + updateDamageState(deltaTime: double): void
+    + isInvulnerable(): boolean
+    + setDamageState(state: DamageState): void
+    + getDamageState(): DamageState
+    ~ applyDamage(amount: int): void
+    ...
+}
+
+
+    interface DamageState {
+        + takeDamage(player: Player, amount: int): void
+        + update(player: Player, deltaTime: double): void
+        + isInvulnerable(): boolean
+    }
+
+    class VulnerableState {
+        - {static} INVULNERABILITY_DURATION: double = 3.0
+        + takeDamage(player: Player, amount: int): void
+        + update(player: Player, deltaTime: double): void
+        + isInvulnerable(): boolean
+    }
+
+    class InvulnerableState {
+        - remainingTime: double
+        + InvulnerableState(duration: double)
+        + takeDamage(player: Player, amount: int): void
+        + update(player: Player, deltaTime: double): void
+        + isInvulnerable(): boolean
+        + getRemainingTime(): double
+    }
+}
+
+Player o-right-> DamageState : damageState
+DamageState <|.. VulnerableState
+DamageState <|.. InvulnerableState
+@enduml
