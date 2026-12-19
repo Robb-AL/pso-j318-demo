@@ -35,9 +35,10 @@ public class StarbitFallingState implements StarbitState {
 
         for (TerrainSurface surface : terrainMap.getSurfaces()) {
 
+            double centerX = nextX + starbit.getWidth() / 2.0;
             boolean horizontalOverlap =
-                    nextX + starbit.getWidth() > surface.getX()
-                            && nextX < surface.getX() + surface.getWidth();
+                    centerX >= surface.getX()
+                            && centerX <= surface.getX() + surface.getWidth();
 
             boolean crossedSurface =
                     previousBottomY <= surface.getY()
@@ -66,6 +67,9 @@ public class StarbitFallingState implements StarbitState {
 
         starbit.setX(nextX);
         starbit.setY(nextY);
+        if (starbit.getY() >= terrainMap.getBottomY()) {
+            starbit.markRemoved();
+        }
     }
 
     @Override

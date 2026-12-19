@@ -16,8 +16,11 @@ public class TerrainMap {
         return new ArrayList<>(surfaces);
     }
 
-    // --- stub fase rossa ---
     public double getBottomY() {
-        return 0.0;
+        double bottom = Double.NEGATIVE_INFINITY;
+        for (TerrainSurface surface : surfaces) {
+            bottom = Math.max(bottom, surface.getY() + surface.getHeight());
+        }
+        return surfaces.isEmpty() ? Double.POSITIVE_INFINITY : bottom;
     }
 }
