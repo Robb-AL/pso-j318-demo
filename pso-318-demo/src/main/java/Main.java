@@ -108,7 +108,7 @@ public class Main {
     double geyserHeight = 48.0;
     geyserCreator.spawnObstacle(model, 550.0, GROUND_Y - geyserHeight, geyserWidth, geyserHeight);
 
-    ObstacleCreator starbitCreator = new StarbitCreator(-60.0, 140.0, GROUND_Y);
+    ObstacleCreator starbitCreator = new StarbitCreator(-60.0, 250.0, GROUND_Y);
     double starbitSize = 18.0;
     starbitCreator.spawnObstacle(model, 500.0, 40.0, starbitSize, starbitSize);
 
