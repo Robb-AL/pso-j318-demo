@@ -10,15 +10,14 @@ public class GameConfig {
     private static GameConfig instance;
 
     public static final int DEFAULT_INITIAL_HEALTH = 4;
+    public static final int DEFAULT_INITIAL_LIVES = 5;
     public static final int DEFAULT_INITIAL_STARBITS = 0;
-    public static final double DEFAULT_STARBIT_RAIN_FREQUENCY = 2.0;
-    // US-13: frequenze di caduta in frammenti al secondo (valori più alti = più frammenti)
-    public static final double DEFAULT_STARBIT_MIN_SPAWN_FREQUENCY = 3.33;
-    public static final double DEFAULT_STARBIT_MAX_SPAWN_FREQUENCY = 10.0;
+    public static final double DEFAULT_STARBIT_MIN_SPAWN_FREQUENCY = 2.0;
+    public static final double DEFAULT_STARBIT_MAX_SPAWN_FREQUENCY = 5.0;
 
     private int initialHealth;
+    private int initialLives;
     private int initialStarbits;
-    private double starbitRainFrequency;
     private double starbitMinSpawnFrequency;
     private double starbitMaxSpawnFrequency;
 
@@ -35,8 +34,8 @@ public class GameConfig {
 
     public final void resetToDefaults() {
         this.initialHealth = DEFAULT_INITIAL_HEALTH;
+        this.initialLives = DEFAULT_INITIAL_LIVES;
         this.initialStarbits = DEFAULT_INITIAL_STARBITS;
-        this.starbitRainFrequency = DEFAULT_STARBIT_RAIN_FREQUENCY;
         this.starbitMinSpawnFrequency = DEFAULT_STARBIT_MIN_SPAWN_FREQUENCY;
         this.starbitMaxSpawnFrequency = DEFAULT_STARBIT_MAX_SPAWN_FREQUENCY;
     }
@@ -44,8 +43,8 @@ public class GameConfig {
     private void createDefaultFile(File file) throws IOException {
         Properties props = new Properties();
         props.setProperty("initialHealth", String.valueOf(DEFAULT_INITIAL_HEALTH));
+        props.setProperty("initialLives", String.valueOf(DEFAULT_INITIAL_LIVES));
         props.setProperty("initialStarbits", String.valueOf(DEFAULT_INITIAL_STARBITS));
-        props.setProperty("starbitRainFrequency", String.valueOf(DEFAULT_STARBIT_RAIN_FREQUENCY));
         props.setProperty("starbitMinSpawnFrequency", String.valueOf(DEFAULT_STARBIT_MIN_SPAWN_FREQUENCY));
         props.setProperty("starbitMaxSpawnFrequency", String.valueOf(DEFAULT_STARBIT_MAX_SPAWN_FREQUENCY));
 
@@ -78,17 +77,17 @@ public class GameConfig {
                 }
             }
 
+            if (props.containsKey("initialLives")) {
+                int parsedLives = Integer.parseInt(props.getProperty("initialLives").trim());
+                if (parsedLives > 0) {
+                    this.initialLives = parsedLives;
+                }
+            }
+
             if (props.containsKey("initialStarbits")) {
                 int parsedStarbits = Integer.parseInt(props.getProperty("initialStarbits").trim());
                 if (parsedStarbits >= 0) {
                     this.initialStarbits = parsedStarbits;
-                }
-            }
-
-            if (props.containsKey("starbitRainFrequency")) {
-                double parsedFreq = Double.parseDouble(props.getProperty("starbitRainFrequency").trim());
-                if (parsedFreq > 0.0) {
-                    this.starbitRainFrequency = parsedFreq;
                 }
             }
 
@@ -113,12 +112,10 @@ public class GameConfig {
         return initialHealth;
     }
 
+    public int getInitialLives() {return initialLives;}
+
     public int getInitialStarbits() {
         return initialStarbits;
-    }
-
-    public double getStarbitRainFrequency() {
-        return starbitRainFrequency;
     }
 
     public double getStarbitMinSpawnFrequency() {
