@@ -27,6 +27,7 @@ class Starbit <<Context>> {
   + setState(state : StarbitState) : void
   + isCollectible() : boolean
   + update(deltaTime : double) : void
+  + update(deltaTime : double, terrainMap : TerrainMap) : void
   + onPlayerContact(player : Player) : void
 }
 
@@ -39,10 +40,14 @@ interface StarbitState <<State>> {
 class StarbitFallingState <<ConcreteState>> {
   - {static} CONTACT_DAMAGE : int = 1
   + update(starbit : Starbit, deltaTime : double) : void
+  + update(starbit : Starbit, deltaTime : double, terrainMap : TerrainMap) : void
   + onPlayerContact(starbit : Starbit, player : Player) : void
   + isCollectible() : boolean
   - hasLanded(starbit : Starbit, nextY : double) : boolean
-  - landOnGround(starbit : Starbit) : void
+  - findLandingSurface(starbit : Starbit, nextX : double, nextY : double, terrainMap : TerrainMap) : TerrainSurface
+  - isAboveSurface(starbit : Starbit, x : double, surface : TerrainSurface) : boolean
+  - hasFallenOutOfMap(starbit : Starbit, terrainMap : TerrainMap) : boolean
+  - landOn(starbit : Starbit, surfaceY : double) : void
 }
 
 class StarbitGroundedState <<ConcreteState>> {
@@ -54,7 +59,25 @@ class StarbitGroundedState <<ConcreteState>> {
   + isCollectible() : boolean
 }
 
+class TerrainMap {
+  - surfaces : List<TerrainSurface>
+  + addComponent(component : TerrainComponent) : void
+  + getSurfaces() : List<TerrainSurface>
+  + getBottomY() : double
+}
+
+abstract class TerrainSurface {
+  + getX() : double
+  + getY() : double
+  + getWidth() : double
+  + getHeight() : double
+}
+
+class GroundSegment
+class FloatingPlatform
+
 class LevelModel {
+  - terrainMap : TerrainMap
   ...
   + update(deltaTime : double) : void
   + resolveObstacleCollisions() : void
@@ -64,17 +87,31 @@ Starbit --|> Obstacle
 Starbit "1" *-- "1" StarbitState : state
 StarbitFallingState ..|> StarbitState : implements
 StarbitGroundedState ..|> StarbitState : implements
-StarbitFallingState ..> StarbitGroundedState : transitions when\nhasLanded()
+StarbitFallingState ..> StarbitGroundedState : transitions when\nhasLanded() o findLandingSurface() != null
+StarbitFallingState ..> TerrainMap : getSurfaces(), getBottomY()
+TerrainMap "1" o-- "*" TerrainSurface : surfaces
+GroundSegment --|> TerrainSurface
+FloatingPlatform --|> TerrainSurface
 LevelModel "1" o-- "*" Obstacle : obstacles
+LevelModel "1" --> "0..1" TerrainMap : terrainMap
 
 note right of StarbitFallingState
-  update: x += vx*dt, y += vy*dt
-  hasLanded(): nuovo bottom >= groundY
-  (unico punto da cambiare per il nuovo ground)
-  y = groundY - height, poi cambio stato
-  contatto: player.takeDamage(1)
-  + markRemoved()
+  senza mappa: hasLanded() con groundY fisso
+  con la mappa:
+  - atterra sulla superficie più alta che
+    attraversa, solo se il CENTRO dello
+    starbit è sopra di essa (isAboveSurface)
+  - altrimenti continua a cadere (fosso)
+  - rimosso quando y >= getBottomY()
+  landOn(): y = surfaceY - height, poi cambio stato
+  contatto: player.takeDamage(1) + markRemoved()
   isCollectible() = false
+end note
+
+note right of TerrainMap
+  getBottomY(): bordo inferiore della
+  superficie più bassa (720 in Main);
+  mappa vuota -> +infinito
 end note
 
 note right of StarbitGroundedState

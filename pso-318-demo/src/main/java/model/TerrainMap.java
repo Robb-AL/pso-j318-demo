@@ -15,4 +15,12 @@ public class TerrainMap {
     public List<TerrainSurface> getSurfaces() {
         return new ArrayList<>(surfaces);
     }
+
+    public double getBottomY() {
+        double bottom = Double.NEGATIVE_INFINITY;
+        for (TerrainSurface surface : surfaces) {
+            bottom = Math.max(bottom, surface.getY() + surface.getHeight());
+        }
+        return surfaces.isEmpty() ? Double.POSITIVE_INFINITY : bottom;
+    }
 }
