@@ -1,4 +1,5 @@
 
+
 package model;
 
 import org.junit.jupiter.api.Test;
@@ -63,5 +64,21 @@ class TerrainMapTest {
         assertTrue(terrainMap.getSurfaces().contains(ground1));
         assertTrue(terrainMap.getSurfaces().contains(ground2));
         assertTrue(terrainMap.getSurfaces().contains(platform));
+    }
+
+    @Test
+    void shouldReturnBottomOfLowestSurface() {
+        // Verifies that the bottom of the map is the lowest edge among all surfaces.
+        TerrainMap terrainMap = new TerrainMap();
+        terrainMap.addComponent(new FloatingPlatform(300.0, 450.0, 150.0, 20.0));
+        terrainMap.addComponent(new GroundSegment(0.0, 600.0, 500.0, 120.0));
+
+        assertEquals(720.0, terrainMap.getBottomY(), 1e-6);
+    }
+
+    @Test
+    void shouldHaveNoBottomWhenEmpty() {
+        // Verifies that an empty map never removes falling starbits.
+        assertEquals(Double.POSITIVE_INFINITY, new TerrainMap().getBottomY());
     }
 }

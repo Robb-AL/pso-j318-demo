@@ -15,4 +15,9 @@ public class TerrainMap {
     public List<TerrainSurface> getSurfaces() {
         return new ArrayList<>(surfaces);
     }
+
+    // --- stub fase rossa ---
+    public double getBottomY() {
+        return 0.0;
+    }
 }
