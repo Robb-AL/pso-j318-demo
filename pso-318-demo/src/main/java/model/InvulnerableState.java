@@ -12,6 +12,7 @@ public class InvulnerableState implements DamageState {
 
     @Override
     public void update(Player player, double deltaTime){
+        if (deltaTime <= 0) return;
         remainingTime -= deltaTime;
         if (remainingTime <= 0) player.setDamageState(new VulnerableState());
     }
