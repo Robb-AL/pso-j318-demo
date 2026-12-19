@@ -53,4 +53,18 @@ public class Starbit extends Obstacle {
     public void onPlayerContact(Player player) {
         state.onPlayerContact(this, player);
     }
+
+    public void update(double deltaTime, TerrainMap terrainMap) {
+        if (terrainMap == null) {
+            update(deltaTime);
+            return;
+        }
+
+        if (state instanceof StarbitFallingState) {
+            ((StarbitFallingState) state).update(this, deltaTime, terrainMap);
+        } else {
+            state.update(this, deltaTime);
+        }
+    }
+
 }

@@ -96,8 +96,47 @@ public class Main {
             config.getInitialHealth(),
             config.getInitialStarbits()
     );
-    
-    LevelModel model = new LevelModel(player, GROUND_Y, MOVE_SPEED, JUMP_IMPULSE, GRAVITY);
+
+      // Create the terrain map
+      TerrainMap terrainMap = new TerrainMap();
+
+// Ground segments
+      terrainMap.addComponent(new GroundSegment(0.0, GROUND_Y, 1400.0, 120.0));
+      terrainMap.addComponent(new GroundSegment(1550.0, GROUND_Y, 1150.0, 120.0));
+      terrainMap.addComponent(new GroundSegment(2850.0, GROUND_Y, 1200.0, 120.0));
+      terrainMap.addComponent(new GroundSegment(4200.0, GROUND_Y, 1000.0, 120.0));
+      terrainMap.addComponent(new GroundSegment(5350.0, GROUND_Y, 1000.0, 120.0));
+      terrainMap.addComponent(new GroundSegment(6500.0, GROUND_Y, 500.0, 120.0));
+
+      // Floating platforms
+      terrainMap.addComponent(
+              new FloatingPlatform(650.0, 470.0, 300.0, 24.0)
+      );
+
+      terrainMap.addComponent(
+              new FloatingPlatform(1750.0, 440.0, 350.0, 24.0)
+      );
+
+      terrainMap.addComponent(
+              new FloatingPlatform(2150.0, 330.0, 200.0, 24.0)
+      );
+
+      terrainMap.addComponent(
+              new FloatingPlatform(4350.0, 450.0, 350.0, 24.0)
+      );
+
+      terrainMap.addComponent(
+              new FloatingPlatform(5650.0, 460.0, 450.0, 24.0)
+      );
+
+// Create the level using the terrain map
+      LevelModel model = new LevelModel(
+              player,
+              terrainMap,
+              MOVE_SPEED,
+              JUMP_IMPULSE,
+              GRAVITY
+      );
     model.setRequiredStarbits(20);
     ObstacleCreator plantCreator = new CarnivorousPlantCreator();
     double plantSize = 36.0;
@@ -108,7 +147,7 @@ public class Main {
     double geyserHeight = 48.0;
     geyserCreator.spawnObstacle(model, 550.0, GROUND_Y - geyserHeight, geyserWidth, geyserHeight);
 
-    ObstacleCreator starbitCreator = new StarbitCreator(-60.0, 250.0, GROUND_Y);
+    ObstacleCreator starbitCreator = new StarbitCreator(-60.0, 140.0, GROUND_Y);
     double starbitSize = 18.0;
     starbitCreator.spawnObstacle(model, 500.0, 40.0, starbitSize, starbitSize);
 
