@@ -96,15 +96,15 @@ public class GameView extends JPanel implements GameModelListener {
 
         tutorialGraphics.dispose();
     }
-        
+
     private void drawGround(Graphics2D g2d) {
         int groundY = (int) Math.round(model.getGroundY());
         int panelHeight = getHeight();
         int groundHeight = Math.max(0, panelHeight - groundY);
-        
+
         g2d.setColor(new Color(90, 100, 115));
         g2d.fillRect(0, groundY, model.getWorldWidth(), groundHeight);
-    
+
         g2d.setColor(new Color(55, 62, 72));
         g2d.drawLine(0, groundY, model.getWorldWidth(), groundY);
     }
@@ -133,16 +133,18 @@ public class GameView extends JPanel implements GameModelListener {
 
                 g2d.setColor(new Color(60, 40, 40));
                 g2d.drawRect(ox, oy, ow, oh);
-            } else if (obstacle instanceof Starbit) {
+            } else if (obstacle instanceof Starbit starbit) {
                 int ox = (int) Math.round(obstacle.getX());
                 int oy = (int) Math.round(obstacle.getY());
                 int ow = (int) Math.round(obstacle.getWidth());
                 int oh = (int) Math.round(obstacle.getHeight());
 
-                g2d.setColor(new Color(255, 210, 50));
+                // US-15: giallo in caduta (fa danno), azzurro a terra (collezionabile)
+                boolean collectible = starbit.isCollectible();
+                g2d.setColor(collectible ? new Color(120, 220, 255) : new Color(255, 210, 50));
                 g2d.fillRect(ox, oy, ow, oh);
 
-                g2d.setColor(new Color(180, 130, 10));
+                g2d.setColor(collectible ? new Color(30, 120, 180) : new Color(180, 130, 10));
                 g2d.drawRect(ox, oy, ow, oh);
             }
         }
@@ -154,13 +156,13 @@ public class GameView extends JPanel implements GameModelListener {
         int py = (int) Math.round(player.getY());
         int pw = (int) Math.round(player.getWidth());
         int ph = (int) Math.round(player.getHeight());
-        
+
         g2d.setColor(new Color(38, 120, 210));
         g2d.fillRect(px, py, pw, ph);
-        
+
         g2d.setColor(new Color(20, 68, 125));
         g2d.drawRect(px, py, pw, ph);
-        
+
     }
     @Override
     public void doLayout() {

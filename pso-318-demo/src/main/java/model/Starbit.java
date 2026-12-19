@@ -1,10 +1,16 @@
 package model;
 
+import java.util.Objects;
+
+/**
+ * Context del pattern State (US-15): parte in caduta e delega update e contatto
+ * allo stato corrente.
+ */
 public class Starbit extends Obstacle {
-    private static final int CONTACT_DAMAGE = 1;
     private final double vx;
     private final double vy;
     private final double groundY;
+    private StarbitState state = new StarbitFallingState();
 
     public Starbit(double x, double y, double width, double height,
                    double vx, double vy, double groundY) {
@@ -22,28 +28,30 @@ public class Starbit extends Obstacle {
         return vy;
     }
 
+    public double getGroundY() {
+        return groundY;
+    }
+
+    public StarbitState getState() {
+        return state;
+    }
+
+    public void setState(StarbitState state) {
+        this.state = Objects.requireNonNull(state, "state");
+    }
+
+    public boolean isCollectible() {
+        return state.isCollectible();
+    }
+
     @Override
     public void update(double deltaTime) {
-        if (deltaTime <= 0.0 || isRemoved() || getY() + getHeight() >= groundY) {
-            return;
-        }
-        double nextX = getX() + vx * deltaTime;
-        double nextY = getY() + vy * deltaTime;
-        if (nextY + getHeight() >= groundY) {
-            double ratio = (vy > 0.0) ? (groundY - getHeight() - getY()) / vy : 1.0;
-            nextX = getX() + vx * ratio;
-            nextY = groundY - getHeight();
-        }
-        setX(nextX);
-        setY(nextY);
+        state.update(this, deltaTime);
     }
 
     @Override
     public void onPlayerContact(Player player) {
-        if (!isRemoved() && player != null) {
-            player.takeDamage(CONTACT_DAMAGE);
-            markRemoved();
-        }
+        state.onPlayerContact(this, player);
     }
 
     public void update(double deltaTime, TerrainMap terrainMap) {
