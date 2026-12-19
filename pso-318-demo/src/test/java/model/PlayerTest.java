@@ -22,7 +22,7 @@ public class PlayerTest {
         assertEquals(32.0, player.getHeight(), tolerance);
         assertEquals(0.0, player.getVx(), tolerance);
         assertEquals(0.0, player.getVy(), tolerance);
-        assertInstanceOf(GroundedState.class, player.getState());
+        assertInstanceOf(GroundedState.class, player.getVerticalState());
         assertEquals(5, player.getLives());
         assertEquals(4, player.getHealth());
         assertEquals(0, player.getStarbits());
@@ -43,7 +43,7 @@ public class PlayerTest {
 
         player.jump(jumpImpulse);
 
-        assertInstanceOf(AirborneState.class, player.getState());
+        assertInstanceOf(AirborneState.class, player.getVerticalState());
         assertEquals(-300.0, player.getVy(), tolerance);
     }
 
@@ -56,14 +56,14 @@ public class PlayerTest {
         // Tentativo di doppio salto in aria
         player.jump(300.0);
 
-        assertInstanceOf(AirborneState.class, player.getState());
+        assertInstanceOf(AirborneState.class, player.getVerticalState());
         assertEquals(vyAfterFirstJump, player.getVy(), tolerance);
         assertEquals(yBeforeSecondJump, player.getY(), tolerance);
     }
 
     @Test
     void shouldApplyGravityAndUpdateVerticalPositionWhenAirborne() {
-        player.setState(new AirborneState());
+        player.setVerticalState(new AirborneState());
         player.setVy(0.0);
         double gravity = 800.0;
         double deltaTime = 0.5;
@@ -81,7 +81,7 @@ public class PlayerTest {
 
         player.updateVerticalPhysics(800.0, 0.5);
 
-        assertInstanceOf(GroundedState.class, player.getState());
+        assertInstanceOf(GroundedState.class, player.getVerticalState());
         assertEquals(0.0, player.getVy(), tolerance);
         assertEquals(200.0, player.getY(), tolerance);
     }
@@ -91,7 +91,7 @@ public class PlayerTest {
         // Nel setUp() player è a y = 200.0 (bottomY = 232.0) in GroundedState
         player.checkGroundCollision(400.0);
 
-        assertInstanceOf(AirborneState.class, player.getState());
+        assertInstanceOf(AirborneState.class, player.getVerticalState());
 
         // Al tick fisico successivo deve applicare la gravità e scendere
         player.updateVerticalPhysics(800.0, 0.5);
@@ -102,11 +102,11 @@ public class PlayerTest {
 
     @Test
     void shouldIgnoreNullStateWhenSettingState() {
-        PlayerState previousState = player.getState();
+        VerticalState previousState = player.getVerticalState();
 
-        player.setState(null);
+        player.setVerticalState(null);
 
-        assertSame(previousState, player.getState());
+        assertSame(previousState, player.getVerticalState());
     }
     @Test
     void shouldDecreaseHealthWhenTakingDamage() {
@@ -150,8 +150,8 @@ public class PlayerTest {
         assertEquals(3, player.getHealth());
         assertTrue(player.isInvulnerable());
 
-        player.takeUnblockableDamage(1);
-        assertEquals(2, player.getHealth());
+        player.takeFatalDamage();
+        assertEquals(0, player.getHealth());
     }
 
     @Test

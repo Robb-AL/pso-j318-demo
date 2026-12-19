@@ -1,6 +1,6 @@
 package model;
 
-public class AirborneState implements PlayerState {
+public class AirborneState implements VerticalState {
 
     @Override
     public void jump(Player player, double jumpImpulse) {
@@ -12,7 +12,7 @@ public class AirborneState implements PlayerState {
         if (bottomY >= groundY && player.getVy() >= 0.0) {
             player.setY(groundY - player.getHeight());
             player.setVy(0.0);
-            player.setState(new GroundedState());
+            player.setVerticalState(new GroundedState());
         }
     }
     @Override

@@ -11,12 +11,12 @@ class Player {
     ...
     --
     + takeDamage(amount: int): void
-    + takeUnblockableDamage(amount: int): void
+    + takeFatalDamage(): void
+    ~ applyDamage(amount: int): void
     + updateDamageState(deltaTime: double): void
     + isInvulnerable(): boolean
     + setDamageState(state: DamageState): void
     + getDamageState(): DamageState
-    ~ applyDamage(amount: int): void
     ...
 }
 
