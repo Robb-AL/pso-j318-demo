@@ -1,16 +1,26 @@
 package model;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
+
+import java.util.Properties;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 public class GameConfigTest {
+
+    @BeforeEach
+    void setUp() {
+        GameConfig.getInstance().resetToDefaults();
+    }
 
     @Test
     public void testSingletonInstanceUniqueness() {
@@ -36,6 +46,76 @@ public class GameConfigTest {
         assertEquals(5, config.getInitialHealth(), "La salute iniziale deve corrispondere a quella configurata.");
         assertEquals(10, config.getInitialStarbits(), "I frammenti iniziali devono corrispondere a quelli configurati.");
         assertEquals(5, config.getInitialLives(), "Le vite iniziali devono corrispondere a quelle configurate.");
+    }
+
+    @Test
+    void shouldHaveDefaultPhysicsValues() {
+        GameConfig config = GameConfig.getInstance();
+
+        assertEquals(GameConfig.DEFAULT_GRAVITY, config.getGravity(), 1e-9);
+        assertEquals(GameConfig.DEFAULT_MOVE_SPEED, config.getMoveSpeed(), 1e-9);
+        assertEquals(GameConfig.DEFAULT_JUMP_IMPULSE, config.getJumpImpulse(), 1e-9);
+    }
+
+    @Test
+    void shouldWriteDefaultPhysicsValuesWhenCreatingConfigFile(@TempDir Path tempDir) throws IOException {
+        File configFile = tempDir.resolve("config.properties").toFile();
+        GameConfig config = GameConfig.getInstance();
+
+        config.loadFromFile(configFile.getAbsolutePath());
+
+        assertTrue(configFile.exists());
+        Properties props = new Properties();
+        try (FileInputStream fis = new FileInputStream(configFile)) {
+            props.load(fis);
+        }
+
+        assertEquals(String.valueOf(GameConfig.DEFAULT_GRAVITY), props.getProperty("gravity"));
+        assertEquals(String.valueOf(GameConfig.DEFAULT_MOVE_SPEED), props.getProperty("moveSpeed"));
+        assertEquals(String.valueOf(GameConfig.DEFAULT_JUMP_IMPULSE), props.getProperty("jumpImpulse"));
+    }
+
+    @Test
+    void shouldLoadValidPhysicsValuesFromFile(@TempDir Path tempDir) throws IOException {
+        File configFile = tempDir.resolve("config.properties").toFile();
+        Files.writeString(configFile.toPath(),
+                "gravity=1200.5\n" +
+                        "moveSpeed=310.0\n" +
+                        "jumpImpulse=620.25\n"
+        );
+
+        GameConfig config = GameConfig.getInstance();
+        config.loadFromFile(configFile.getAbsolutePath());
+
+        assertEquals(1200.5, config.getGravity(), 1e-9);
+        assertEquals(310.0, config.getMoveSpeed(), 1e-9);
+        assertEquals(620.25, config.getJumpImpulse(), 1e-9);
+    }
+
+    @Test
+    void shouldIgnoreZeroOrNegativePhysicsValues(@TempDir Path tempDir) throws IOException {
+        File configFile = tempDir.resolve("config.properties").toFile();
+        Files.writeString(configFile.toPath(),
+                "gravity=0.0\n" +
+                        "moveSpeed=-150.0\n" +
+                        "jumpImpulse=-400.0\n"
+        );
+
+        GameConfig config = GameConfig.getInstance();
+        config.loadFromFile(configFile.getAbsolutePath());
+
+        assertEquals(GameConfig.DEFAULT_GRAVITY, config.getGravity(), 1e-9);
+        assertEquals(GameConfig.DEFAULT_MOVE_SPEED, config.getMoveSpeed(), 1e-9);
+        assertEquals(GameConfig.DEFAULT_JUMP_IMPULSE, config.getJumpImpulse(), 1e-9);
+    }
+
+    @Test
+    void shouldThrowIOExceptionForInvalidPhysicsNumberFormat(@TempDir Path tempDir) throws IOException {
+        File configFile = tempDir.resolve("config.properties").toFile();
+        Files.writeString(configFile.toPath(), "gravity=non_un_numero\n");
+
+        GameConfig config = GameConfig.getInstance();
+        assertThrows(IOException.class, () -> config.loadFromFile(configFile.getAbsolutePath()));
     }
     //US-13: frequenze di caduta dei frammenti di stelle
 
