@@ -107,7 +107,7 @@ public class LevelModel {
         List<TerrainSurface> surfaces = terrainMap.getSurfaces();
 
         // Check whether the player is already standing on a surface
-        if (player.getState() instanceof GroundedState) {
+        if (player.getVerticalState() instanceof GroundedState) {
 
             boolean supported = false;
 
@@ -130,7 +130,7 @@ public class LevelModel {
 
             // If there is no surface below the player, start falling
             if (!supported) {
-                player.setState(new AirborneState());
+                player.setVerticalState(new AirborneState());
             }
 
             return;
@@ -193,7 +193,7 @@ public class LevelModel {
         if (landingSurface != null) {
             player.setY(landingSurface.getY() - player.getHeight());
             player.setVy(0.0);
-            player.setState(new GroundedState());
+            player.setVerticalState(new GroundedState());
         }
     }
     public void update(double deltaTime) {
