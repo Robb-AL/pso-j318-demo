@@ -45,4 +45,9 @@ public class Starbit extends Obstacle {
             markRemoved();
         }
     }
+
+    public void update(double deltaTime, TerrainMap terrainMap) {
+        // test rosso: funzione non implementata (Terrain collision behavior will be implemented later)
+    }
+
 }
