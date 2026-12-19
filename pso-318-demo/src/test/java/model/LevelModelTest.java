@@ -161,6 +161,30 @@ class LevelModelTest {
                 tolerance
         );
     }
+    @Test
+    void shouldCollectExtraLifeIncreasePlayerLivesAndRemoveItFromLevel() {
+        CollectibleCreator lifeCreator = new ExtraLifeCreator();
+        lifeCreator.spawnCollectible(model, 180.0, 368.0, 24.0, 24.0);
+
+        model.setMovingRight(true);
+        model.update(0.5);
+
+        assertEquals(6, player.getLives());
+        assertTrue(model.getCollectibles().isEmpty());
+    }
+
+    @Test
+    void shouldNotExceedNinetyNineLivesWhenCollectingExtraLifeInLevel() {
+        Player maxLivesPlayer = new Player(100.0, 368.0, 32.0, 32.0, 99, 4, 0);
+        LevelModel customModel = new LevelModel(maxLivesPlayer, 400.0, 200.0, 300.0, 800.0);
+        CollectibleCreator lifeCreator = new ExtraLifeCreator();
+        lifeCreator.spawnCollectible(customModel, 180.0, 368.0, 24.0, 24.0);
+
+        customModel.setMovingRight(true);
+        customModel.update(0.5);
+
+        assertEquals(99, maxLivesPlayer.getLives());
+        assertTrue(customModel.getCollectibles().isEmpty());
 //US-13: frammenti di stelle con frequenza variabile
 
     private StarbitSpawner newFixedSpawner(double interval) {
