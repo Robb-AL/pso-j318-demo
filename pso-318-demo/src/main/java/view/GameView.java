@@ -17,6 +17,10 @@ import model.Starbit;
 import java.awt.image.BufferedImage;
 import javax.imageio.ImageIO;
 import java.io.IOException;
+import model.TerrainMap;
+import model.TerrainSurface;
+import model.GroundSegment;
+import model.FloatingPlatform;
 
 
 
@@ -98,15 +102,45 @@ public class GameView extends JPanel implements GameModelListener {
     }
 
     private void drawGround(Graphics2D g2d) {
-        int groundY = (int) Math.round(model.getGroundY());
-        int panelHeight = getHeight();
-        int groundHeight = Math.max(0, panelHeight - groundY);
+        TerrainMap terrainMap = model.getTerrainMap();
 
-        g2d.setColor(new Color(90, 100, 115));
-        g2d.fillRect(0, groundY, model.getWorldWidth(), groundHeight);
+        // Draw the old ground if no terrain map is available
+        if (terrainMap == null) {
+            int groundY = (int) Math.round(model.getGroundY());
+            int panelHeight = getHeight();
+            int groundHeight = Math.max(0, panelHeight - groundY);
 
-        g2d.setColor(new Color(55, 62, 72));
-        g2d.drawLine(0, groundY, model.getWorldWidth(), groundY);
+            g2d.setColor(new Color(90, 100, 115));
+            g2d.fillRect(0, groundY, model.getWorldWidth(), groundHeight);
+
+            g2d.setColor(new Color(55, 62, 72));
+            g2d.drawLine(0, groundY, model.getWorldWidth(), groundY);
+
+            return;
+        }
+
+        // Draw each terrain surface separately
+        for (TerrainSurface surface : terrainMap.getSurfaces()) {
+            int x = (int) Math.round(surface.getX());
+            int y = (int) Math.round(surface.getY());
+            int width = (int) Math.round(surface.getWidth());
+            int height = (int) Math.round(surface.getHeight());
+
+            if (surface instanceof GroundSegment) {
+                g2d.setColor(new Color(90, 100, 115));
+                g2d.fillRect(x, y, width, height);
+
+                g2d.setColor(new Color(55, 62, 72));
+                g2d.drawLine(x, y, x + width, y);
+
+            } else if (surface instanceof FloatingPlatform) {
+                g2d.setColor(new Color(110, 125, 145));
+                g2d.fillRect(x, y, width, height);
+
+                g2d.setColor(new Color(75, 85, 105));
+                g2d.drawLine(x, y, x + width, y);
+            }
+        }
     }
 
     private void drawObstacles(Graphics2D g2d) {

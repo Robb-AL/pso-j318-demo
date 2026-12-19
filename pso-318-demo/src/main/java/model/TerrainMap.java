@@ -4,12 +4,15 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class TerrainMap {
+    private final List<TerrainSurface> surfaces = new ArrayList<>();
 
     public void addComponent(TerrainComponent component) {
-        // test fase rosse: funzione non implementata
+        if (component instanceof TerrainSurface) {
+            surfaces.add((TerrainSurface) component);
+        }
     }
 
     public List<TerrainSurface> getSurfaces() {
-        return new ArrayList<>();
+        return new ArrayList<>(surfaces);
     }
 }

@@ -21,6 +21,53 @@ public class StarbitFallingState implements StarbitState {
         starbit.setY(nextY);
     }
 
+    public void update(Starbit starbit, double deltaTime, TerrainMap terrainMap) {
+        if (deltaTime <= 0.0 || starbit.isRemoved()) {
+            return;
+        }
+
+        double previousBottomY = starbit.getY() + starbit.getHeight();
+
+        double nextY = starbit.getY() + starbit.getVy() * deltaTime;
+        double nextX = starbit.getX() + starbit.getVx() * deltaTime;
+
+        TerrainSurface landingSurface = null;
+
+        for (TerrainSurface surface : terrainMap.getSurfaces()) {
+
+            boolean horizontalOverlap =
+                    nextX + starbit.getWidth() > surface.getX()
+                            && nextX < surface.getX() + surface.getWidth();
+
+            boolean crossedSurface =
+                    previousBottomY <= surface.getY()
+                            && nextY + starbit.getHeight() >= surface.getY();
+
+            if (horizontalOverlap && crossedSurface) {
+                if (landingSurface == null
+                        || surface.getY() < landingSurface.getY()) {
+                    landingSurface = surface;
+                }
+            }
+        }
+
+        if (landingSurface != null) {
+            double landingY = landingSurface.getY() - starbit.getHeight();
+
+            double timeToGround = (starbit.getVy() > 0.0)
+                    ? (landingY - starbit.getY()) / starbit.getVy()
+                    : 0.0;
+
+            starbit.setX(starbit.getX() + starbit.getVx() * timeToGround);
+            starbit.setY(landingY);
+            starbit.setState(new StarbitGroundedState());
+            return;
+        }
+
+        starbit.setX(nextX);
+        starbit.setY(nextY);
+    }
+
     @Override
     public void onPlayerContact(Starbit starbit, Player player) {
         if (starbit.isRemoved() || player == null) {

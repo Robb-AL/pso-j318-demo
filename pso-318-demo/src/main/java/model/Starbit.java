@@ -55,7 +55,16 @@ public class Starbit extends Obstacle {
     }
 
     public void update(double deltaTime, TerrainMap terrainMap) {
-        // test rosso: funzione non implementata (Terrain collision behavior will be implemented later)
+        if (terrainMap == null) {
+            update(deltaTime);
+            return;
+        }
+
+        if (state instanceof StarbitFallingState) {
+            ((StarbitFallingState) state).update(this, deltaTime, terrainMap);
+        } else {
+            state.update(this, deltaTime);
+        }
     }
 
 }

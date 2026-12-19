@@ -93,8 +93,108 @@ public class LevelModel {
     }
 
     private void resolveGroundCollision(double previousBottomY) {
-            //test fase rossa: funzione non implementata
-        player.checkGroundCollision(groundY);
+        // Keep the old behavior when no terrain map is available
+        if (terrainMap == null) {
+            player.checkGroundCollision(groundY);
+            return;
+        }
+
+        double playerLeft = player.getX();
+        double playerRight = player.getX() + player.getWidth();
+
+        double currentBottomY = player.getY() + player.getHeight();
+
+        List<TerrainSurface> surfaces = terrainMap.getSurfaces();
+
+        // Check whether the player is already standing on a surface
+        if (player.getState() instanceof GroundedState) {
+
+            boolean supported = false;
+
+            for (TerrainSurface surface : surfaces) {
+
+                boolean horizontalOverlap =
+                        playerRight > surface.getX()
+                                && playerLeft < surface.getX() + surface.getWidth();
+
+                boolean onSurface =
+                        Math.abs(currentBottomY - surface.getY()) < 0.001;
+
+                if (horizontalOverlap && onSurface) {
+                    player.setY(surface.getY() - player.getHeight());
+                    player.setVy(0.0);
+                    supported = true;
+                    break;
+                }
+            }
+
+            // If there is no surface below the player, start falling
+            if (!supported) {
+                player.setState(new AirborneState());
+            }
+
+            return;
+        }
+
+        // Check collision with the underside of floating platforms while jumping
+        if (player.getVy() < 0.0) {
+
+            double previousTopY = previousBottomY - player.getHeight();
+            double currentTopY = player.getY();
+
+            for (TerrainSurface surface : surfaces) {
+
+                if (!(surface instanceof FloatingPlatform)) {
+                    continue;
+                }
+
+                boolean horizontalOverlap =
+                        playerRight > surface.getX()
+                                && playerLeft < surface.getX() + surface.getWidth();
+
+                boolean hitUnderside =
+                        previousTopY >= surface.getY() + surface.getHeight()
+                                && currentTopY <= surface.getY() + surface.getHeight();
+
+                if (horizontalOverlap && hitUnderside) {
+                    player.setY(surface.getY() + surface.getHeight());
+                    player.setVy(0.0);
+                    return;
+                }
+            }
+
+            return;
+        }
+
+        TerrainSurface landingSurface = null;
+
+        // Search for a surface crossed while falling
+        for (TerrainSurface surface : surfaces) {
+
+            boolean horizontalOverlap =
+                    playerRight > surface.getX()
+                            && playerLeft < surface.getX() + surface.getWidth();
+
+            boolean crossedSurface =
+                    previousBottomY <= surface.getY()
+                            && currentBottomY >= surface.getY();
+
+            if (horizontalOverlap && crossedSurface) {
+
+                // Select the first surface reached while falling
+                if (landingSurface == null
+                        || surface.getY() < landingSurface.getY()) {
+                    landingSurface = surface;
+                }
+            }
+        }
+
+        // Land on the selected surface
+        if (landingSurface != null) {
+            player.setY(landingSurface.getY() - player.getHeight());
+            player.setVy(0.0);
+            player.setState(new GroundedState());
+        }
     }
     public void update(double deltaTime) {
         gameState.update(this, deltaTime);
