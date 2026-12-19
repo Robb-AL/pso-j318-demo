@@ -126,4 +126,45 @@ public class PlayerTest {
         player.takeDamage(-2);
         assertEquals(4, player.getHealth());
     }
+
+    @Test
+    void shouldStartInVulnerableDamageState(){
+        assertInstanceOf(VulnerableState.class, player.getDamageState());
+        assertFalse(player.isInvulnerable());
+    }
+
+    @Test
+    void shouldBecomeInvulnerableAfterTakingDamageAndIgnoreSubsequentObstacleDamage(){
+        player.takeDamage(1);
+
+        assertEquals(3, player.getHealth());
+        assertTrue(player.isInvulnerable());
+
+        player.takeDamage(1);
+        assertEquals(3, player.getHealth());
+    }
+
+    @Test
+    void shouldTakeUnblockableDamageEvenWhileInvulnerable(){
+        player.takeDamage(1);
+        assertEquals(3, player.getHealth());
+        assertTrue(player.isInvulnerable());
+
+        player.takeUnblockableDamage(1);
+        assertEquals(2, player.getHealth());
+    }
+
+    @Test
+    void shouldTakeDamageAgainAfterThreeSecondsOfInvulnerability(){
+        player.takeDamage(1);
+        assertEquals(3, player.getHealth());
+        assertTrue(player.isInvulnerable());
+
+        player.updateDamageState(3.0);
+        assertFalse(player.isInvulnerable());
+        assertInstanceOf(VulnerableState.class, player.getDamageState());
+
+        player.takeDamage(1);
+        assertEquals(2, player.getHealth());
+    }
 }
