@@ -62,6 +62,6 @@ class InputHandlerTest {
     void shouldHandleJumpKey() {
         inputHandler.keyPressed(keyEvent(KeyEvent.KEY_PRESSED, KeyEvent.VK_SPACE));
 
-        assertInstanceOf(AirborneState.class, player.getState());
+        assertInstanceOf(AirborneState.class, player.getVerticalState());
     }
 }

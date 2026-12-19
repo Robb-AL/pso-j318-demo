@@ -191,13 +191,34 @@ public class GameView extends JPanel implements GameModelListener {
         int pw = (int) Math.round(player.getWidth());
         int ph = (int) Math.round(player.getHeight());
 
-        g2d.setColor(new Color(38, 120, 210));
+        Color fillColor = new Color(38, 120, 210);
+        Color borderColor = new Color(20, 68, 125);
+
+        if (player.isInvulnerable()) {
+            // Frequenza di pulsazione (più alto = pulsa più velocemente)
+            double frequency = 12.0;
+            double t = System.currentTimeMillis() / 1000.0;
+            // Normalizza Math.sin da [-1, 1] a [0, 1]
+            double pulse = (Math.sin(t * frequency) + 1.0) / 2.0;
+
+            fillColor = blendColors(fillColor, new Color(220, 50, 50), pulse);
+            borderColor = blendColors(borderColor, new Color(130, 20, 20), pulse);
+        }
+
+        g2d.setColor(fillColor);
         g2d.fillRect(px, py, pw, ph);
 
-        g2d.setColor(new Color(20, 68, 125));
+        g2d.setColor(borderColor);
         g2d.drawRect(px, py, pw, ph);
-
     }
+
+    private Color blendColors(Color from, Color to, double ratio) {
+        int r = (int) Math.round(from.getRed() + (to.getRed() - from.getRed()) * ratio);
+        int g = (int) Math.round(from.getGreen() + (to.getGreen() - from.getGreen()) * ratio);
+        int b = (int) Math.round(from.getBlue() + (to.getBlue() - from.getBlue()) * ratio);
+        return new Color(r, g, b);
+    }
+
     @Override
     public void doLayout() {
         super.doLayout();

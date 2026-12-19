@@ -4,7 +4,7 @@ skinparam packageStyle rectangle
 skinparam nodesep 50
 skinparam ranksep 45
 
-interface PlayerState <<State>> {
+interface VerticalState <<State>> {
   + jump(player : Player, jumpImpulse : double) : void
   + updateVerticalPhysics(player : Player, gravity : double, deltaTime : double) : void
   + checkGroundCollision(player : Player, groundY : double) : void
@@ -13,7 +13,7 @@ interface PlayerState <<State>> {
 class Player <<Context>> {
   - y : double
   - vy : double
-  - state : PlayerState
+  - verticalState : VerticalState
   ...
   + getY() : double
   + setY(y : double) : void
@@ -40,9 +40,9 @@ class AirborneState <<ConcreteState>> {
   + checkGroundCollision(player : Player, groundY : double) : void
 }
 
-Player "1" *-- "1" PlayerState : state
-GroundedState ..|> PlayerState : implements
-AirborneState ..|> PlayerState : implements
+Player "1" *-- "1" VerticalState : verticalState
+GroundedState ..|> VerticalState : implements
+AirborneState ..|> VerticalState : implements
 GroundedState ..> AirborneState : transitions on jump()
 AirborneState ..> GroundedState : transitions on ground contact
 

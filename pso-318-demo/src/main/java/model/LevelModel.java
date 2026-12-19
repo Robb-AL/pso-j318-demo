@@ -220,11 +220,13 @@ public class LevelModel {
 
         // 2. Free fall motion
         double previousBottomY = player.getY() + player.getHeight();
-
         player.updateVerticalPhysics(gravity, deltaTime);
 
 // 3. Ground collision
         resolveGroundCollision(previousBottomY);
+
+        // Update invulnerability timer (US-08)
+        player.updateDamageState(deltaTime);
 
         // comparsa di nuovi frammenti di stelle (US-13), avviene solo in PlayingState
         if (starbitSpawner != null) {
@@ -235,14 +237,14 @@ public class LevelModel {
             if (obstacle instanceof Starbit) {
                 ((Starbit) obstacle).update(deltaTime, terrainMap);
             } else {
-                obstacle.update(deltaTime);
-            }
+            obstacle.update(deltaTime);
+        }
         }
 
         // 4. Obstacle collisions
         resolveObstacleCollisions();
 
-        // 5. Observer notification
+        // Observer notification
         notifyListeners();
     }
 

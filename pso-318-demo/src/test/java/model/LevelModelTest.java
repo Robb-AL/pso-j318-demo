@@ -60,13 +60,13 @@ class LevelModelTest {
     @Test
     void shouldLandBackOnGroundAfterJumpThroughAirborneCollision() {
         model.jumpPlayer();
-        assertInstanceOf(AirborneState.class, player.getState());
+        assertInstanceOf(AirborneState.class, player.getVerticalState());
 
         for (int i = 0; i < 20; i++) {
             model.update(0.05);
         }
 
-        assertInstanceOf(GroundedState.class, player.getState());
+        assertInstanceOf(GroundedState.class, player.getVerticalState());
         assertEquals(0.0, player.getVy(), tolerance);
         assertEquals(400.0 - player.getHeight(), player.getY(), tolerance);
     }
@@ -75,14 +75,14 @@ class LevelModelTest {
     @Test
     void shouldJumpAndLandBackOnGroundWithoutSinking() {
         model.jumpPlayer();
-        assertInstanceOf(AirborneState.class, player.getState());
+        assertInstanceOf(AirborneState.class, player.getVerticalState());
 
         // Simula diversi tick fino alla ricaduta oltre groundY
         for (int i = 0; i < 20; i++) {
             model.update(0.05);
         }
 
-        assertInstanceOf(GroundedState.class, player.getState());
+        assertInstanceOf(GroundedState.class, player.getVerticalState());
         assertEquals(0.0, player.getVy(), tolerance);
         assertEquals(400.0 - player.getHeight(), player.getY(), tolerance);
     }
