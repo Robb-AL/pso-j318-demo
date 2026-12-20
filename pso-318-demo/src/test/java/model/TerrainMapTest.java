@@ -81,4 +81,45 @@ class TerrainMapTest {
         // Verifies that an empty map never removes falling starbits.
         assertEquals(Double.POSITIVE_INFINITY, new TerrainMap().getBottomY());
     }
+
+    @Test
+    void shouldStopHorizontalMovementAtLeftWallOfSurface() {
+        TerrainMap terrainMap = new TerrainMap();
+        terrainMap.addComponent(new GroundSegment(200.0, 500.0, 200.0, 200.0));
+
+        // Entità 40x50 a y=520 (sovrapposta verticalmente al segmento 500..700)
+        // Si sposta da x=150 a x=250 verso destra -> deve fermarsi a 200 - 40 = 160
+        double resolvedX = terrainMap.resolveHorizontalCollision(
+                150.0, 250.0, 520.0, 40.0, 50.0
+        );
+
+        assertEquals(160.0, resolvedX, 1e-6);
+    }
+
+    @Test
+    void shouldStopHorizontalMovementAtRightWallOfSurface() {
+        TerrainMap terrainMap = new TerrainMap();
+        terrainMap.addComponent(new GroundSegment(0.0, 500.0, 100.0, 200.0));
+
+        // Si sposta da x=110 a x=10 verso sinistra -> deve fermarsi a 100
+        double resolvedX = terrainMap.resolveHorizontalCollision(
+                110.0, 10.0, 520.0, 40.0, 50.0
+        );
+
+        assertEquals(100.0, resolvedX, 1e-6);
+    }
+
+    @Test
+    void shouldNotBlockHorizontalMovementWhenStandingOnTopOfSurface() {
+        TerrainMap terrainMap = new TerrainMap();
+        terrainMap.addComponent(new GroundSegment(0.0, 500.0, 500.0, 100.0));
+
+        // y + height = 450 + 50 = 500 (appoggiato esattamente sopra, nessuna sovrapposizione stretta)
+        double resolvedX = terrainMap.resolveHorizontalCollision(
+                100.0, 150.0, 450.0, 40.0, 50.0
+        );
+
+        assertEquals(150.0, resolvedX, 1e-6);
+    }
+
 }
