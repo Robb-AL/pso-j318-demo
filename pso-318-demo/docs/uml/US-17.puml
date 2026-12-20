@@ -1,0 +1,55 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+left to right direction
+
+package "model" {
+    interface GameModelListener {
+        + onModelUpdated(model: LevelModel): void
+    }
+
+    class LevelModel {
+        - requiredStarbits: int
+        - npc: Npc
+        + getRequiredStarbits(): int
+        + setRequiredStarbits(cost: int): void
+        + getNpc(): Npc
+        + setNpc(npc: Npc): void
+        + addListener(listener: GameModelListener): void
+        # notifyListeners(): void
+    }
+
+    class Npc {
+        - x: double
+        - y: double
+        - width: double
+        - height: double
+        - componentCost: int
+        + Npc(x: double, y: double, width: double, height: double, componentCost: int)
+        + getX(): double
+        + getY(): double
+        + getWidth(): double
+        + getHeight(): double
+        + getComponentCost(): int
+        + setComponentCost(componentCost: int): void
+        + getDialogue(): String
+    }
+}
+
+package "view" {
+    class GameView {
+        - model: LevelModel
+        + GameView(model: LevelModel, width: int, height: int)
+        + onModelUpdated(updatedModel: LevelModel): void
+        # paintComponent(g: Graphics): void
+        - drawNpc(g2d: Graphics2D): void
+    }
+}
+
+' Relazioni disposte senza incroci
+LevelModel "1" o-- "0..1" Npc : gestisce >
+LevelModel "1" o-- "*" GameModelListener : notifica >
+GameView ..|> GameModelListener
+GameView --> "1" LevelModel : osserva >
+
+@enduml
