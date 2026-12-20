@@ -21,9 +21,19 @@ class StarbitCollectionTest {
     void setUp() {
         // player 32x32 appoggiato a terra: base a y = 400
         player = new Player(100.0, 368.0, 32.0, 32.0, 5, 4, 0);
-        // starbit 16x16 già a terra sotto i piedi del player (base a y = 400)
-        groundedStarbit = new Starbit(110.0, 384.0, 16.0, 16.0, 0.0, 150.0, GROUND_Y);
-        groundedStarbit.setState(new StarbitGroundedState());
+        // starbit già a terra sotto i piedi del player
+        groundedStarbit = groundedStarbitAt(110.0);
+    }
+
+    // starbit 16x16 già atterrato a terra (base a y = 400) alla x indicata
+    private static Starbit groundedStarbitAt(double x) {
+        Starbit starbit = new Starbit(x, 384.0, 16.0, 16.0, 0.0, 150.0, GROUND_Y);
+        starbit.setState(new StarbitGroundedState());
+        return starbit;
+    }
+
+    private LevelModel createLevel() {
+        return new LevelModel(player, GROUND_Y, 200.0, 300.0, 800.0);
     }
 
     // --- Player: contatore dei frammenti ---
@@ -89,7 +99,7 @@ class StarbitCollectionTest {
 
     @Test
     void shouldRemoveCollectedStarbitFromLevel() {
-        LevelModel model = new LevelModel(player, GROUND_Y, 200.0, 300.0, 800.0);
+        LevelModel model = createLevel();
         model.addObstacle(groundedStarbit);
 
         model.update(FRAME);
@@ -100,9 +110,8 @@ class StarbitCollectionTest {
 
     @Test
     void shouldKeepGroundedStarbitInLevelWhenPlayerDoesNotTouchIt() {
-        LevelModel model = new LevelModel(player, GROUND_Y, 200.0, 300.0, 800.0);
-        Starbit farStarbit = new Starbit(600.0, 384.0, 16.0, 16.0, 0.0, 150.0, GROUND_Y);
-        farStarbit.setState(new StarbitGroundedState());
+        LevelModel model = createLevel();
+        Starbit farStarbit = groundedStarbitAt(600.0);
         model.addObstacle(farStarbit);
 
         model.update(FRAME);
@@ -113,9 +122,8 @@ class StarbitCollectionTest {
 
     @Test
     void shouldCountEachCollectedStarbit() {
-        LevelModel model = new LevelModel(player, GROUND_Y, 200.0, 300.0, 800.0);
-        Starbit secondStarbit = new Starbit(120.0, 384.0, 16.0, 16.0, 0.0, 150.0, GROUND_Y);
-        secondStarbit.setState(new StarbitGroundedState());
+        LevelModel model = createLevel();
+        Starbit secondStarbit = groundedStarbitAt(120.0);
         model.addObstacle(groundedStarbit);
         model.addObstacle(secondStarbit);
 

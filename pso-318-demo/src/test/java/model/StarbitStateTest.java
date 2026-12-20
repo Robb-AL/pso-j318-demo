@@ -89,6 +89,7 @@ class StarbitStateTest {
 
     @Test
     void shouldBeRemovedOnPlayerContactWhenGrounded() {
+        // US-16: a terra il contatto lo raccoglie, quindi viene rimosso
         starbit.update(TIME_TO_LAND);
 
         starbit.onPlayerContact(player);
@@ -139,7 +140,7 @@ class StarbitStateTest {
         assertTrue(starbit.isRemoved());
     }
 
-    // --- Integrazione con LevelModel (invariato) ---
+    // --- Integrazione con LevelModel ---
 
     @Test
     void shouldNotDamagePlayerTouchingGroundedStarbitInLevelModel() {
@@ -151,6 +152,7 @@ class StarbitStateTest {
         model.update(0.1);
 
         assertEquals(4, player.getHealth());
+        // US-16: toccato a terra viene raccolto e tolto dal livello
         assertFalse(model.getObstacles().contains(landed));
     }
 
@@ -187,4 +189,3 @@ class StarbitStateTest {
         }
     }
 }
-
