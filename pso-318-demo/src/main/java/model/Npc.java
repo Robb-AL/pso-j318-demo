@@ -1,6 +1,7 @@
 package model;
 
 public class Npc {
+    private static final String DIALOGUE_TEMPLATE = "Portami %d frammenti per il componente!";
     private final double x;
     private final double y;
     private final double width;
@@ -8,6 +9,9 @@ public class Npc {
     private int componentCost;
 
     public Npc(double x, double y, double width, double height, int componentCost) {
+        if (width <= 0.0 || height <= 0.0) {
+            throw new IllegalArgumentException("Le dimensioni dell'NPC devono essere positive.");
+        }
         if (componentCost < 0) {
             throw new IllegalArgumentException("Il costo del componente non può essere negativo.");
         }
@@ -46,6 +50,6 @@ public class Npc {
     }
 
     public String getDialogue() {
-        return "Costo componente: " + componentCost + " frammenti";
+        return String.format(DIALOGUE_TEMPLATE, componentCost);
     }
 }

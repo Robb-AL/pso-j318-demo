@@ -6,6 +6,8 @@ import model.Player;
 import javax.swing.JPanel;
 import java.awt.Color;
 import java.awt.Dimension;
+import java.awt.Font;
+import java.awt.FontMetrics;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
@@ -229,18 +231,37 @@ public class GameView extends JPanel implements GameModelListener {
         int nw = (int) Math.round(npc.getWidth());
         int nh = (int) Math.round(npc.getHeight());
 
-        g2d.setColor(new Color(180, 90, 220));
+        // Corpo e contorno dell'NPC nativo
+        g2d.setColor(new Color(155, 70, 200));
         g2d.fillRect(nx, ny, nw, nh);
-
-        int bubbleX = nx - 50;
-        int bubbleY = ny - 45;
-        int bubbleWidth = 220;
-        int bubbleHeight = 32;
-
-        g2d.setColor(new Color(18, 16, 36, 225));
-        g2d.fillRect(bubbleX, bubbleY, bubbleWidth, bubbleHeight);
         g2d.setColor(new Color(240, 225, 255));
-        g2d.drawString(npc.getDialogue(), bubbleX + 8, bubbleY + 20);
+        g2d.drawRect(nx, ny, nw, nh);
+
+        // Occhi luminosi ad alto contrasto
+        g2d.setColor(new Color(255, 210, 50));
+        g2d.fillRect(nx + 7, ny + 10, 5, 5);
+        g2d.fillRect(nx + nw - 12, ny + 10, 5, 5);
+
+        // Fumetto di dialogo sopra l'NPC
+        String dialogue = npc.getDialogue();
+        Font dialogueFont = new Font("Monospaced", Font.BOLD, 13);
+        g2d.setFont(dialogueFont);
+        FontMetrics fm = g2d.getFontMetrics();
+
+        int paddingX = 12;
+        int bubbleWidth = fm.stringWidth(dialogue) + paddingX * 2;
+        int bubbleHeight = 30;
+        int bubbleX = Math.max(10, nx + (nw / 2) - (bubbleWidth / 2));
+        int bubbleY = ny - bubbleHeight - 12;
+
+        g2d.setColor(new Color(18, 16, 36, 230));
+        g2d.fillRect(bubbleX, bubbleY, bubbleWidth, bubbleHeight);
+
+        g2d.setColor(new Color(180, 90, 220));
+        g2d.drawRect(bubbleX, bubbleY, bubbleWidth, bubbleHeight);
+
+        g2d.setColor(new Color(240, 225, 255));
+        g2d.drawString(dialogue, bubbleX + paddingX, bubbleY + 20);
     }
 
 

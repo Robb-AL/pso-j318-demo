@@ -137,9 +137,13 @@ public class Main {
               config.getJumpImpulse(),
               config.getGravity()
       );
-    model.setRequiredStarbits(20);
-    ObstacleCreator plantCreator = new CarnivorousPlantCreator();
-    double plantSize = 36.0;
+      model.setRequiredStarbits(20);
+      double npcWidth = 32.0;
+      double npcHeight = 48.0;
+      model.setNpc(new Npc(210.0, GROUND_Y - npcHeight, npcWidth, npcHeight, model.getRequiredStarbits()));
+      ObstacleCreator plantCreator = new CarnivorousPlantCreator();
+
+      double plantSize = 36.0;
     plantCreator.spawnObstacle(model, 320.0, GROUND_Y - plantSize, plantSize, plantSize );
 
     ObstacleCreator geyserCreator = new GeyserCreator(2.0, 2.5, true);
