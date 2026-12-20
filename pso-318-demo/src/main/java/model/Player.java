@@ -2,6 +2,7 @@ package model;
 
 public class Player {
     public static final int MAX_LIVES = 99;
+    public static final int MAX_HEALTH = 4;
     private double x;
     private double y;
     private final double width;
@@ -99,5 +100,12 @@ public class Player {
         }
         this.lives = Math.min(MAX_LIVES, this.lives + amount);
     }
+    public void heal(int amount) {
+        if (amount <= 0) {
+            return;
+        }
+        this.health = Math.min(MAX_HEALTH, this.health + amount);
+    }
+
 
 }
