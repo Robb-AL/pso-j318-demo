@@ -93,6 +93,11 @@ public class Player {
         if (amount <= 0) return;
         this.health = Math.max(0, this.health - amount);
     }
+
+    // US-16: stub fase rossa
+    public void addStarbits(int amount) {
+    }
+
     public void addLife(int amount) {                // <-- AGGIUNGI DA QUI
         if (amount <= 0) {
             return;
