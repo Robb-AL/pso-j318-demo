@@ -1,0 +1,88 @@
+@startuml US-16
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+
+title US-16: Raccolta dei frammenti di stelle (State)
+
+class Player {
+  - starbits : int
+  ...
+  + getStarbits() : int
+  + addStarbits(amount : int) : void
+}
+
+abstract class Obstacle {
+  ...
+  + {abstract} onPlayerContact(player : Player) : void
+  + intersects(player : Player) : boolean
+  + isRemoved() : boolean
+  # markRemoved() : void
+}
+
+class Starbit <<Context>> {
+  - state : StarbitState
+  + isCollectible() : boolean
+  + onPlayerContact(player : Player) : void
+}
+
+interface StarbitState <<State>> {
+  + update(starbit : Starbit, deltaTime : double) : void
+  + onPlayerContact(starbit : Starbit, player : Player) : void
+  + isCollectible() : boolean
+}
+
+class StarbitFallingState <<ConcreteState>> {
+  + onPlayerContact(starbit : Starbit, player : Player) : void
+  + isCollectible() : boolean
+}
+
+class StarbitGroundedState <<ConcreteState>> {
+  - {static} STARBIT_VALUE : int = 1
+  + onPlayerContact(starbit : Starbit, player : Player) : void
+  + isCollectible() : boolean
+}
+
+class LevelModel {
+  ...
+  + update(deltaTime : double) : void
+  + resolveObstacleCollisions() : void
+}
+
+class HUDView <<Observer>> {
+  + onModelUpdated(model : LevelModel) : void
+}
+
+Starbit --|> Obstacle
+Starbit "1" *-- "1" StarbitState : state
+StarbitFallingState ..|> StarbitState
+StarbitGroundedState ..|> StarbitState
+StarbitGroundedState ..> Player : addStarbits(1)
+StarbitFallingState ..> Player : takeDamage(1)
+LevelModel "1" o-- "*" Obstacle : obstacles
+LevelModel "1" --> "1" Player : player
+HUDView ..> LevelModel : legge player.getStarbits()
+
+note right of StarbitGroundedState
+  contatto (US-16):
+  se già rimosso o player null -> niente
+  altrimenti player.addStarbits(1)
+  e starbit.markRemoved()
+  (raccolto una sola volta, nessun danno)
+end note
+
+note bottom of LevelModel
+  resolveObstacleCollisions():
+  per ogni ostacolo che interseca il player
+  chiama onPlayerContact(player),
+  poi removeIf(isRemoved) -> lo starbit
+  raccolto sparisce dalla mappa;
+  notifyListeners() aggiorna l'HUD
+  ("FRAMMENTI ◆ n")
+end note
+
+note right of Player
+  addStarbits(amount):
+  amount <= 0 -> ignorato
+  altrimenti starbits += amount
+end note
+@enduml

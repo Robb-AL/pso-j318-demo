@@ -94,6 +94,15 @@ public class Player {
         if (amount <= 0) return;
         this.health = Math.max(0, this.health - amount);
     }
+
+    /** US-16: aggiunge frammenti di stelle raccolti al contatore (valuta per gli NPC). */
+    public void addStarbits(int amount) {
+        if (amount <= 0) {
+            return;
+        }
+        this.starbits += amount;
+    }
+
     public void addLife(int amount) {                // <-- AGGIUNGI DA QUI
         if (amount <= 0) {
             return;
