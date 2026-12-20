@@ -187,4 +187,17 @@ public class PlayerTest {
         player.takeDamage(1);
         assertEquals(2, player.getHealth());
     }
+    @Test
+    void shouldHealUpToMaximumHealthOfFour() {
+        player.takeDamage(2); // 2
+        player.heal(1);
+        assertEquals(3, player.getHealth());
+
+        player.heal(5);
+        assertEquals(4, player.getHealth());
+
+        player.heal(1);
+        assertEquals(4, player.getHealth());
+    }
+
 }

@@ -15,6 +15,7 @@ import java.awt.BorderLayout;
 import model.Geyser;
 import model.Collectible;
 import model.ExtraLife;
+import model.HealthPoint;
 import model.Starbit;
 import java.awt.image.BufferedImage;
 import javax.imageio.ImageIO;
@@ -199,6 +200,17 @@ public class GameView extends JPanel implements GameModelListener {
                 g2d.fillOval(cx, cy, cw, ch);
 
                 g2d.setColor(new Color(240, 225, 255));
+                g2d.drawOval(cx, cy, cw, ch);
+            } else if (collectible instanceof HealthPoint) {
+                int cx = (int) Math.round(collectible.getX());
+                int cy = (int) Math.round(collectible.getY());
+                int cw = (int) Math.round(collectible.getWidth());
+                int ch = (int) Math.round(collectible.getHeight());
+
+                g2d.setColor(new Color(220, 45, 95));
+                g2d.fillOval(cx, cy, cw, ch);
+
+                g2d.setColor(new Color(255, 220, 235));
                 g2d.drawOval(cx, cy, cw, ch);
             }
         }

@@ -40,7 +40,7 @@ public class Player {
         this.width = width;
         this.height = height;
         this.lives = Math.min(MAX_LIVES, Math.max(0, lives));
-        this.health = health;
+        this.health = Math.min(MAX_HEALTH, Math.max(0, health));
         this.starbits = starbits;
         this.verticalState = new GroundedState();
         this.damageState = new VulnerableState();
