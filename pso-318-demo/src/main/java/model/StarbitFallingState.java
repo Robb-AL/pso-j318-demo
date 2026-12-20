@@ -39,6 +39,9 @@ public class StarbitFallingState implements StarbitState {
             landOn(starbit, landingSurface.getY());
             return;
         }
+        nextX = terrainMap.resolveHorizontalCollision(
+                starbit.getX(), nextX, starbit.getY(), starbit.getWidth(), starbit.getHeight()
+        );
 
         starbit.setX(nextX);
         starbit.setY(nextY);

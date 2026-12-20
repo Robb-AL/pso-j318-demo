@@ -207,7 +207,8 @@ public class LevelModel {
         }
 
         // 1. Horizontal movement with world boundaries
-        double nuovaX = player.getX() + player.getVx() * deltaTime;
+        double previousX = player.getX();
+        double nuovaX = previousX + player.getVx() * deltaTime;
 
         if (nuovaX < 0) {
             nuovaX = 0;
@@ -217,7 +218,15 @@ public class LevelModel {
             nuovaX = worldWidth - player.getWidth();
         }
 
+        // 1b. Horizontal collision against vertical walls of ground segments and platforms
+        if (terrainMap != null) {
+            nuovaX = terrainMap.resolveHorizontalCollision(
+                    previousX, nuovaX, player.getY(), player.getWidth(), player.getHeight()
+            );
+        }
+
         player.setX(nuovaX);
+
 
         // 2. Free fall motion
         double previousBottomY = player.getY() + player.getHeight();

@@ -240,5 +240,54 @@ class LevelModelTerrainTest {
         assertInstanceOf(GroundedState.class, player.getVerticalState());
         assertEquals(528.0, player.getY(), DELTA);
     }
+
+    @Test
+    void shouldStopAtLeftWallOfGroundSegmentWhenFallingInPit() {
+        terrainMap.addComponent(new GroundSegment(0.0, 500.0, 100.0, 200.0));
+        terrainMap.addComponent(new GroundSegment(200.0, 500.0, 200.0, 200.0));
+
+        // Player dentro il fosso (y=520..552), si muove a destra verso la parete a x=200
+        player.setX(150.0);
+        player.setY(520.0);
+        player.setVerticalState(new AirborneState());
+
+        model.setMovingRight(true);
+        model.update(0.5); // Senza collisione andrebbe a x = 150 + 50 = 200
+
+        // Deve fermarsi esattamente a 200 - 32 = 168
+        assertEquals(168.0, player.getX(), DELTA);
+    }
+
+    @Test
+    void shouldStopAtRightWallOfGroundSegmentWhenFallingInPit() {
+        terrainMap.addComponent(new GroundSegment(0.0, 500.0, 100.0, 200.0));
+        terrainMap.addComponent(new GroundSegment(200.0, 500.0, 200.0, 200.0));
+
+        // Player dentro il fosso, si muove a sinistra verso la parete a x=100
+        player.setX(110.0);
+        player.setY(520.0);
+        player.setVerticalState(new AirborneState());
+
+        model.setMovingLeft(true);
+        model.update(0.5); // Senza collisione andrebbe a x = 110 - 50 = 60
+
+        assertEquals(100.0, player.getX(), DELTA);
+    }
+
+    @Test
+    void shouldStopAtSideWallOfFloatingPlatformMidAir() {
+        terrainMap.addComponent(new FloatingPlatform(200.0, 400.0, 120.0, 30.0));
+
+        // Player a mezz'aria alla stessa quota verticale della piattaforma (y=390..422)
+        player.setX(150.0);
+        player.setY(390.0);
+        player.setVerticalState(new AirborneState());
+
+        model.setMovingRight(true);
+        model.update(0.5); // Senza collisione andrebbe a x = 200
+
+        assertEquals(168.0, player.getX(), DELTA); // 200 - 32 = 168
+    }
+
 }
 

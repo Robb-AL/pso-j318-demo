@@ -60,5 +60,23 @@ class StarbitTerrainTest {
 
         assertEquals(600.0, starbit.getY(), DELTA);
     }
+
+    @Test
+    void shouldStopAtSideWallOfFloatingPlatformWhenFallingDiagonally() {
+        TerrainMap terrainMap = new TerrainMap();
+        terrainMap.addComponent(new FloatingPlatform(200.0, 300.0, 100.0, 40.0));
+
+        // Starbit 10x10 accanto alla piattaforma, si muove a destra (vx=200) e scende piano (vy=10)
+        Starbit starbit = new Starbit(
+                180.0, 305.0, 10.0, 10.0,
+                200.0, 10.0, 720.0
+        );
+
+        starbit.update(0.5, terrainMap); // Senza collisione andrebbe a x = 280
+
+        assertEquals(190.0, starbit.getX(), DELTA); // 200 - 10 = 190
+        assertFalse(starbit.isRemoved());
+    }
+
 }
 

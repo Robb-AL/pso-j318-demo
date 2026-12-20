@@ -1,7 +1,6 @@
-
 @startuml
 
-title Progetto ISS - User Story: Terreno e piattaforme
+title Progetto ISS - User Story 29: Terreno e piattaforme
 
 top to bottom direction
 
@@ -24,60 +23,44 @@ package "model" {
     ' COMPOSITE PATTERN - SISTEMA DEL TERRENO
     ' ---------------------------------------------
 
-    interface TerrainComponent {
-        +collectSurfaces(result: List<TerrainSurface>): void
-    }
+    interface TerrainComponent
 
     abstract class TerrainSurface {
-        -x: double
-        -y: double
-        -width: double
-        -height: double
+        #x: double
+        #y: double
+        #width: double
+        #height: double
 
+        +TerrainSurface(x: double, y: double, width: double, height: double)
         +getX(): double
         +getY(): double
         +getWidth(): double
         +getHeight(): double
-        +getTopY(): double
-        +getCollisionType(): SurfaceCollisionType
-        +collectSurfaces(result: List<TerrainSurface>): void
     }
 
     class GroundSegment {
         +GroundSegment(x: double, y: double, width: double, height: double)
-        +getCollisionType(): SurfaceCollisionType
     }
 
     class FloatingPlatform {
         +FloatingPlatform(x: double, y: double, width: double, height: double)
-        +getCollisionType(): SurfaceCollisionType
     }
 
     class TerrainMap {
-        -components: List<TerrainComponent>
-        -mapWidth: double
-        -mapHeight: double
+        -surfaces: List<TerrainSurface>
 
-        +TerrainMap(mapWidth: double, mapHeight: double)
         +addComponent(component: TerrainComponent): void
         +getSurfaces(): List<TerrainSurface>
-        +findLandingSurface(left: double, right: double, previousBottomY: double, currentBottomY: double): TerrainSurface
-        +findSupportSurface(left: double, right: double, footY: double): TerrainSurface
-    }
-
-    enum SurfaceCollisionType {
-        SOLID
-        ONE_WAY
+        +getBottomY(): double
+        +resolveHorizontalCollision(previousX: double, targetX: double, y: double, width: double, height: double): double
     }
 
     ' Relazioni Composite
     TerrainComponent <|.. TerrainSurface
-    TerrainComponent <|.. TerrainMap
-
     TerrainSurface <|-- GroundSegment
     TerrainSurface <|-- FloatingPlatform
-
-    TerrainMap "1" *-- "0..*" TerrainComponent : contiene
+    TerrainMap "1" o-- "0..*" TerrainSurface : contiene
+    TerrainMap ..> TerrainComponent : riceve in addComponent
 
     ' ---------------------------------------------
     ' GESTIONE DEL GIOCATORE E DEL LIVELLO
@@ -85,16 +68,26 @@ package "model" {
 
     class LevelModel {
         -player: Player
-        -terrainMap: TerrainMap
-        -worldWidth: double
         -groundY: double
+        -moveSpeed: double
+        -jumpImpulse: double
+        -gravity: double
+        -worldWidth: int
+        -movingLeft: boolean
+        -movingRight: boolean
+        -terrainMap: TerrainMap
+        -obstacles: List<Obstacle>
+        -collectibles: List<Collectible>
+        -starbitSpawner: StarbitSpawner
+        -gameState: GameState
 
         +LevelModel(player: Player, terrainMap: TerrainMap, moveSpeed: double, jumpImpulse: double, gravity: double)
         +LevelModel(player: Player, groundY: double, moveSpeed: double, jumpImpulse: double, gravity: double)
         +getTerrainMap(): TerrainMap
-        +setTerrainMap(map: TerrainMap): void
-        +updatePlaying(deltaTime: double): void
-        +resolveTerrainCollision(previousBottomY: double): void
+        +update(deltaTime: double): void
+        ~updatePlaying(deltaTime: double): void
+        +resolveGroundCollision(): void
+        -resolveGroundCollision(previousBottomY: double): void
     }
 
     class Player {
@@ -104,57 +97,59 @@ package "model" {
         -height: double
         -vx: double
         -vy: double
-        -state: PlayerState
+        -verticalState: VerticalState
+        -damageState: DamageState
 
         +getX(): double
         +getY(): double
         +getWidth(): double
         +getHeight(): double
+        +getVx(): double
         +getVy(): double
-        +getState(): PlayerState
-        +setState(state: PlayerState): void
-        +checkGroundCollision(map: TerrainMap, previousBottomY: double): void
+        +getVerticalState(): VerticalState
+        +setVerticalState(verticalState: VerticalState): void
+        +moveHorizontally(deltaX: double): void
+        +jump(jumpImpulse: double): void
+        +updateVerticalPhysics(gravity: double, deltaTime: double): void
+        +checkGroundCollision(groundY: double): void
     }
 
-    interface PlayerState {
-        +jump(player: Player): void
-        +checkGroundCollision(player: Player, map: TerrainMap, previousBottomY: double): void
+    interface VerticalState {
+        +jump(player: Player, jumpImpulse: double): void
+        +checkGroundCollision(player: Player, groundY: double): void
         +updateVerticalPhysics(player: Player, gravity: double, deltaTime: double): void
     }
 
     class GroundedState {
-        +jump(player: Player): void
-        +checkGroundCollision(player: Player, map: TerrainMap, previousBottomY: double): void
+        +jump(player: Player, jumpImpulse: double): void
+        +checkGroundCollision(player: Player, groundY: double): void
         +updateVerticalPhysics(player: Player, gravity: double, deltaTime: double): void
     }
 
     class AirborneState {
-        +jump(player: Player): void
-        +checkGroundCollision(player: Player, map: TerrainMap, previousBottomY: double): void
+        +jump(player: Player, jumpImpulse: double): void
+        +checkGroundCollision(player: Player, groundY: double): void
         +updateVerticalPhysics(player: Player, gravity: double, deltaTime: double): void
     }
 
-    Player --> PlayerState : utilizza
-
-    PlayerState <|.. GroundedState
-    PlayerState <|.. AirborneState
+    Player --> VerticalState : utilizza
+    VerticalState <|.. GroundedState
+    VerticalState <|.. AirborneState
 
     LevelModel "1" *-- "1" Player : gestisce
-    LevelModel "1" *-- "1" TerrainMap : gestisce
-
-    GroundedState ..> TerrainMap : verifica appoggio
-    AirborneState ..> TerrainMap : verifica atterraggio
+    LevelModel "1" *-- "0..1" TerrainMap : gestisce
+    LevelModel ..> TerrainSurface : verifica appoggio/atterraggio/sotto-piattaforma
 
     ' ---------------------------------------------
-    ' OSTACOLI E FRAMMENTI
+    ' OSTACOLI E FRAMMENTI (STATE PATTERN)
     ' ---------------------------------------------
 
     abstract class Obstacle {
-        -x: double
-        -y: double
-        -width: double
-        -height: double
-        -removed: boolean
+        #x: double
+        #y: double
+        #width: double
+        #height: double
+        #removed: boolean
 
         +update(deltaTime: double): void
         +onPlayerContact(player: Player): void
@@ -164,12 +159,46 @@ package "model" {
         -vx: double
         -vy: double
         -groundY: double
+        -state: StarbitState
 
-        +update(deltaTime: double, map: TerrainMap): void
+        +getVx(): double
+        +getVy(): double
+        +getGroundY(): double
+        +getState(): StarbitState
+        +setState(state: StarbitState): void
+        +isCollectible(): boolean
+        +update(deltaTime: double): void
+        +update(deltaTime: double, terrainMap: TerrainMap): void
+        +onPlayerContact(player: Player): void
+    }
+
+    interface StarbitState {
+        +update(starbit: Starbit, deltaTime: double): void
+        +onPlayerContact(starbit: Starbit, player: Player): void
+        +isCollectible(): boolean
+    }
+
+    class StarbitFallingState {
+        +update(starbit: Starbit, deltaTime: double): void
+        +update(starbit: Starbit, deltaTime: double, terrainMap: TerrainMap): void
+        +onPlayerContact(starbit: Starbit, player: Player): void
+        +isCollectible(): boolean
+    }
+
+    class StarbitGroundedState {
+        -elapsed: double
+
+        +update(starbit: Starbit, deltaTime: double): void
+        +onPlayerContact(starbit: Starbit, player: Player): void
+        +isCollectible(): boolean
+        +getElapsed(): double
     }
 
     Starbit --|> Obstacle
-    Starbit ..> TerrainMap : verifica atterraggio
+    Starbit --> StarbitState : delega a
+    StarbitState <|.. StarbitFallingState
+    StarbitState <|.. StarbitGroundedState
+    StarbitFallingState ..> TerrainMap : verifica atterraggio e pareti verticali
 }
 
 ' =====================================================
@@ -177,7 +206,6 @@ package "model" {
 ' =====================================================
 
 package "view" {
-
     class GameView {
         -model: LevelModel
 
