@@ -11,6 +11,7 @@ public class LevelModel {
     private final double jumpImpulse;
     private final double gravity;
     private int requiredStarbits;
+    private Npc npc;
     private GameState gameState = new PlayingState();
 
     private boolean movingLeft;
@@ -330,6 +331,20 @@ public class LevelModel {
 
     public void setRequiredStarbits(int cost) {
         this.requiredStarbits = cost;
+        if (this.npc != null && this.npc.getComponentCost() != cost) {
+            this.npc.setComponentCost(cost);
+        }
+        notifyListeners();
+    }
+    public Npc getNpc() {
+        return npc;
+    }
+
+    public void setNpc(Npc npc) {
+        this.npc = npc;
+        if (npc != null) {
+            this.requiredStarbits = npc.getComponentCost();
+        }
         notifyListeners();
     }
 

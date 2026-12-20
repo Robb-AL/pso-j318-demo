@@ -24,6 +24,8 @@ import model.TerrainMap;
 import model.TerrainSurface;
 import model.GroundSegment;
 import model.FloatingPlatform;
+import model.Npc;
+
 
 
 
@@ -94,6 +96,7 @@ public class GameView extends JPanel implements GameModelListener {
         drawGround(g2d);
         drawObstacles(g2d);
         drawCollectibles(g2d);
+        drawNpc(g2d);
         drawPlayer(g2d);
 
         g2d.dispose();
@@ -214,6 +217,30 @@ public class GameView extends JPanel implements GameModelListener {
                 g2d.drawOval(cx, cy, cw, ch);
             }
         }
+    }
+    private void drawNpc(Graphics2D g2d) {
+        Npc npc = model.getNpc();
+        if (npc == null) {
+            return;
+        }
+
+        int nx = (int) Math.round(npc.getX());
+        int ny = (int) Math.round(npc.getY());
+        int nw = (int) Math.round(npc.getWidth());
+        int nh = (int) Math.round(npc.getHeight());
+
+        g2d.setColor(new Color(180, 90, 220));
+        g2d.fillRect(nx, ny, nw, nh);
+
+        int bubbleX = nx - 50;
+        int bubbleY = ny - 45;
+        int bubbleWidth = 220;
+        int bubbleHeight = 32;
+
+        g2d.setColor(new Color(18, 16, 36, 225));
+        g2d.fillRect(bubbleX, bubbleY, bubbleWidth, bubbleHeight);
+        g2d.setColor(new Color(240, 225, 255));
+        g2d.drawString(npc.getDialogue(), bubbleX + 8, bubbleY + 20);
     }
 
 
