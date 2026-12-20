@@ -6,6 +6,8 @@ package model;
  */
 public class StarbitGroundedState implements StarbitState {
     private static final double LIFETIME_SECONDS = 10.0;
+    private static final int STARBIT_VALUE = 1;
+
 
     private double elapsed = 0.0;
 
@@ -19,7 +21,12 @@ public class StarbitGroundedState implements StarbitState {
 
     @Override
     public void onPlayerContact(Starbit starbit, Player player) {
-        // A terra non fa danno. US-16: qui avverrà la raccolta.
+        // A terra non fa danno: viene raccolto una sola volta
+        if (starbit.isRemoved() || player == null) {
+            return;
+        }
+        player.addStarbits(STARBIT_VALUE);
+        starbit.markRemoved();
     }
 
     @Override

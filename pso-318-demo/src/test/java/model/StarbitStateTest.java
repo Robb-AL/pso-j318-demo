@@ -88,12 +88,12 @@ class StarbitStateTest {
     }
 
     @Test
-    void shouldNotBeRemovedOnPlayerContactWhenGrounded() {
+    void shouldBeRemovedOnPlayerContactWhenGrounded() {
         starbit.update(TIME_TO_LAND);
 
         starbit.onPlayerContact(player);
 
-        assertFalse(starbit.isRemoved());
+        assertTrue(starbit.isRemoved());
     }
 
     @Test
@@ -151,7 +151,7 @@ class StarbitStateTest {
         model.update(0.1);
 
         assertEquals(4, player.getHealth());
-        assertTrue(model.getObstacles().contains(landed));
+        assertFalse(model.getObstacles().contains(landed));
     }
 
     @Test
@@ -187,3 +187,4 @@ class StarbitStateTest {
         }
     }
 }
+
