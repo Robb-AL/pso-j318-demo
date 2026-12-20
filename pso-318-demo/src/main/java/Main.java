@@ -166,6 +166,9 @@ public class Main {
       CollectibleCreator extraLifeCreator = new ExtraLifeCreator();
       double lifeSize = 24.0;
       extraLifeCreator.spawnCollectible(model, 430.0, GROUND_Y - lifeSize, lifeSize, lifeSize);
+      CollectibleCreator healthPointCreator = new HealthPointCreator();
+      healthPointCreator.spawnCollectible(model, 780.0, 470.0 - lifeSize, lifeSize, lifeSize);
+
 
 
       GameController controller = new GameController(model, navigator);

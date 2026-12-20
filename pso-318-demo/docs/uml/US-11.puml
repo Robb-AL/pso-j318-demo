@@ -1,0 +1,85 @@
+@startuml US-11_ClassDiagram
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+skinparam nodesep 60
+skinparam ranksep 60
+
+package "model" {
+    class Player {
+        + MAX_HEALTH : int = 4
+        - health : int
+        + getHealth() : int
+        + heal(amount : int) : void
+    }
+
+    abstract class Collectible {
+        - x : double
+        - y : double
+        - width : double
+        - height : double
+        - collected : boolean
+        + {abstract} onPlayerCollect(player : Player) : void
+        + intersects(player : Player) : boolean
+        + isCollected() : boolean
+        # markCollected() : void
+    }
+
+    class HealthPoint {
+        - HEALTH_BONUS : int = 1
+        + HealthPoint(x : double, y : double, width : double, height : double)
+        + onPlayerCollect(player : Player) : void
+    }
+
+    abstract class CollectibleCreator {
+        # {abstract} createCollectible(x : double, y : double, width : double, height : double) : Collectible
+        + spawnCollectible(model : LevelModel, x : double, y : double, width : double, height : double) : Collectible
+    }
+
+    class HealthPointCreator {
+        # createCollectible(x : double, y : double, width : double, height : double) : Collectible
+    }
+
+    class LevelModel {
+        - player : Player
+        - collectibles : List<Collectible>
+        - listeners : List<GameModelListener>
+        + addCollectible(collectible : Collectible) : void
+        + resolveCollectibleCollisions() : void
+        # notifyListeners() : void
+    }
+
+    interface GameModelListener {
+        + onModelUpdated(model : LevelModel) : void
+    }
+}
+
+package "view" {
+    class GameView {
+        - model : LevelModel
+        + onModelUpdated(updatedModel : LevelModel) : void
+        - drawCollectibles(g2d : Graphics2D) : void
+    }
+
+    class HUDView {
+        - model : LevelModel
+        + onModelUpdated(updatedModel : LevelModel) : void
+        - updateCounters() : void
+    }
+}
+
+' Relazioni verticali (Zero incroci)
+Collectible <|-- HealthPoint
+CollectibleCreator <|-- HealthPointCreator
+GameModelListener <|.. GameView
+GameModelListener <|.. HUDView
+
+' Relazioni orizzontali
+HealthPointCreator .> HealthPoint : <<creates>>
+LevelModel o-- "1" Player
+LevelModel o-- "*" Collectible
+LevelModel o-- "*" GameModelListener
+HealthPoint ..> Player : heals >
+GameView --> "1" LevelModel
+HUDView --> "1" LevelModel
+
+@enduml
