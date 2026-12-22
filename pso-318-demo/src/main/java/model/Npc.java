@@ -51,6 +51,9 @@ public class Npc {
     }
 
     public String getDialogue() {
+        if (componentSpawned) {
+            return "Ecco il componente! Prendilo per riparare la nave!";
+        }
         return String.format(DIALOGUE_TEMPLATE, componentCost);
     }
     public boolean isComponentSpawned() {

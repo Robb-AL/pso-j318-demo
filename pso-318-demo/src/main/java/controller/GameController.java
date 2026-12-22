@@ -41,6 +41,9 @@ public class GameController {
     }
 
     public void onPausePressed() {
+        if (model.isLevelCompleted()) {
+            return;
+        }
         if (model.isPaused()) {
             model.resume();
         } else {

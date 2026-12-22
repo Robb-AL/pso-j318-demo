@@ -112,5 +112,27 @@ class ShipComponentTest {
         assertEquals(completedX, player.getX(), TOLERANCE,
                 "Una volta completato il livello, il flusso di movimento deve fermarsi.");
     }
+    @Test
+    void shouldRejectNegativeCostOrNullLevelModel() {
+        assertThrows(IllegalArgumentException.class,
+                () -> new ShipComponent(0, 0, 20, 20, -1, model));
+        assertThrows(NullPointerException.class,
+                () -> new ShipComponent(0, 0, 20, 20, 10, null));
+        assertThrows(IllegalArgumentException.class,
+                () -> new ShipComponentCreator(-5, model));
+        assertThrows(NullPointerException.class,
+                () -> new ShipComponentCreator(10, null));
+    }
+
+    @Test
+    void shouldUpdateNpcDialogueAfterComponentSpawns() {
+        player.addStarbits(20);
+        player.setX(185.0);
+
+        model.update(0.016);
+
+        assertTrue(npc.getDialogue().contains("componente"),
+                "Dopo la comparsa del componente il dialogo dell'NPC deve invitare a raccoglierlo.");
+    }
 }
 

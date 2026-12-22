@@ -384,10 +384,14 @@ public class LevelModel {
             double compY = npc.getY() + npc.getHeight() - compSize;
             new ShipComponentCreator(cost, this).spawnCollectible(this, compX, compY, compSize, compSize);
             npc.markComponentSpawned();
+            notifyListeners();
         }
     }
 
     public void completeLevel() {
+        movingLeft = false;
+        movingRight = false;
+        player.setVx(0.0);
         setGameState(new LevelCompletedState());
     }
 
