@@ -258,6 +258,9 @@ public class LevelModel {
         // 4b. Collectible collisions
         resolveCollectibleCollisions();
 
+        // 4c. Controllo comparsa componente accanto all'NPC (US-18)
+        checkNpcComponentSpawn();
+
         // 5. Observer notification
         // Observer notification
         notifyListeners();
@@ -369,5 +372,26 @@ public class LevelModel {
 
     public boolean isPaused() {
         return gameState.isPaused();
+    }
+    public void checkNpcComponentSpawn() {
+        if (npc == null || npc.isComponentSpawned()) {
+            return;
+        }
+        int cost = npc.getComponentCost();
+        if (player.getStarbits() >= cost && npc.isPlayerNear(player, 80.0)) {
+            double compSize = 28.0;
+            double compX = npc.getX() + npc.getWidth() + 16.0;
+            double compY = npc.getY() + npc.getHeight() - compSize;
+            new ShipComponentCreator(cost, this).spawnCollectible(this, compX, compY, compSize, compSize);
+            npc.markComponentSpawned();
+        }
+    }
+
+    public void completeLevel() {
+        setGameState(new LevelCompletedState());
+    }
+
+    public boolean isLevelCompleted() {
+        return gameState instanceof LevelCompletedState;
     }
 }

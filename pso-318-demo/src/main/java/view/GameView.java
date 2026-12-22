@@ -27,6 +27,7 @@ import model.TerrainSurface;
 import model.GroundSegment;
 import model.FloatingPlatform;
 import model.Npc;
+import model.ShipComponent;
 
 
 
@@ -217,6 +218,18 @@ public class GameView extends JPanel implements GameModelListener {
 
                 g2d.setColor(new Color(255, 220, 235));
                 g2d.drawOval(cx, cy, cw, ch);
+            } else if (collectible instanceof ShipComponent) {
+                int cx = (int) Math.round(collectible.getX());
+                int cy = (int) Math.round(collectible.getY());
+                int cw = (int) Math.round(collectible.getWidth());
+                int ch = (int) Math.round(collectible.getHeight());
+
+                g2d.setColor(new Color(80, 240, 180));
+                g2d.fillRect(cx, cy, cw, ch);
+
+                g2d.setColor(new Color(240, 255, 250));
+                g2d.drawRect(cx, cy, cw, ch);
+
             }
         }
     }
