@@ -1,0 +1,113 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+skinparam nodesep 55
+skinparam ranksep 50
+hide empty members
+
+package "model" {
+
+  abstract class Collectible {
+    - x : double
+    - y : double
+    - width : double
+    - height : double
+    - collected : boolean
+    + {abstract} onPlayerCollect(player : Player) : void
+    + intersects(player : Player) : boolean
+    + isCollected() : boolean
+    # markCollected() : void
+  }
+
+  class ShipComponent {
+    - cost : int
+    - levelModel : LevelModel
+    + ShipComponent(x : double, y : double, width : double, height : double, cost : int, levelModel : LevelModel)
+    + getCost() : int
+    + onPlayerCollect(player : Player) : void
+  }
+
+  abstract class CollectibleCreator {
+    # {abstract} createCollectible(x : double, y : double, width : double, height : double) : Collectible
+    + spawnCollectible(model : LevelModel, x : double, y : double, width : double, height : double) : Collectible
+  }
+
+  class ShipComponentCreator {
+    - cost : int
+    - levelModel : LevelModel
+    + ShipComponentCreator(cost : int, levelModel : LevelModel)
+    # createCollectible(x : double, y : double, width : double, height : double) : Collectible
+  }
+
+  class Npc {
+    - x : double
+    - y : double
+    - width : double
+    - height : double
+    - componentCost : int
+    - componentSpawned : boolean
+    + isPlayerNear(player : Player, range : double) : boolean
+    + isComponentSpawned() : boolean
+    + markComponentSpawned() : void
+  }
+
+  class Player {
+    - starbits : int
+    + getStarbits() : int
+    + addStarbits(amount : int) : void
+    + spendStarbits(amount : int) : boolean
+  }
+
+  class LevelModel {
+    - player : Player
+    - npc : Npc
+    - gameState : GameState
+    - collectibles : List<Collectible>
+    - listeners : List<GameModelListener>
+    + checkNpcComponentSpawn() : void
+    + completeLevel() : void
+    + isLevelCompleted() : boolean
+    + setGameState(state : GameState) : void
+    # notifyListeners() : void
+  }
+
+  interface GameState {
+    + update(model : LevelModel, deltaTime : double) : void
+    + isPaused() : boolean
+  }
+
+  class LevelCompletedState {
+    + update(model : LevelModel, deltaTime : double) : void
+    + isPaused() : boolean
+  }
+
+  interface GameModelListener {
+    + onModelUpdated(model : LevelModel) : void
+  }
+}
+
+package "view" {
+  class GameView {
+    - model : LevelModel
+    + onModelUpdated(updatedModel : LevelModel) : void
+    - drawCollectibles(g2d : Graphics2D) : void
+  }
+}
+
+
+Collectible <|-- ShipComponent
+CollectibleCreator <|-- ShipComponentCreator
+ShipComponentCreator ..> ShipComponent : <<creates>>
+
+ShipComponent --> LevelModel : completes >
+LevelModel o-- "0..*" Collectible
+LevelModel o-- "0..1" Npc
+LevelModel o-- "1" Player
+LevelModel o-- "1" GameState
+LevelModel o-- "0..*" GameModelListener
+
+GameState <|.. LevelCompletedState
+GameModelListener <|.. GameView
+GameView --> LevelModel : observes >
+
+@enduml
