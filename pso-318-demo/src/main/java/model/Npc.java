@@ -7,6 +7,7 @@ public class Npc {
     private final double width;
     private final double height;
     private int componentCost;
+    private boolean componentSpawned = false;
 
     public Npc(double x, double y, double width, double height, int componentCost) {
         if (width <= 0.0 || height <= 0.0) {
@@ -50,6 +51,25 @@ public class Npc {
     }
 
     public String getDialogue() {
+        if (componentSpawned) {
+            return "Ecco il componente! Prendilo per riparare la nave!";
+        }
         return String.format(DIALOGUE_TEMPLATE, componentCost);
+    }
+    public boolean isComponentSpawned() {
+        return componentSpawned;
+    }
+
+    public void markComponentSpawned() {
+        this.componentSpawned = true;
+    }
+
+    public boolean isPlayerNear(Player player, double range) {
+        if (player == null) {
+            return false;
+        }
+        double npcCenterX = x + width / 2.0;
+        double playerCenterX = player.getX() + player.getWidth() / 2.0;
+        return Math.abs(npcCenterX - playerCenterX) <= range;
     }
 }
