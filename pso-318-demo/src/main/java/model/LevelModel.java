@@ -235,6 +235,7 @@ public class LevelModel {
 
 // 3. Ground collision
         resolveGroundCollision(previousBottomY);
+        checkPitFall();
 
         // Update invulnerability timer (US-08)
         player.updateDamageState(deltaTime);
@@ -397,5 +398,15 @@ public class LevelModel {
 
     public boolean isLevelCompleted() {
         return gameState instanceof LevelCompletedState;
+    }
+
+    private void checkPitFall() {
+        double pitThreshold = (terrainMap != null && Double.isFinite(terrainMap.getBottomY()))
+                ? terrainMap.getBottomY()
+                : Math.max(groundY, 720.0);
+
+        if (player.getY() > pitThreshold) {
+            player.takeFatalDamage();
+        }
     }
 }

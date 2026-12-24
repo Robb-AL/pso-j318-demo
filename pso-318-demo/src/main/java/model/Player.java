@@ -89,7 +89,14 @@ public class Player {
     public void updateDamageState(double deltaTime){this.damageState.update(this, deltaTime);}
 
     public void takeDamage(int amount) {this.damageState.takeDamage(this, amount);}
-    public void takeFatalDamage (){this.health = 0;}
+
+    public void takeFatalDamage (){
+        this.health = 0;
+        loseLife();
+    }
+    public void loseLife() {
+        this.lives = Math.max(0, this.lives -1);
+    }
     void applyDamage(int amount){
         if (amount <= 0) return;
         this.health = Math.max(0, this.health - amount);
