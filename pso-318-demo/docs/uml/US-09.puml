@@ -28,7 +28,7 @@ package model {
         + getHealth() : int
         + getLives() : int
         + takeFatalDamage() : void
-        + loseLife(amount : int) : void
+        + loseLife() : void
         ...
     }
 

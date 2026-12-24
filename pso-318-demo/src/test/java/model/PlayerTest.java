@@ -207,11 +207,17 @@ public class PlayerTest {
     }
 
     @Test
-    void loseLifeDecrementsLivesAndClampsAtZero() {
-        player.loseLife(1);
-        assertEquals(0, player.getLives());
-        player.loseLife(1);
-        assertEquals(0, player.getLives());
+    void loseLifeDecrementsLives() {
+        player.loseLife();
+        assertEquals(4, player.getLives());
+    }
 
+    @Test
+    void shouldLivesStayNonNegative() {
+        Player player = new Player(0.0, 0.0, 32.0, 32.0, 1, 4, 0);
+        player.loseLife();
+        player.loseLife();
 
+        assertEquals(0, player.getLives());
+    }
 }
