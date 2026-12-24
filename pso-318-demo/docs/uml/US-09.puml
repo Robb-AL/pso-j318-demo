@@ -1,0 +1,48 @@
+@startuml
+skinparam classAttributeIconSize 0
+
+package model {
+    class LevelModel {
+        - player : Player
+        - terrainMap : TerrainMap
+        - groundY : double
+        - listeners : List<GameModelListener>
+        ...
+        + update(deltaTime : double) : void
+        ~ updatePlaying(deltaTime : double) : void
+        - isPlayerInPit() : boolean
+        - handlePitFall() : void
+        # notifyListeners() : void
+        ...
+    }
+
+    class Player {
+        - y : double
+        - height : double
+        - lives : int
+        - health : int
+        - damageState : DamageState
+        ...
+        + getY() : double
+        + getHeight() : double
+        + getHealth() : int
+        + getLives() : int
+        + takeFatalDamage() : void
+        + loseLife() : void
+        ...
+    }
+
+    class TerrainMap {
+        - surfaces : List<TerrainSurface>
+        ...
+        + getBottomY() : double
+        + getSurfaces() : List<TerrainSurface>
+        ...
+    }
+
+}
+
+LevelModel --> "1" Player : updates & checks pit
+LevelModel --> "0..1" TerrainMap : queries bottomY
+
+@enduml
