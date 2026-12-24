@@ -1,0 +1,94 @@
+@startuml US-14
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+
+title US-14: Evento "pioggia di frammenti" (Strategy)
+
+class LevelModel {
+  - starbitSpawner : StarbitSpawner
+  - starbitRainEvent : StarbitRainEvent
+  ...
+  + setStarbitRainEvent(starbitRainEvent : StarbitRainEvent) : void
+  + getStarbitRainEvent() : StarbitRainEvent
+  ~ updatePlaying(deltaTime : double) : void
+}
+
+class StarbitRainEvent {
+  - timeBetweenRains : double
+  - duration : double
+  - elapsedTime : double
+  - active : boolean
+  + StarbitRainEvent(spawner : StarbitSpawner, normalStrategy : SpawnIntervalStrategy, rainStrategy : SpawnIntervalStrategy, timeBetweenRains : double, duration : double)
+  + update(deltaTime : double) : void
+  + isActive() : boolean
+  - currentPhaseLength() : double
+  - switchPhase() : void
+}
+
+class StarbitSpawner <<Context>> {
+  - intervalStrategy : SpawnIntervalStrategy
+  ...
+  + update(model : LevelModel, deltaTime : double) : void
+  + setIntervalStrategy(intervalStrategy : SpawnIntervalStrategy) : void
+}
+
+interface SpawnIntervalStrategy <<Strategy>> {
+  + nextInterval() : double
+}
+
+class RandomIntervalStrategy <<ConcreteStrategy>> {
+  - minInterval : double
+  - maxInterval : double
+  + nextInterval() : double
+}
+
+class RainIntervalStrategy <<ConcreteStrategy>> {
+  - frequencyMultiplier : double
+  + RainIntervalStrategy(normalStrategy : SpawnIntervalStrategy, frequencyMultiplier : double)
+  + nextInterval() : double
+}
+
+class GameConfig <<Singleton>> {
+  + {static} DEFAULT_STARBIT_RAIN_INTERVAL : double = 20.0
+  + {static} DEFAULT_STARBIT_RAIN_DURATION : double = 6.0
+  + {static} DEFAULT_STARBIT_RAIN_FREQUENCY_MULTIPLIER : double = 3.0
+  ...
+  + getStarbitRainInterval() : double
+  + getStarbitRainDuration() : double
+  + getStarbitRainFrequencyMultiplier() : double
+}
+
+class Main
+
+LevelModel o--> "0..1" StarbitRainEvent : starbitRainEvent
+LevelModel o--> "0..1" StarbitSpawner : starbitSpawner
+StarbitRainEvent --> "1" StarbitSpawner : setIntervalStrategy(...)
+StarbitRainEvent --> "1" SpawnIntervalStrategy : normalStrategy
+StarbitRainEvent --> "1" SpawnIntervalStrategy : rainStrategy
+StarbitSpawner o--> "1" SpawnIntervalStrategy : intervalStrategy
+RandomIntervalStrategy ..|> SpawnIntervalStrategy
+RainIntervalStrategy ..|> SpawnIntervalStrategy
+RainIntervalStrategy o--> "1" SpawnIntervalStrategy : normalStrategy
+Main ..> GameConfig : legge i parametri
+Main ..> StarbitRainEvent : <<create>>
+
+note right of StarbitRainEvent
+  pausa (timeBetweenRains) -> pioggia (duration)
+  -> pausa -> ...
+  inizio pioggia: setIntervalStrategy(rainStrategy)
+  fine pioggia: setIntervalStrategy(normalStrategy)
+end note
+
+note bottom of RainIntervalStrategy
+  nextInterval() =
+  normalStrategy.nextInterval() / frequencyMultiplier
+  con frequencyMultiplier > 1: la pioggia
+  è sempre più fitta della caduta normale
+end note
+
+note top of LevelModel
+  updatePlaying() aggiorna prima l'evento,
+  poi lo spawner. In PausedState non viene
+  chiamato: anche la pioggia si ferma
+end note
+@enduml
