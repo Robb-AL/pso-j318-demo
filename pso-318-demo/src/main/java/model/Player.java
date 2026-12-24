@@ -106,6 +106,13 @@ public class Player {
         }
         this.starbits += amount;
     }
+    public boolean spendStarbits(int amount) {
+        if (amount < 0 || this.starbits < amount) {
+            return false;
+        }
+        this.starbits -= amount;
+        return true;
+    }
 
     public void addLife(int amount) {
         if (amount <= 0) {

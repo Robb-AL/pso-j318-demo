@@ -259,6 +259,9 @@ public class LevelModel {
         // 4b. Collectible collisions
         resolveCollectibleCollisions();
 
+        // 4c. Controllo comparsa componente accanto all'NPC (US-18)
+        checkNpcComponentSpawn();
+
         // 5. Observer notification
         // Observer notification
         notifyListeners();
