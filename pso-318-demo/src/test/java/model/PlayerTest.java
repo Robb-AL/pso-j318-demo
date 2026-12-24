@@ -200,4 +200,18 @@ public class PlayerTest {
         assertEquals(4, player.getHealth());
     }
 
+    @Test
+    void takeFatalDamageZerosHealth() {
+        player.takeFatalDamage();
+        assertEquals(0, player.getHealth());
+    }
+
+    @Test
+    void loseLifeDecrementsLivesAndClampsAtZero() {
+        player.loseLife(1);
+        assertEquals(0, player.getLives());
+        player.loseLife(1);
+        assertEquals(0, player.getLives());
+
+
 }
