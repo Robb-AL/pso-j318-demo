@@ -233,4 +233,14 @@ class LevelModelTest {
         model.update(1.0);
         assertEquals(1, model.getObstacles().size());
     }
+
+    @Test
+    void fallingBelowWindowZerosHealthAndDecrementsLife() {
+        player.setY(740);
+
+        model.update(0.016);
+
+        assertEquals(0, player.getHealth());
+        assertEquals(4, player.getLives());
+    }
 }
