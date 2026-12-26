@@ -94,6 +94,19 @@ public class Player {
         if (amount <= 0) return;
         this.health = Math.max(0, this.health - amount);
     }
+    public void loseLife() { this.lives = Math.max(0, this.lives - 1);}
+
+    public void resetForRespawn(double x, double y, int health, int starbits) {
+        this.x = x;
+        this.y = y;
+        this.vx = 0.0;
+        this.vy = 0.0;
+        this.health = GameConfig.getInstance().getInitialHealth();
+        this.starbits = GameConfig.getInstance().getInitialStarbits();
+        this.verticalState = new GroundedState();
+        this.damageState = new VulnerableState();
+    }
+
 
     /** US-16: aggiunge frammenti di stelle raccolti al contatore (valuta per gli NPC). */
     public void addStarbits(int amount) {

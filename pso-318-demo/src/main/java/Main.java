@@ -138,6 +138,7 @@ public class Main {
               config.getGravity()
       );
       model.setRequiredStarbits(20);
+      model.setSpawnPoint(START_X, START_Y);
       double npcWidth = 32.0;
       double npcHeight = 48.0;
       model.setNpc(new Npc(210.0, GROUND_Y - npcHeight, npcWidth, npcHeight, model.getRequiredStarbits()));

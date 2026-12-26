@@ -60,6 +60,10 @@ public class Npc {
         return componentSpawned;
     }
 
+    public void setComponentSpawned(boolean componentSpawned) {
+        this.componentSpawned = componentSpawned;
+    }
+
     public void markComponentSpawned() {
         this.componentSpawned = true;
     }

@@ -14,6 +14,10 @@ public class LevelModel {
     private Npc npc;
     private GameState gameState = new PlayingState();
 
+    private double spawnX;
+    private double spawnY;
+    private boolean hasSpawnPoint;
+
     private boolean movingLeft;
     private boolean movingRight;
     private final int worldWidth = 7000;
@@ -261,8 +265,13 @@ public class LevelModel {
         // 4c. Controllo comparsa componente accanto all'NPC (US-18)
         checkNpcComponentSpawn();
 
-        // 5. Observer notification
-        // Observer notification
+        //5. OopsieEvent
+        if (player.getHealth() <= 0) {
+            triggerOopsieEvent();
+            return;
+        }
+
+        // 6. Observer notification
         notifyListeners();
     }
 
@@ -386,6 +395,47 @@ public class LevelModel {
             npc.markComponentSpawned();
             notifyListeners();
         }
+    }
+
+    public void setSpawnPoint(double x, double y) {
+        this.spawnX = x;
+        this.spawnY = y;
+        this.hasSpawnPoint = true;
+    }
+
+    private void triggerOopsieEvent() {
+        movingLeft = false;
+        movingRight = false;
+        player.setVx(0.0);
+        player.setVy(0.0);
+        setGameState(new OopsieState());
+    }
+
+    void finishOopsieEvent() {
+        player.loseLife();
+
+        double targetX = hasSpawnPoint ? spawnX : 120.0;
+        double targetY = hasSpawnPoint ? spawnY : (groundY - player.getHeight());
+
+        GameConfig config = GameConfig.getInstance();
+        player.resetForRespawn(
+                targetX,
+                targetY,
+                config.getInitialHealth(),
+                config.getInitialStarbits()
+        );
+
+        obstacles.removeIf(o -> o instanceof Starbit);
+        collectibles.removeIf(c -> c instanceof ShipComponent);
+
+        if (starbitSpawner != null) {
+            starbitSpawner.reset();
+        }
+        if (npc != null) {
+            npc.setComponentSpawned(false); // allinea al metodo reale del tuo Npc se ha altro nome
+        }
+
+        setGameState(new PlayingState());
     }
 
     public void completeLevel() {

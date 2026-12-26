@@ -59,6 +59,11 @@ public class StarbitSpawner {
         }
     }
 
+    public void reset() {
+        this.elapsedTime = 0.0;
+        this.nextInterval = intervalStrategy.nextInterval();
+    }
+
     /**
      * Sostituisce la strategia a runtime (es. durante l'evento "pioggia di frammenti").
      * L'intervallo già in corso viene mantenuto; la nuova strategia vale dalla prossima comparsa.

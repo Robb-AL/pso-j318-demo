@@ -41,7 +41,7 @@ public class GameController {
     }
 
     public void onPausePressed() {
-        if (model.isLevelCompleted()) {
+        if (model.isLevelCompleted() || model.getGameState() instanceof model.OopsieState) {
             return;
         }
         if (model.isPaused()) {
