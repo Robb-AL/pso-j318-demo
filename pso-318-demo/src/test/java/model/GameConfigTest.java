@@ -222,4 +222,51 @@ public class GameConfigTest {
         assertEquals(String.valueOf(GameConfig.DEFAULT_STARBIT_MIN_SPAWN_FREQUENCY), props.getProperty("starbitMinSpawnFrequency"));
         assertEquals(String.valueOf(GameConfig.DEFAULT_STARBIT_MAX_SPAWN_FREQUENCY), props.getProperty("starbitMaxSpawnFrequency"));
     }
+
+    //US-14: parametri dell'evento "pioggia di frammenti"
+
+    @Test
+    public void testLoadStarbitRainParameters(@TempDir Path tempDir) throws IOException {
+        File configFile = writeConfig(tempDir,
+                "starbitRainInterval=30.0",
+                "starbitRainDuration=8.0",
+                "starbitRainFrequencyMultiplier=2.5");
+
+        GameConfig config = GameConfig.getInstance();
+        config.loadFromFile(configFile.getAbsolutePath());
+
+        assertEquals(30.0, config.getStarbitRainInterval(), 0.001);
+        assertEquals(8.0, config.getStarbitRainDuration(), 0.001);
+        assertEquals(2.5, config.getStarbitRainFrequencyMultiplier(), 0.001);
+    }
+
+    @Test
+    public void testInvalidStarbitRainParametersFallBackToDefaults(@TempDir Path tempDir) throws IOException {
+        File configFile = writeConfig(tempDir,
+                "starbitRainInterval=0",
+                "starbitRainDuration=-1.0",
+                "starbitRainFrequencyMultiplier=1.0");
+
+        GameConfig config = GameConfig.getInstance();
+        config.loadFromFile(configFile.getAbsolutePath());
+
+        assertEquals(GameConfig.DEFAULT_STARBIT_RAIN_INTERVAL, config.getStarbitRainInterval(), 0.001);
+        assertEquals(GameConfig.DEFAULT_STARBIT_RAIN_DURATION, config.getStarbitRainDuration(), 0.001);
+        assertEquals(GameConfig.DEFAULT_STARBIT_RAIN_FREQUENCY_MULTIPLIER, config.getStarbitRainFrequencyMultiplier(), 0.001);
+    }
+
+    @Test
+    public void testDefaultFileContainsStarbitRainParameters(@TempDir Path tempDir) throws IOException {
+        File configFile = tempDir.resolve("nuovo-config.properties").toFile();
+
+        GameConfig.getInstance().loadFromFile(configFile.getAbsolutePath());
+
+        Properties props = new Properties();
+        try (FileInputStream fis = new FileInputStream(configFile)) {
+            props.load(fis);
+        }
+        assertEquals(String.valueOf(GameConfig.DEFAULT_STARBIT_RAIN_INTERVAL), props.getProperty("starbitRainInterval"));
+        assertEquals(String.valueOf(GameConfig.DEFAULT_STARBIT_RAIN_DURATION), props.getProperty("starbitRainDuration"));
+        assertEquals(String.valueOf(GameConfig.DEFAULT_STARBIT_RAIN_FREQUENCY_MULTIPLIER), props.getProperty("starbitRainFrequencyMultiplier"));
+    }
 }
