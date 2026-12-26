@@ -90,10 +90,7 @@ public class Player {
 
     public void takeDamage(int amount) {this.damageState.takeDamage(this, amount);}
 
-    public void takeFatalDamage (){
-        this.health = 0;
-        loseLife();
-    }
+    public void takeFatalDamage () {this.health = 0;}
     public void loseLife() {
         this.lives = Math.max(0, this.lives -1);
     }

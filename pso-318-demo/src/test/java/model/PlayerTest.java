@@ -215,4 +215,36 @@ public class PlayerTest {
         assertEquals(0, player.getLives());
     }
 
+    @Test
+    void takeFatalDamage_setsHealthToZeroWithoutDecrementingLivesDirectly() {
+        int initialLives = player.getLives();
+
+        player.takeFatalDamage();
+
+        assertEquals(0, player.getHealth());
+        assertEquals(initialLives, player.getLives());
+    }
+
+    @Test
+    void resetForRespawn_restoresPositionHealthStarbitsAndStates() {
+        player.setX(450.0);
+        player.setY(350.0);
+        player.setVx(250.0);
+        player.setVy(-100.0);
+        player.addStarbits(15);
+        player.setVerticalState(new AirborneState());
+        player.setDamageState(new InvulnerableState(3.0));
+        player.takeFatalDamage();
+
+        player.resetForRespawn(100.0, 200.0, 4, 0);
+
+        assertEquals(100.0, player.getX(), tolerance);
+        assertEquals(200.0, player.getY(), tolerance);
+        assertEquals(0.0, player.getVx(), tolerance);
+        assertEquals(0.0, player.getVy(), tolerance);
+        assertEquals(4, player.getHealth());
+        assertEquals(0, player.getStarbits());
+        assertInstanceOf(GroundedState.class, player.getVerticalState());
+        assertFalse(player.isInvulnerable());
+    }
 }
