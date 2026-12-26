@@ -29,6 +29,7 @@ public class LevelModel {
     private final List<Obstacle> obstacles = new ArrayList<>();
     private final List<Collectible> collectibles = new ArrayList<>();
     private StarbitSpawner starbitSpawner;  // NUOVO
+    private StarbitRainEvent starbitRainEvent;  // US-14
     private TerrainMap terrainMap;
 
     public LevelModel(
@@ -264,8 +265,8 @@ public class LevelModel {
             if (obstacle instanceof Starbit) {
                 ((Starbit) obstacle).update(deltaTime, terrainMap);
             } else {
-            obstacle.update(deltaTime);
-        }
+                obstacle.update(deltaTime);
+            }
         }
 
         // 4. Obstacle collisions
@@ -347,6 +348,14 @@ public class LevelModel {
 
     public void setStarbitSpawner(StarbitSpawner starbitSpawner) {
         this.starbitSpawner = starbitSpawner;
+    }
+
+    public StarbitRainEvent getStarbitRainEvent() {
+        return starbitRainEvent;
+    }
+
+    public void setStarbitRainEvent(StarbitRainEvent starbitRainEvent) {
+        this.starbitRainEvent = starbitRainEvent;
     }
 
     public int getRequiredStarbits() {

@@ -21,6 +21,11 @@ public class GameConfig {
     public static final double DEFAULT_STARBIT_MIN_SPAWN_FREQUENCY = 1.0;
     public static final double DEFAULT_STARBIT_MAX_SPAWN_FREQUENCY = 3.0;
 
+    // US-14: evento "pioggia di frammenti" (secondi tra due piogge, durata, moltiplicatore di frequenza)
+    public static final double DEFAULT_STARBIT_RAIN_INTERVAL = 20.0;
+    public static final double DEFAULT_STARBIT_RAIN_DURATION = 6.0;
+    public static final double DEFAULT_STARBIT_RAIN_FREQUENCY_MULTIPLIER = 3.0;
+
     private int initialHealth;
     private int initialLives;
     private int initialStarbits;
@@ -192,5 +197,16 @@ public class GameConfig {
      */
     public double getStarbitMaxSpawnInterval() {
         return 1.0 / starbitMinSpawnFrequency;
+    }
+
+    // US-14: stub fase rossa
+    public double getStarbitRainInterval() {
+        return 0.0;
+    }
+    public double getStarbitRainDuration() {
+        return 0.0;
+    }
+    public double getStarbitRainFrequencyMultiplier() {
+        return 0.0;
     }
 }
