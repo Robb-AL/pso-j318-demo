@@ -22,9 +22,9 @@ public class GameConfig {
     public static final double DEFAULT_STARBIT_MAX_SPAWN_FREQUENCY = 3.0;
 
     // US-14: evento "pioggia di frammenti" (secondi tra due piogge, durata, moltiplicatore di frequenza)
-    public static final double DEFAULT_STARBIT_RAIN_INTERVAL = 20.0;
+    public static final double DEFAULT_STARBIT_RAIN_INTERVAL = 15.0;
     public static final double DEFAULT_STARBIT_RAIN_DURATION = 6.0;
-    public static final double DEFAULT_STARBIT_RAIN_FREQUENCY_MULTIPLIER = 3.0;
+    public static final double DEFAULT_STARBIT_RAIN_FREQUENCY_MULTIPLIER = 5.0;
 
     private int initialHealth;
     private int initialLives;
@@ -37,6 +37,10 @@ public class GameConfig {
 
     private double starbitMinSpawnFrequency;
     private double starbitMaxSpawnFrequency;
+
+    private double starbitRainInterval;
+    private double starbitRainDuration;
+    private double starbitRainFrequencyMultiplier;
 
     private GameConfig() {
         resetToDefaults();
@@ -61,6 +65,10 @@ public class GameConfig {
 
         this.starbitMinSpawnFrequency = DEFAULT_STARBIT_MIN_SPAWN_FREQUENCY;
         this.starbitMaxSpawnFrequency = DEFAULT_STARBIT_MAX_SPAWN_FREQUENCY;
+
+        this.starbitRainInterval = DEFAULT_STARBIT_RAIN_INTERVAL;
+        this.starbitRainDuration = DEFAULT_STARBIT_RAIN_DURATION;
+        this.starbitRainFrequencyMultiplier = DEFAULT_STARBIT_RAIN_FREQUENCY_MULTIPLIER;
     }
 
     private void createDefaultFile(File file) throws IOException {
@@ -76,6 +84,10 @@ public class GameConfig {
 
         props.setProperty("starbitMinSpawnFrequency", String.valueOf(DEFAULT_STARBIT_MIN_SPAWN_FREQUENCY));
         props.setProperty("starbitMaxSpawnFrequency", String.valueOf(DEFAULT_STARBIT_MAX_SPAWN_FREQUENCY));
+
+        props.setProperty("starbitRainInterval", String.valueOf(DEFAULT_STARBIT_RAIN_INTERVAL));
+        props.setProperty("starbitRainDuration", String.valueOf(DEFAULT_STARBIT_RAIN_DURATION));
+        props.setProperty("starbitRainFrequencyMultiplier", String.valueOf(DEFAULT_STARBIT_RAIN_FREQUENCY_MULTIPLIER));
 
         try (FileOutputStream fos = new FileOutputStream(file)) {
             props.store(fos, "Configurazione parametri di bilanciamento del gioco");
@@ -131,6 +143,28 @@ public class GameConfig {
             if (parsedMin > 0.0 && parsedMax >= parsedMin) {
                 this.starbitMinSpawnFrequency = parsedMin;
                 this.starbitMaxSpawnFrequency = parsedMax;
+            }
+
+            // evento "pioggia di frammenti" (US-14): un valore non valido lascia il default
+            if (props.containsKey("starbitRainInterval")) {
+                double parsedInterval = Double.parseDouble(props.getProperty("starbitRainInterval").trim());
+                if (parsedInterval > 0.0) {
+                    this.starbitRainInterval = parsedInterval;
+                }
+            }
+
+            if (props.containsKey("starbitRainDuration")) {
+                double parsedDuration = Double.parseDouble(props.getProperty("starbitRainDuration").trim());
+                if (parsedDuration > 0.0) {
+                    this.starbitRainDuration = parsedDuration;
+                }
+            }
+
+            if (props.containsKey("starbitRainFrequencyMultiplier")) {
+                double parsedFrequencyMultiplier = Double.parseDouble(props.getProperty("starbitRainFrequencyMultiplier").trim());
+                if (parsedFrequencyMultiplier > 1.0) {
+                    this.starbitRainFrequencyMultiplier = parsedFrequencyMultiplier;
+                }
             }
 
             if (props.containsKey("gravity")) {
@@ -199,14 +233,16 @@ public class GameConfig {
         return 1.0 / starbitMinSpawnFrequency;
     }
 
-    // US-14: stub fase rossa
+    /** Secondi di caduta normale tra una pioggia di frammenti e la successiva. */
     public double getStarbitRainInterval() {
-        return 0.0;
+        return starbitRainInterval;
     }
+    /** Durata di una pioggia di frammenti, in secondi. */
     public double getStarbitRainDuration() {
-        return 0.0;
+        return starbitRainDuration;
     }
+    /** Di quante volte aumenta la frequenza di caduta durante la pioggia (sempre maggiore di 1). */
     public double getStarbitRainFrequencyMultiplier() {
-        return 0.0;
+        return starbitRainFrequencyMultiplier;
     }
 }

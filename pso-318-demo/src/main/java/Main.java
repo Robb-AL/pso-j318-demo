@@ -26,9 +26,9 @@ public class Main {
     private static final int FRAME_DELAY_MS = 16; // ~60 FPS
 
     public static void main(String[] args) {
-    SwingUtilities.invokeLater(Main::start);
-  }
-  
+        SwingUtilities.invokeLater(Main::start);
+    }
+
     private static void start() {
         JFrame frame = new JFrame("CHASING STARS - a sky without a sun");
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -39,191 +39,199 @@ public class Main {
 
         ScreenNavigator navigator = new ScreenNavigator() {
 
-        @Override
-        public void restartLevel(int remainingLives) {
-        launchLevel(frame, remainingLives, this);
-      }
+            @Override
+            public void restartLevel(int remainingLives) {
+                launchLevel(frame, remainingLives, this);
+            }
 
-        @Override
-        public void showMainMenu() {
-            frame.getContentPane().removeAll();
-            menuModel.refreshSaveAvailability();
-            frame.add(menuView);
-            frame.revalidate();
-            frame.repaint();
-        }
+            @Override
+            public void showMainMenu() {
+                frame.getContentPane().removeAll();
+                menuModel.refreshSaveAvailability();
+                frame.add(menuView);
+                frame.revalidate();
+                frame.repaint();
+            }
 
-      @Override
-      public void startNewGame() {
-        launchLevel(frame, GameConfig.getInstance().getInitialLives(), this);
-      }
+            @Override
+            public void startNewGame() {
+                launchLevel(frame, GameConfig.getInstance().getInitialLives(), this);
+            }
 
-      @Override
-      public void startLoadedGame(SaveData saveData) {
-          int lives = (saveData != null)
-                ? saveData.getRemainingLives()
-                : GameConfig.getInstance().getInitialLives();
-          launchLevel(frame, lives, this);
-      }
+            @Override
+            public void startLoadedGame(SaveData saveData) {
+                int lives = (saveData != null)
+                        ? saveData.getRemainingLives()
+                        : GameConfig.getInstance().getInitialLives();
+                launchLevel(frame, lives, this);
+            }
 
 
-      @Override
-      public void exitApplication() {
-          frame.dispose();
-          System.exit(0);
-      }
-    };
+            @Override
+            public void exitApplication() {
+                frame.dispose();
+                System.exit(0);
+            }
+        };
 
-    MainMenuController menuController = new MainMenuController(menuModel, navigator);
-    menuView.setController(menuController);
+        MainMenuController menuController = new MainMenuController(menuModel, navigator);
+        menuView.setController(menuController);
 
-    frame.add(menuView);
-    frame.pack();
-    frame.setLocationRelativeTo(null);
-    frame.setVisible(true);
-  }
-
-    private static void launchLevel(JFrame frame, int initialLives, ScreenNavigator navigator) {
-    GameConfig config = GameConfig.getInstance();
-    try {
-      config.loadFromFile("config.properties");
-    } catch (IOException e) {
-      System.err.println("Avviso: impossibile leggere config.properties, uso valori di default. Dettagli: " + e.getMessage());
+        frame.add(menuView);
+        frame.pack();
+        frame.setLocationRelativeTo(null);
+        frame.setVisible(true);
     }
 
-    Player player = new Player(
-            START_X,
-            START_Y,
-            PLAYER_SIZE,
-            PLAYER_SIZE,
-            initialLives,
-            config.getInitialHealth(),
-            config.getInitialStarbits()
-    );
+    private static void launchLevel(JFrame frame, int initialLives, ScreenNavigator navigator) {
+        GameConfig config = GameConfig.getInstance();
+        try {
+            config.loadFromFile("config.properties");
+        } catch (IOException e) {
+            System.err.println("Avviso: impossibile leggere config.properties, uso valori di default. Dettagli: " + e.getMessage());
+        }
 
-      // Create the terrain map
-      TerrainMap terrainMap = new TerrainMap();
+        Player player = new Player(
+                START_X,
+                START_Y,
+                PLAYER_SIZE,
+                PLAYER_SIZE,
+                initialLives,
+                config.getInitialHealth(),
+                config.getInitialStarbits()
+        );
+
+        // Create the terrain map
+        TerrainMap terrainMap = new TerrainMap();
 
 // Ground segments
-      terrainMap.addComponent(new GroundSegment(0.0, GROUND_Y, 1400.0, 120.0));
-      terrainMap.addComponent(new GroundSegment(1550.0, GROUND_Y, 1150.0, 120.0));
-      terrainMap.addComponent(new GroundSegment(2850.0, GROUND_Y, 1200.0, 120.0));
-      terrainMap.addComponent(new GroundSegment(4200.0, GROUND_Y, 1000.0, 120.0));
-      terrainMap.addComponent(new GroundSegment(5350.0, GROUND_Y, 1000.0, 120.0));
-      terrainMap.addComponent(new GroundSegment(6500.0, GROUND_Y, 500.0, 120.0));
+        terrainMap.addComponent(new GroundSegment(0.0, GROUND_Y, 1400.0, 120.0));
+        terrainMap.addComponent(new GroundSegment(1550.0, GROUND_Y, 1150.0, 120.0));
+        terrainMap.addComponent(new GroundSegment(2850.0, GROUND_Y, 1200.0, 120.0));
+        terrainMap.addComponent(new GroundSegment(4200.0, GROUND_Y, 1000.0, 120.0));
+        terrainMap.addComponent(new GroundSegment(5350.0, GROUND_Y, 1000.0, 120.0));
+        terrainMap.addComponent(new GroundSegment(6500.0, GROUND_Y, 500.0, 120.0));
 
-      // Floating platforms
-      terrainMap.addComponent(
-              new FloatingPlatform(650.0, 470.0, 300.0, 24.0)
-      );
+        // Floating platforms
+        terrainMap.addComponent(
+                new FloatingPlatform(650.0, 470.0, 300.0, 24.0)
+        );
 
-      terrainMap.addComponent(
-              new FloatingPlatform(1750.0, 440.0, 350.0, 24.0)
-      );
+        terrainMap.addComponent(
+                new FloatingPlatform(1750.0, 440.0, 350.0, 24.0)
+        );
 
-      terrainMap.addComponent(
-              new FloatingPlatform(2150.0, 330.0, 200.0, 24.0)
-      );
+        terrainMap.addComponent(
+                new FloatingPlatform(2150.0, 330.0, 200.0, 24.0)
+        );
 
-      terrainMap.addComponent(
-              new FloatingPlatform(4350.0, 450.0, 350.0, 24.0)
-      );
+        terrainMap.addComponent(
+                new FloatingPlatform(4350.0, 450.0, 350.0, 24.0)
+        );
 
-      terrainMap.addComponent(
-              new FloatingPlatform(5650.0, 460.0, 450.0, 24.0)
-      );
+        terrainMap.addComponent(
+                new FloatingPlatform(5650.0, 460.0, 450.0, 24.0)
+        );
 
 // Create the level using the terrain map
-      LevelModel model = new LevelModel(
-              player,
-              terrainMap,
-              config.getMoveSpeed(),
-              config.getJumpImpulse(),
-              config.getGravity()
-      );
-      model.setRequiredStarbits(20);
-      double npcWidth = 32.0;
-      double npcHeight = 48.0;
-      model.setNpc(new Npc(210.0, GROUND_Y - npcHeight, npcWidth, npcHeight, model.getRequiredStarbits()));
-      ObstacleCreator plantCreator = new CarnivorousPlantCreator();
+        LevelModel model = new LevelModel(
+                player,
+                terrainMap,
+                config.getMoveSpeed(),
+                config.getJumpImpulse(),
+                config.getGravity()
+        );
+        model.setRequiredStarbits(20);
+        double npcWidth = 32.0;
+        double npcHeight = 48.0;
+        model.setNpc(new Npc(210.0, GROUND_Y - npcHeight, npcWidth, npcHeight, model.getRequiredStarbits()));
+        ObstacleCreator plantCreator = new CarnivorousPlantCreator();
 
-      double plantSize = 36.0;
-    plantCreator.spawnObstacle(model, 320.0, GROUND_Y - plantSize, plantSize, plantSize );
+        double plantSize = 36.0;
+        plantCreator.spawnObstacle(model, 320.0, GROUND_Y - plantSize, plantSize, plantSize );
 
-    ObstacleCreator geyserCreator = new GeyserCreator(2.0, 2.5, true);
-    double geyserWidth = 32.0;
-    double geyserHeight = 48.0;
-    geyserCreator.spawnObstacle(model, 550.0, GROUND_Y - geyserHeight, geyserWidth, geyserHeight);
+        ObstacleCreator geyserCreator = new GeyserCreator(2.0, 2.5, true);
+        double geyserWidth = 32.0;
+        double geyserHeight = 48.0;
+        geyserCreator.spawnObstacle(model, 550.0, GROUND_Y - geyserHeight, geyserWidth, geyserHeight);
 
-    ObstacleCreator starbitCreator = new StarbitCreator(-60.0, 140.0, GROUND_Y);
-    double starbitSize = 18.0;
-    starbitCreator.spawnObstacle(model, 500.0, 40.0, starbitSize, starbitSize);
+        ObstacleCreator starbitCreator = new StarbitCreator(-60.0, 140.0, GROUND_Y);
+        double starbitSize = 18.0;
+        starbitCreator.spawnObstacle(model, 500.0, 40.0, starbitSize, starbitSize);
 
-    // i frammenti continuano a cadere con frequenza variabile, entro i limiti di config.properties
-    // (frammenti al secondo, convertiti da GameConfig in intervalli per la strategia)
+        // i frammenti continuano a cadere con frequenza variabile, entro i limiti di config.properties
+        // (frammenti al secondo, convertiti da GameConfig in intervalli per la strategia)
 
-     Random random = new Random();
-     SpawnIntervalStrategy starbitIntervals = new RandomIntervalStrategy(
-              config.getStarbitMinSpawnInterval(),
-              config.getStarbitMaxSpawnInterval(),
-              random );
+        Random random = new Random();
+        SpawnIntervalStrategy starbitIntervals = new RandomIntervalStrategy(
+                config.getStarbitMinSpawnInterval(),
+                config.getStarbitMaxSpawnInterval(),
+                random );
 
-     model.setStarbitSpawner(new StarbitSpawner(
-             starbitCreator, starbitIntervals, random, starbitSize, 40.0, WINDOW_WIDTH / 2.0));
+        StarbitSpawner starbitSpawner = new StarbitSpawner(
+                starbitCreator, starbitIntervals, random, starbitSize, 40.0, WINDOW_WIDTH / 2.0);
+        model.setStarbitSpawner(starbitSpawner);
 
-      CollectibleCreator extraLifeCreator = new ExtraLifeCreator();
-      double lifeSize = 24.0;
-      extraLifeCreator.spawnCollectible(model, 430.0, GROUND_Y - lifeSize, lifeSize, lifeSize);
-      CollectibleCreator healthPointCreator = new HealthPointCreator();
-      healthPointCreator.spawnCollectible(model, 780.0, 470.0 - lifeSize, lifeSize, lifeSize);
+        // US-14: periodicamente la caduta diventa una "pioggia di frammenti", più fitta del normale
+        SpawnIntervalStrategy rainIntervals = new RainIntervalStrategy(
+                starbitIntervals, config.getStarbitRainFrequencyMultiplier());
+        model.setStarbitRainEvent(new StarbitRainEvent(
+                starbitSpawner, starbitIntervals, rainIntervals,
+                config.getStarbitRainInterval(), config.getStarbitRainDuration()));
+
+        CollectibleCreator extraLifeCreator = new ExtraLifeCreator();
+        double lifeSize = 24.0;
+        extraLifeCreator.spawnCollectible(model, 430.0, GROUND_Y - lifeSize, lifeSize, lifeSize);
+        CollectibleCreator healthPointCreator = new HealthPointCreator();
+        healthPointCreator.spawnCollectible(model, 780.0, 470.0 - lifeSize, lifeSize, lifeSize);
 
 
 
-      GameController controller = new GameController(model, navigator);
-      GameView view = new GameView(model, WINDOW_WIDTH, WINDOW_HEIGHT);
-      HUDView hudView = new HUDView(model);
-      view.setHudView(hudView);
+        GameController controller = new GameController(model, navigator);
+        GameView view = new GameView(model, WINDOW_WIDTH, WINDOW_HEIGHT);
+        HUDView hudView = new HUDView(model);
+        view.setHudView(hudView);
 
-      PauseView pauseView = new PauseView(model);
-      pauseView.setController(controller);
-      view.setPauseView(pauseView);
+        PauseView pauseView = new PauseView(model);
+        pauseView.setController(controller);
+        view.setPauseView(pauseView);
 
-      OopsView oopsView = new OopsView(model);
-      view.setOopsView(oopsView);
+        OopsView oopsView = new OopsView(model);
+        view.setOopsView(oopsView);
 
-      GameOverView gameOverView = new GameOverView(model);
-      view.setGameOverView(gameOverView);
+        GameOverView gameOverView = new GameOverView(model);
+        view.setGameOverView(gameOverView);
 
-      model.addListener(updated -> {
+        model.addListener(updated -> {
             if (!updated.isPaused()) {
                 view.requestFocusInWindow();
             }
         });
 
-    InputHandler inputHandler = new InputHandler(controller);
-    view.addKeyListener(inputHandler);
+        InputHandler inputHandler = new InputHandler(controller);
+        view.addKeyListener(inputHandler);
 
-    frame.getContentPane().removeAll();
-    frame.add(view);
-    frame.revalidate();
-    frame.repaint();
-    view.requestFocusInWindow();
+        frame.getContentPane().removeAll();
+        frame.add(view);
+        frame.revalidate();
+        frame.repaint();
+        view.requestFocusInWindow();
 
-    final long[] lastTimeNanos = {System.nanoTime()};
+        final long[] lastTimeNanos = {System.nanoTime()};
 
-    Timer timer = new Timer(FRAME_DELAY_MS, e -> {
-        if (!view.isDisplayable()) {
-            ((Timer) e.getSource()).stop();
-            return;
-        }
-      long now = System.nanoTime();
-      double deltaTime = (now - lastTimeNanos[0]) / 1_000_000_000.0;
-      lastTimeNanos[0] = now;
+        Timer timer = new Timer(FRAME_DELAY_MS, e -> {
+            if (!view.isDisplayable()) {
+                ((Timer) e.getSource()).stop();
+                return;
+            }
+            long now = System.nanoTime();
+            double deltaTime = (now - lastTimeNanos[0]) / 1_000_000_000.0;
+            lastTimeNanos[0] = now;
 // Evita salti enormi se la finestra viene trascinata o messa in pausa
-      double clampedDelta = Math.min(deltaTime, 0.05);
-      controller.onTick(clampedDelta);
-    });
-  timer.start();
+            double clampedDelta = Math.min(deltaTime, 0.05);
+            controller.onTick(clampedDelta);
+        });
+        timer.start();
 
-  }
+    }
 }

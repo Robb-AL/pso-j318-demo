@@ -256,6 +256,11 @@ public class LevelModel {
         // Update invulnerability timer (US-08)
         player.updateDamageState(deltaTime);
 
+        // evento "pioggia di frammenti" (US-14): va prima dello spawner, così sceglie la strategia da usare
+        if (starbitRainEvent != null) {
+            starbitRainEvent.update(deltaTime);
+        }
+
         // comparsa di nuovi frammenti di stelle (US-13), avviene solo in PlayingState
         if (starbitSpawner != null) {
             starbitSpawner.update(this, deltaTime);
