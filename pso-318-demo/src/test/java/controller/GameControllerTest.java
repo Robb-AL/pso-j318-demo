@@ -104,4 +104,51 @@ class GameControllerTest {
         assertFalse(model.isRestartRequested());
     }
 
+    @Test
+    void pauseIsIgnoredDuringGameOverState() {
+        while (player.getLives() > 1) {
+            player.loseLife();
+        }
+
+        player.takeFatalDamage();
+        controller.onTick(0.016);
+        assertTrue(model.isGameOver());
+
+        controller.onPausePressed();
+
+        assertFalse(model.isPaused());
+        assertTrue(model.isGameOver());
+    }
+
+    @Test
+    void onTick_delegatesReturnToMainMenuWhenGameOverFinishes() {
+        final int[] showMenuCallCount = {0};
+
+        ScreenNavigator stubNavigator = new ScreenNavigator() {
+            @Override
+            public void showMainMenu() {
+                showMenuCallCount[0]++;
+            }
+
+            @Override public void startNewGame() {}
+            @Override public void startLoadedGame(SaveData saveData) {}
+            @Override public void restartLevel(int remainingLives) {}
+            @Override public void exitApplication() {}
+        };
+
+        GameController navController = new GameController(model, stubNavigator);
+        while (player.getLives() > 1) {
+            player.loseLife();
+        }
+
+        player.takeFatalDamage();
+        navController.onTick(0.016);
+        assertEquals(0, showMenuCallCount[0]);
+
+        navController.onTick(LevelModel.DEFAULT_GAME_OVER_DURATION + 0.01);
+
+        assertEquals(1, showMenuCallCount[0]);
+        assertFalse(model.isMainMenuRequested());
+    }
+
 }
