@@ -200,4 +200,30 @@ public class PlayerTest {
         assertEquals(4, player.getHealth());
     }
 
+    @Test
+    void shouldDecrementLifeByOneOnLoseLife() {
+        player.loseLife();
+        assertEquals(4, player.getLives());
+    }
+
+    @Test
+    void shouldResetStateForRespawnWithInitialHealthAndZeroStarbits() {
+        player.setVx(200.0);
+        player.setVy(-150.0);
+        player.takeDamage(4);
+        player.addStarbits(15);
+
+        player.resetForRespawn(120.0, 568.0, 4, 0);
+
+        assertEquals(120.0, player.getX(), tolerance);
+        assertEquals(568.0, player.getY(), tolerance);
+        assertEquals(0.0, player.getVx(), tolerance);
+        assertEquals(0.0, player.getVy(), tolerance);
+        assertEquals(4, player.getHealth());
+        assertEquals(0, player.getStarbits());
+        assertInstanceOf(GroundedState.class, player.getVerticalState());
+        assertFalse(player.isInvulnerable());
+    }
+
+
 }

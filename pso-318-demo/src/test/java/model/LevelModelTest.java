@@ -233,4 +233,38 @@ class LevelModelTest {
         model.update(1.0);
         assertEquals(1, model.getObstacles().size());
     }
+
+    @Test
+    void shouldEnterOopsieStateAndFreezeMovementWhenHealthReachesZero() {
+        player.takeFatalDamage();
+        model.setMovingRight(true);
+
+        model.update(0.016);
+
+        assertInstanceOf(OopsieState.class, model.getGameState());
+        assertEquals(0.0, player.getVx(), tolerance);
+        assertEquals(5, player.getLives());
+    }
+
+    @Test
+    void shouldResetLevelEntitiesAndNpcAfterOopsieAnimationEnds() {
+        player.addStarbits(20);
+        model.setRequiredStarbits(20);
+        Npc npc = new Npc(210.0, 352.0, 32.0, 48.0, 20);
+        model.setNpc(npc);
+        model.addObstacle(new CarnivorousPlantCreator().createObstacle(300.0, 368.0, 32.0, 32.0));
+        player.takeFatalDamage();
+
+        model.update(0.016); // entra in OopsieState
+        model.update(5.0);   // completa animazione e resetta tutto
+
+        assertInstanceOf(PlayingState.class, model.getGameState());
+        assertEquals(4, player.getLives());
+        assertEquals(4, player.getHealth());
+        assertEquals(0, player.getStarbits());
+        assertTrue(model.getObstacles().isEmpty());
+        assertTrue(model.getCollectibles().isEmpty());
+        assertFalse(model.getNpc().isComponentSpawned());
+    }
+
 }

@@ -167,4 +167,17 @@ class StarbitSpawnerTest {
                 () -> new StarbitSpawner(creator, null, new Random(1),
                         STARBIT_SIZE, SPAWN_Y, HORIZONTAL_RANGE));
     }
+    @Test
+    void shouldResetElapsedTimeAndNextIntervalOnReset() {
+        StarbitSpawner spawner = newSpawner(fixedIntervals(2.0, 4.0));
+        spawner.update(model, 1.5);
+
+        spawner.reset();
+        spawner.update(model, 2.0);
+
+        assertEquals(0, model.getObstacles().size());
+        spawner.update(model, 2.0);
+        assertEquals(1, model.getObstacles().size());
+    }
+
 }

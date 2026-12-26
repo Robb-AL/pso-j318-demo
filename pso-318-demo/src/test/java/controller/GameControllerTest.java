@@ -60,4 +60,16 @@ class GameControllerTest {
         assertInstanceOf(GroundedState.class, player.getVerticalState());
         assertEquals(368.0, player.getY(), DELTA);
     }
+
+    @Test
+    void shouldIgnorePauseToggleDuringOopsieState() {
+        player.takeFatalDamage();
+        model.update(0.016);
+
+        controller.onPausePressed();
+
+        assertInstanceOf(OopsieState.class, model.getGameState());
+        assertFalse(model.isPaused());
+    }
+
 }
