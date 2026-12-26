@@ -32,7 +32,7 @@ public class Main {
   }
   
   private static void start() {
-    JFrame frame = new JFrame("PSO J318.5-22 - Avventura nello Spazio");
+    JFrame frame = new JFrame("CHASING STARS - a sky without a sun");
     frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
     frame.setResizable(false);
 
