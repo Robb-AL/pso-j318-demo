@@ -51,12 +51,12 @@ public class MainMenuView extends JPanel implements MenuModelListener {
                 BorderFactory.createEmptyBorder(32, 48, 32, 48)
         ));
 
-        JLabel titleLabel = new JLabel("PSO J318.5-22");
+        JLabel titleLabel = new JLabel("CHASING STARS");
         titleLabel.setFont(new Font("Monospaced", Font.BOLD, 34));
         titleLabel.setForeground(TITLE_COLOR);
         titleLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        JLabel subtitleLabel = new JLabel("AVVENTURA NELLO SPAZIO");
+        JLabel subtitleLabel = new JLabel("a sky without a sun");
         subtitleLabel.setFont(new Font("Monospaced", Font.BOLD, 15));
         subtitleLabel.setForeground(SUBTITLE_COLOR);
         subtitleLabel.setAlignmentX(Component.CENTER_ALIGNMENT);

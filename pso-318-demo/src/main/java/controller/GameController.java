@@ -38,10 +38,13 @@ public class GameController {
 
     public void onTick(double deltaTime) {
         model.update(deltaTime);
+        if (model.consumeRestartRequest() && navigator != null) {
+            navigator.restartLevel(model.getPlayer().getLives());
+        }
     }
 
     public void onPausePressed() {
-        if (model.isLevelCompleted()) {
+        if (model.isLevelCompleted() || model.isOops()) {
             return;
         }
         if (model.isPaused()) {

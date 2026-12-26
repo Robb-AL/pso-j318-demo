@@ -4,6 +4,8 @@ import model.AirborneState;
 import model.GroundedState;
 import model.LevelModel;
 import model.Player;
+import model.SaveData;
+import view.ScreenNavigator;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -60,4 +62,46 @@ class GameControllerTest {
         assertInstanceOf(GroundedState.class, player.getVerticalState());
         assertEquals(368.0, player.getY(), DELTA);
     }
+    @Test
+    void pauseIsIgnoredDuringOopsState() {
+        player.takeFatalDamage();
+        controller.onTick(0.016);
+        assertTrue(model.isOops());
+
+        controller.onPausePressed();
+
+        assertFalse(model.isPaused());
+        assertTrue(model.isOops());
+    }
+
+    @Test
+    void onTick_delegatesLevelRestartToNavigatorWhenOopsFinishes() {
+        final int[] restartCallCount = {0};
+        final int[] restartedWithLives = {-1};
+
+        ScreenNavigator stubNavigator = new ScreenNavigator() {
+            @Override public void showMainMenu() {}
+            @Override public void startNewGame() {}
+            @Override public void startLoadedGame(SaveData saveData) {}
+            @Override public void restartLevel(int remainingLives) {
+                restartCallCount[0]++;
+                restartedWithLives[0] = remainingLives;
+            }
+            @Override public void exitApplication() {}
+        };
+
+        GameController navController = new GameController(model, stubNavigator);
+        int initialLives = player.getLives();
+
+        player.takeFatalDamage();
+        navController.onTick(0.016);
+        assertEquals(0, restartCallCount[0]);
+
+        navController.onTick(LevelModel.DEFAULT_OOPS_DURATION + 0.01);
+
+        assertEquals(1, restartCallCount[0]);
+        assertEquals(initialLives - 1, restartedWithLives[0]);
+        assertFalse(model.isRestartRequested());
+    }
+
 }

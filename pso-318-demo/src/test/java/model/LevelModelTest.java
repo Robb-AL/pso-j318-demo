@@ -235,12 +235,100 @@ class LevelModelTest {
     }
 
     @Test
-    void fallingBelowWindowZerosHealthAndDecrementsLife() {
+    void fallingBelowWindowZerosHealth() {
         player.setY(740);
 
         model.update(0.016);
 
         assertEquals(0, player.getHealth());
-        assertEquals(4, player.getLives());
     }
+    @Test
+    void levelModel_storesInitialPlayerCoordinates() {
+        assertEquals(100.0, model.getStartX(), tolerance);
+        assertEquals(368.0, model.getStartY(), tolerance);
+    }
+
+    @Test
+    void losingAllHealthDuringUpdate_triggersOopsStateAndDecrementsLivesOnce() {
+        int initialLives = player.getLives();
+
+        player.takeDamage(4);
+        assertEquals(0, player.getHealth());
+        assertEquals(initialLives, player.getLives());
+
+        model.update(0.016);
+
+        assertTrue(model.isOops());
+        assertInstanceOf(OopsState.class, model.getGameState());
+        assertEquals(initialLives - 1, player.getLives());
+        assertFalse(model.isRestartRequested());
+    }
+
+    @Test
+    void pitFall_triggersOopsAndDecrementsLivesExactlyOnce() {
+        int initialLives = player.getLives();
+
+        player.setY(800.0);
+        model.update(0.016);
+
+        assertEquals(0, player.getHealth());
+        assertTrue(model.isOops());
+        assertEquals(initialLives - 1, player.getLives());
+    }
+
+    @Test
+    void duringOopsState_playerMovementAndPhysicsAreFrozen() {
+        model.setMovingRight(true);
+        player.setX(300.0);
+        player.setY(318.0);
+        player.takeDamage(4);
+
+        model.update(0.016);
+        assertTrue(model.isOops());
+
+        double frozenX = player.getX();
+        double frozenY = player.getY();
+        int livesAfterOops = player.getLives();
+
+        model.update(0.1);
+
+        assertTrue(model.isOops());
+        assertEquals(frozenX, player.getX(), tolerance);
+        assertEquals(frozenY, player.getY(), tolerance);
+        assertEquals(livesAfterOops, player.getLives());
+        assertFalse(model.isRestartRequested());
+    }
+
+    @Test
+    void afterOopsDurationExpires_requestsRestartAndRespawnsPlayerAtStart() {
+        int initialLives = player.getLives();
+
+        player.setX(450.0);
+        player.setY(250.0);
+        player.setVx(200.0);
+        player.setVy(-100.0);
+        player.addStarbits(10);
+        player.setVerticalState(new AirborneState());
+        player.setDamageState(new InvulnerableState(3.0));
+        player.takeFatalDamage();
+
+        model.update(0.016);
+        assertTrue(model.isOops());
+
+        model.update(LevelModel.DEFAULT_OOPS_DURATION + 0.01);
+
+        assertTrue(model.isRestartRequested());
+        assertEquals(initialLives - 1, player.getLives());
+        assertEquals(100.0, player.getX(), tolerance);
+        assertEquals(368.0, player.getY(), tolerance);
+        assertEquals(0.0, player.getVx(), tolerance);
+        assertEquals(0.0, player.getVy(), tolerance);
+        assertEquals(4, player.getHealth());
+        assertEquals(0, player.getStarbits());
+        assertInstanceOf(GroundedState.class, player.getVerticalState());
+        assertFalse(player.isInvulnerable());
+        assertFalse(model.isOops());
+        assertInstanceOf(PlayingState.class, model.getGameState());
+    }
+
 }

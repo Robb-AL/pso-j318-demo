@@ -4,6 +4,7 @@ import model.*;
 import view.GameView;
 import view.HUDView;
 import view.PauseView;
+import view.OopsView;
 
 import java.io.IOException;
 import java.util.Random;
@@ -32,7 +33,7 @@ public class Main {
   }
   
   private static void start() {
-    JFrame frame = new JFrame("PSO J318.5-22 - Avventura nello Spazio");
+    JFrame frame = new JFrame("CHASING STARS - a sky without a sun");
     frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
     frame.setResizable(false);
 
@@ -40,6 +41,12 @@ public class Main {
     MainMenuView menuView = new MainMenuView(menuModel, WINDOW_WIDTH, WINDOW_HEIGHT);
 
     ScreenNavigator navigator = new ScreenNavigator() {
+
+      @Override
+      public void restartLevel(int remainingLives) {
+        launchLevel(frame, remainingLives, this);
+      }
+
       @Override
       public void showMainMenu() {
         frame.getContentPane().removeAll();
@@ -183,7 +190,11 @@ public class Main {
         PauseView pauseView = new PauseView(model);
         pauseView.setController(controller);
         view.setPauseView(pauseView);
-        model.addListener(updated -> {
+
+        OopsView oopsView = new OopsView(model);
+        view.setOopsView(oopsView);
+
+      model.addListener(updated -> {
             if (!updated.isPaused()) {
                 view.requestFocusInWindow();
             }
