@@ -14,6 +14,8 @@ public class LevelModel {
     private Npc npc;
     private GameState gameState = new PlayingState();
     public static final double DEFAULT_OOPS_DURATION = 1.5;
+    public static final double DEFAULT_GAME_OVER_DURATION = 3.0;
+    private boolean mainMenuRequested;
 
     private final double startX;
     private final double startY;
@@ -428,13 +430,17 @@ public class LevelModel {
         }
     }
     public void triggerOops() {
-        if (isOops()) {
+        if (isOops() || isGameOver()) {
             return;
         }
         movingLeft = false;
         movingRight = false;
         player.setVx(0.0);
         player.loseLife();
+        if (player.getLives() <= 0) {
+            triggerGameOver();
+            return;
+        }
         restartRequested = false;
         setGameState(new OopsState(DEFAULT_OOPS_DURATION));
     }
@@ -480,5 +486,35 @@ public class LevelModel {
     public double getStartY() {
         return startY;
     }
+    public void triggerGameOver() {
+        if (isGameOver()) {
+            return;
+        }
+        movingLeft = false;
+        movingRight = false;
+        player.setVx(0.0);
+        mainMenuRequested = false;
+        setGameState(new GameOverState(DEFAULT_GAME_OVER_DURATION));
+    }
 
+    void finishGameOver() {
+        mainMenuRequested = true;
+        notifyListeners();
+    }
+
+    public boolean isGameOver() {
+        return gameState instanceof GameOverState;
+    }
+
+    public boolean isMainMenuRequested() {
+        return mainMenuRequested;
+    }
+
+    public boolean consumeMainMenuRequest() {
+        if (!mainMenuRequested) {
+            return false;
+        }
+        mainMenuRequested = false;
+        return true;
+    }
 }

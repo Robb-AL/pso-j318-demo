@@ -331,4 +331,61 @@ class LevelModelTest {
         assertInstanceOf(PlayingState.class, model.getGameState());
     }
 
+    @Test
+    void losingLastLife_triggersGameOverDirectlySkippingOops() {
+        while (player.getLives() > 1) {
+            player.loseLife();
+        };
+
+        player.takeDamage(4);
+        model.update(0.016);
+
+        assertEquals(0, player.getLives());
+        assertTrue(model.isGameOver());
+        assertInstanceOf(GameOverState.class, model.getGameState());
+        assertFalse(model.isOops());
+        assertFalse(model.isMainMenuRequested());
+    }
+
+    @Test
+    void duringGameOverState_playerMovementAndPhysicsAreFrozen() {
+        while (player.getLives() > 1) {
+            player.loseLife();
+        }
+        model.setMovingRight(true);
+        player.setX(300.0);
+        player.setY(318.0);
+        player.takeFatalDamage();
+
+        model.update(0.016);
+        assertTrue(model.isGameOver());
+
+        double frozenX = player.getX();
+        double frozenY = player.getY();
+
+        model.update(1.0);
+
+        assertTrue(model.isGameOver());
+        assertEquals(frozenX, player.getX(), tolerance);
+        assertEquals(frozenY, player.getY(), tolerance);
+        assertFalse(model.isMainMenuRequested());
+    }
+
+    @Test
+    void afterGameOverDurationExpires_requestsMainMenu() {
+        while (player.getLives() > 1) {
+            player.loseLife();
+        }
+
+        player.takeFatalDamage();
+        model.update(0.016);
+        assertTrue(model.isGameOver());
+
+        model.update(LevelModel.DEFAULT_GAME_OVER_DURATION + 0.01);
+
+        assertTrue(model.isMainMenuRequested());
+        assertTrue(model.consumeMainMenuRequest());
+        assertFalse(model.isMainMenuRequested());
+    }
+
 }
