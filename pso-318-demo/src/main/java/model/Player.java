@@ -126,6 +126,15 @@ public class Player {
         }
         this.health = Math.min(MAX_HEALTH, this.health + amount);
     }
-
+    public void resetForRespawn(double startX, double startY, int health, int starbits) {
+        this.x = startX;
+        this.y = startY;
+        this.vx = 0.0;
+        this.vy = 0.0;
+        this.health = Math.min(MAX_HEALTH, Math.max(0, health));
+        this.starbits = Math.max(0, starbits);
+        this.verticalState = new GroundedState();
+        this.damageState = new VulnerableState();
+    }
 
 }

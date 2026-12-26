@@ -62,6 +62,10 @@ class MainMenuViewTest {
 
         ScreenNavigator dummyNavigator = new ScreenNavigator() {
             @Override
+            public void restartLevel(int remainingLives){
+            }
+
+            @Override
             public void showMainMenu() {}
 
             @Override

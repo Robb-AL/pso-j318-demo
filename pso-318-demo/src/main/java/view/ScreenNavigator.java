@@ -7,4 +7,5 @@ public interface ScreenNavigator {
     void startNewGame();
     void startLoadedGame(SaveData saveData);
     void exitApplication();
+    void restartLevel(int remainingLives);
 }

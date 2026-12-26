@@ -53,6 +53,10 @@ class PauseViewTest {
         AtomicBoolean returnedToMenu = new AtomicBoolean(false);
         ScreenNavigator dummyNavigator = new ScreenNavigator() {
             @Override
+            public void restartLevel (int remainingLives){
+            }
+
+            @Override
             public void showMainMenu() {
                 returnedToMenu.set(true);
             }

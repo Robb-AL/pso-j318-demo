@@ -13,6 +13,11 @@ public class LevelModel {
     private int requiredStarbits;
     private Npc npc;
     private GameState gameState = new PlayingState();
+    public static final double DEFAULT_OOPS_DURATION = 1.5;
+
+    private final double startX;
+    private final double startY;
+    private boolean restartRequested;
 
     private boolean movingLeft;
     private boolean movingRight;
@@ -37,6 +42,9 @@ public class LevelModel {
         this.jumpImpulse = jumpImpulse;
         this.gravity = gravity;
         this.terrainMap = null;
+        this.startX = player.getX();
+        this.startY = player.getY();
+
     }
 
     public LevelModel(Player player, TerrainMap terrainMap,
@@ -236,6 +244,11 @@ public class LevelModel {
 // 3. Ground collision
         resolveGroundCollision(previousBottomY);
         checkPitFall();
+        if (player.getHealth() <= 0) {
+            triggerOops();
+            return;
+        }
+
 
         // Update invulnerability timer (US-08)
         player.updateDamageState(deltaTime);
@@ -255,6 +268,11 @@ public class LevelModel {
 
         // 4. Obstacle collisions
         resolveObstacleCollisions();
+        if (player.getHealth() <= 0) {
+            triggerOops();
+            return;
+        }
+
 
         // 4b. Collectible collisions
         resolveCollectibleCollisions();
@@ -409,4 +427,58 @@ public class LevelModel {
             player.takeFatalDamage();
         }
     }
+    public void triggerOops() {
+        if (isOops()) {
+            return;
+        }
+        movingLeft = false;
+        movingRight = false;
+        player.setVx(0.0);
+        player.loseLife();
+        restartRequested = false;
+        setGameState(new OopsState(DEFAULT_OOPS_DURATION));
+    }
+
+    void finishOops() {
+        respawnPlayer();
+        restartRequested = true;
+        setGameState(new PlayingState());
+    }
+
+    public void respawnPlayer() {
+        GameConfig config = GameConfig.getInstance();
+        movingLeft = false;
+        movingRight = false;
+        player.resetForRespawn(
+                startX,
+                startY,
+                config.getInitialHealth(),
+                config.getInitialStarbits()
+        );
+    }
+
+    public boolean isOops() {
+        return gameState instanceof OopsState;
+    }
+
+    public boolean isRestartRequested() {
+        return restartRequested;
+    }
+
+    public boolean consumeRestartRequest() {
+        if (!restartRequested) {
+            return false;
+        }
+        restartRequested = false;
+        return true;
+    }
+
+    public double getStartX() {
+        return startX;
+    }
+
+    public double getStartY() {
+        return startY;
+    }
+
 }

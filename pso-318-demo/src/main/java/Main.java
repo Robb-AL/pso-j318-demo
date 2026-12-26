@@ -40,6 +40,12 @@ public class Main {
     MainMenuView menuView = new MainMenuView(menuModel, WINDOW_WIDTH, WINDOW_HEIGHT);
 
     ScreenNavigator navigator = new ScreenNavigator() {
+
+      @Override
+      public void restartLevel(int remainingLives) {
+        launchLevel(frame, remainingLives, this);
+      }
+
       @Override
       public void showMainMenu() {
         frame.getContentPane().removeAll();
