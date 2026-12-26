@@ -1,0 +1,100 @@
+@startuml
+skinparam classAttributeIconSize 0
+
+package "model" {
+    interface GameState {
+        + update(model : LevelModel, deltaTime : double) : void
+        + isPaused() : boolean
+    }
+
+    class PlayingState implements GameState {
+        + update(model : LevelModel, deltaTime : double) : void
+        + isPaused() : boolean
+    }
+
+    class PausedState implements GameState {
+        + update(model : LevelModel, deltaTime : double) : void
+        + isPaused() : boolean
+    }
+
+    class LevelCompletedState implements GameState {
+        + update(model : LevelModel, deltaTime : double) : void
+        + isPaused() : boolean
+    }
+
+    class OopsState implements GameState {
+        - remainingTime : double
+        + OopsState(duration : double)
+        + update(model : LevelModel, deltaTime : double) : void
+        + isPaused() : boolean
+        + getRemainingTime() : double
+    }
+
+    class LevelModel {
+        - player : Player
+        - gameState : GameState
+        - startX : double
+        - startY : double
+        - restartRequested : boolean
+        - movingLeft : boolean
+        - movingRight : boolean
+        + update(deltaTime : double) : void
+        ~ updatePlaying(deltaTime : double) : void
+        + triggerOops() : void
+        ~ finishOops() : void
+        + isOops() : boolean
+        + isRestartRequested() : boolean
+        + consumeRestartRequest() : boolean
+        + respawnPlayer() : void
+        + getStartX() : double
+        + getStartY() : double
+    }
+
+    class Player {
+        - x : double
+        - y : double
+        - vx : double
+        - vy : double
+        - lives : int
+        - health : int
+        - starbits : int
+        + takeFatalDamage() : void
+        + loseLife() : void
+        + resetForRespawn(startX : double, startY : double, health : int, starbits : int) : void
+    }
+
+    class GameConfig <<Singleton>> {
+        + DEFAULT_INITIAL_HEALTH : int = 4
+        + DEFAULT_INITIAL_STARBITS : int = 0
+        + getInitialHealth() : int
+        + getInitialStarbits() : int
+    }
+}
+
+package "controller" {
+    class GameController {
+        - model : LevelModel
+        - navigator : ScreenNavigator
+        + onTick(deltaTime : double) : void
+        + onPausePressed() : void
+    }
+}
+
+package "view" {
+    interface ScreenNavigator {
+        + showMainMenu() : void
+        + startNewGame() : void
+        + startLoadedGame(saveData : SaveData) : void
+        + restartLevel(remainingLives : int) : void
+        + exitApplication() : void
+    }
+}
+
+LevelModel o--> GameState
+LevelModel o--> Player
+LevelModel ..> OopsState : creates on health == 0
+LevelModel ..> GameConfig : reads defaults
+OopsState ..> LevelModel : calls finishOops()
+GameController o--> LevelModel
+GameController o--> ScreenNavigator : calls restartLevel()
+@enduml

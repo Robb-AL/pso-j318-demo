@@ -1,9 +1,7 @@
 import controller.GameController;
 import controller.InputHandler;
 import model.*;
-import view.GameView;
-import view.HUDView;
-import view.PauseView;
+import view.*;
 
 import java.io.IOException;
 import java.util.Random;
@@ -19,35 +17,41 @@ import view.ScreenNavigator;
 
 
 public class Main {
-  private static final int WINDOW_WIDTH = 1280;
-  private static final int WINDOW_HEIGHT = 720;
-  private static final double GROUND_Y = 600.0;
-  private static final double PLAYER_SIZE = 32.0;
-  private static final double START_X = 120.0;
-  private static final double START_Y = GROUND_Y - PLAYER_SIZE;
-  private static final int FRAME_DELAY_MS = 16; // ~60 FPS
+    private static final int WINDOW_WIDTH = 1280;
+    private static final int WINDOW_HEIGHT = 720;
+    private static final double GROUND_Y = 600.0;
+    private static final double PLAYER_SIZE = 32.0;
+    private static final double START_X = 120.0;
+    private static final double START_Y = GROUND_Y - PLAYER_SIZE;
+    private static final int FRAME_DELAY_MS = 16; // ~60 FPS
 
-  public static void main(String[] args) {
+    public static void main(String[] args) {
     SwingUtilities.invokeLater(Main::start);
   }
   
-  private static void start() {
-    JFrame frame = new JFrame("PSO J318.5-22 - Avventura nello Spazio");
-    frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-    frame.setResizable(false);
+    private static void start() {
+        JFrame frame = new JFrame("CHASING STARS - a sky without a sun");
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.setResizable(false);
 
-    MainMenuModel menuModel = new MainMenuModel(new FileSaveRepository());
-    MainMenuView menuView = new MainMenuView(menuModel, WINDOW_WIDTH, WINDOW_HEIGHT);
+        MainMenuModel menuModel = new MainMenuModel(new FileSaveRepository());
+        MainMenuView menuView = new MainMenuView(menuModel, WINDOW_WIDTH, WINDOW_HEIGHT);
 
-    ScreenNavigator navigator = new ScreenNavigator() {
-      @Override
-      public void showMainMenu() {
-        frame.getContentPane().removeAll();
-        menuModel.refreshSaveAvailability();
-        frame.add(menuView);
-        frame.revalidate();
-        frame.repaint();
+        ScreenNavigator navigator = new ScreenNavigator() {
+
+        @Override
+        public void restartLevel(int remainingLives) {
+        launchLevel(frame, remainingLives, this);
       }
+
+        @Override
+        public void showMainMenu() {
+            frame.getContentPane().removeAll();
+            menuModel.refreshSaveAvailability();
+            frame.add(menuView);
+            frame.revalidate();
+            frame.repaint();
+        }
 
       @Override
       public void startNewGame() {
@@ -56,17 +60,17 @@ public class Main {
 
       @Override
       public void startLoadedGame(SaveData saveData) {
-        int lives = (saveData != null)
+          int lives = (saveData != null)
                 ? saveData.getRemainingLives()
                 : GameConfig.getInstance().getInitialLives();
-        launchLevel(frame, lives, this);
+          launchLevel(frame, lives, this);
       }
 
 
       @Override
       public void exitApplication() {
-        frame.dispose();
-        System.exit(0);
+          frame.dispose();
+          System.exit(0);
       }
     };
 
@@ -176,14 +180,21 @@ public class Main {
 
 
       GameController controller = new GameController(model, navigator);
-        GameView view = new GameView(model, WINDOW_WIDTH, WINDOW_HEIGHT);
-        HUDView hudView = new HUDView(model);
-        view.setHudView(hudView);
+      GameView view = new GameView(model, WINDOW_WIDTH, WINDOW_HEIGHT);
+      HUDView hudView = new HUDView(model);
+      view.setHudView(hudView);
 
-        PauseView pauseView = new PauseView(model);
-        pauseView.setController(controller);
-        view.setPauseView(pauseView);
-        model.addListener(updated -> {
+      PauseView pauseView = new PauseView(model);
+      pauseView.setController(controller);
+      view.setPauseView(pauseView);
+
+      OopsView oopsView = new OopsView(model);
+      view.setOopsView(oopsView);
+
+      GameOverView gameOverView = new GameOverView(model);
+      view.setGameOverView(gameOverView);
+
+      model.addListener(updated -> {
             if (!updated.isPaused()) {
                 view.requestFocusInWindow();
             }
@@ -214,6 +225,5 @@ public class Main {
     });
   timer.start();
 
-}
-
+  }
 }

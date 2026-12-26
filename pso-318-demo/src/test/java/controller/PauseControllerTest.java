@@ -31,6 +31,10 @@ class PauseControllerTest {
 
         stubNavigator = new ScreenNavigator() {
             @Override
+            public void restartLevel(int remainingLives){
+            }
+
+            @Override
             public void showMainMenu() {
                 returnedToMainMenu.set(true);
             }

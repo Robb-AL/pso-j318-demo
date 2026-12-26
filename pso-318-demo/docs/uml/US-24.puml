@@ -1,0 +1,98 @@
+@startuml
+skinparam classAttributeIconSize 0
+
+package "model" {
+    interface GameState {
+        + update(model : LevelModel, deltaTime : double) : void
+        + isPaused() : boolean
+    }
+
+    class PlayingState implements GameState {
+        + update(model : LevelModel, deltaTime : double) : void
+        + isPaused() : boolean
+    }
+
+    class PausedState implements GameState {
+        + update(model : LevelModel, deltaTime : double) : void
+        + isPaused() : boolean
+    }
+
+    class LevelCompletedState implements GameState {
+        + update(model : LevelModel, deltaTime : double) : void
+        + isPaused() : boolean
+    }
+
+    class OopsState implements GameState {
+        - remainingTime : double
+        + OopsState(duration : double)
+        + update(model : LevelModel, deltaTime : double) : void
+        + isPaused() : boolean
+        + getRemainingTime() : double
+    }
+
+    class GameOverState implements GameState {
+        - remainingTime : double
+        + GameOverState(duration : double)
+        + update(model : LevelModel, deltaTime : double) : void
+        + isPaused() : boolean
+        + getRemainingTime() : double
+    }
+
+    class LevelModel {
+        + DEFAULT_OOPS_DURATION : double = 1.5
+        + DEFAULT_GAME_OVER_DURATION : double = 3.0
+        - player : Player
+        - gameState : GameState
+        - restartRequested : boolean
+        - mainMenuRequested : boolean
+        + update(deltaTime : double) : void
+        ~ updatePlaying(deltaTime : double) : void
+        + triggerOops() : void
+        ~ finishOops() : void
+        + triggerGameOver() : void
+        ~ finishGameOver() : void
+        + isOops() : boolean
+        + isGameOver() : boolean
+        + isMainMenuRequested() : boolean
+        + consumeMainMenuRequest() : boolean
+    }
+
+    class Player {
+        - lives : int
+        - health : int
+        + loseLife() : void
+        + getLives() : int
+        + getHealth() : int
+    }
+}
+
+package "controller" {
+    class GameController {
+        - model : LevelModel
+        - navigator : ScreenNavigator
+        + onTick(deltaTime : double) : void
+        + onPausePressed() : void
+    }
+}
+
+package "view" {
+    interface ScreenNavigator {
+        + showMainMenu() : void
+        + restartLevel(remainingLives : int) : void
+    }
+
+    class GameOverView {
+        - model : LevelModel
+        + onModelUpdated(updatedModel : LevelModel) : void
+    }
+}
+
+LevelModel o--> GameState
+LevelModel o--> Player
+LevelModel ..> OopsState : creates if lives > 0
+LevelModel ..> GameOverState : creates if lives == 0
+GameOverState ..> LevelModel : calls finishGameOver()
+GameController o--> LevelModel
+GameController o--> ScreenNavigator : calls showMainMenu()
+GameOverView o--> LevelModel
+@enduml
