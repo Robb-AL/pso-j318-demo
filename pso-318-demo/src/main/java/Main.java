@@ -159,25 +159,7 @@ public class Main {
         double starbitSize = 18.0;
         starbitCreator.spawnObstacle(model, 500.0, 40.0, starbitSize, starbitSize);
 
-        // i frammenti continuano a cadere con frequenza variabile, entro i limiti di config.properties
-        // (frammenti al secondo, convertiti da GameConfig in intervalli per la strategia)
-
-        Random random = new Random();
-        SpawnIntervalStrategy starbitIntervals = new RandomIntervalStrategy(
-                config.getStarbitMinSpawnInterval(),
-                config.getStarbitMaxSpawnInterval(),
-                random );
-
-        StarbitSpawner starbitSpawner = new StarbitSpawner(
-                starbitCreator, starbitIntervals, random, starbitSize, 40.0, WINDOW_WIDTH / 2.0);
-        model.setStarbitSpawner(starbitSpawner);
-
-        // US-14: periodicamente la caduta diventa una "pioggia di frammenti", più fitta del normale
-        SpawnIntervalStrategy rainIntervals = new RainIntervalStrategy(
-                starbitIntervals, config.getStarbitRainFrequencyMultiplier());
-        model.setStarbitRainEvent(new StarbitRainEvent(
-                starbitSpawner, starbitIntervals, rainIntervals,
-                config.getStarbitRainInterval(), config.getStarbitRainDuration()));
+        configureStarbitFall(model, config, starbitCreator, starbitSize);
 
         CollectibleCreator extraLifeCreator = new ExtraLifeCreator();
         double lifeSize = 24.0;
@@ -233,5 +215,25 @@ public class Main {
         });
         timer.start();
 
+    }
+
+    /** Prepara la caduta dei frammenti: frequenza variabile (US-13) e pioggia periodica (US-14). */
+    private static void configureStarbitFall(LevelModel model, GameConfig config,
+                                             ObstacleCreator starbitCreator, double starbitSize) {
+        Random random = new Random();
+
+        // frequenze di config.properties (frammenti al secondo), convertite da GameConfig in intervalli
+        SpawnIntervalStrategy normalIntervals = new RandomIntervalStrategy(
+                config.getStarbitMinSpawnInterval(), config.getStarbitMaxSpawnInterval(), random);
+        StarbitSpawner spawner = new StarbitSpawner(
+                starbitCreator, normalIntervals, random, starbitSize, 40.0, WINDOW_WIDTH / 2.0);
+        model.setStarbitSpawner(spawner);
+
+        // periodicamente la caduta diventa una "pioggia di frammenti", più fitta del normale
+        SpawnIntervalStrategy rainIntervals = new RainIntervalStrategy(
+                normalIntervals, config.getStarbitRainFrequencyMultiplier());
+        model.setStarbitRainEvent(new StarbitRainEvent(
+                spawner, normalIntervals, rainIntervals,
+                config.getStarbitRainInterval(), config.getStarbitRainDuration()));
     }
 }

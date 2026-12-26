@@ -22,9 +22,9 @@ public class GameConfig {
     public static final double DEFAULT_STARBIT_MAX_SPAWN_FREQUENCY = 3.0;
 
     // US-14: evento "pioggia di frammenti" (secondi tra due piogge, durata, moltiplicatore di frequenza)
-    public static final double DEFAULT_STARBIT_RAIN_INTERVAL = 15.0;
+    public static final double DEFAULT_STARBIT_RAIN_INTERVAL = 20.0;
     public static final double DEFAULT_STARBIT_RAIN_DURATION = 6.0;
-    public static final double DEFAULT_STARBIT_RAIN_FREQUENCY_MULTIPLIER = 5.0;
+    public static final double DEFAULT_STARBIT_RAIN_FREQUENCY_MULTIPLIER = 3.0;
 
     private int initialHealth;
     private int initialLives;
@@ -146,26 +146,12 @@ public class GameConfig {
             }
 
             // evento "pioggia di frammenti" (US-14): un valore non valido lascia il default
-            if (props.containsKey("starbitRainInterval")) {
-                double parsedInterval = Double.parseDouble(props.getProperty("starbitRainInterval").trim());
-                if (parsedInterval > 0.0) {
-                    this.starbitRainInterval = parsedInterval;
-                }
-            }
-
-            if (props.containsKey("starbitRainDuration")) {
-                double parsedDuration = Double.parseDouble(props.getProperty("starbitRainDuration").trim());
-                if (parsedDuration > 0.0) {
-                    this.starbitRainDuration = parsedDuration;
-                }
-            }
-
-            if (props.containsKey("starbitRainFrequencyMultiplier")) {
-                double parsedFrequencyMultiplier = Double.parseDouble(props.getProperty("starbitRainFrequencyMultiplier").trim());
-                if (parsedFrequencyMultiplier > 1.0) {
-                    this.starbitRainFrequencyMultiplier = parsedFrequencyMultiplier;
-                }
-            }
+            this.starbitRainInterval = readDoubleGreaterThan(
+                    props, "starbitRainInterval", 0.0, DEFAULT_STARBIT_RAIN_INTERVAL);
+            this.starbitRainDuration = readDoubleGreaterThan(
+                    props, "starbitRainDuration", 0.0, DEFAULT_STARBIT_RAIN_DURATION);
+            this.starbitRainFrequencyMultiplier = readDoubleGreaterThan(
+                    props, "starbitRainFrequencyMultiplier", 1.0, DEFAULT_STARBIT_RAIN_FREQUENCY_MULTIPLIER);
 
             if (props.containsKey("gravity")) {
                 double parsedGravity = Double.parseDouble(props.getProperty("gravity").trim());
@@ -197,6 +183,15 @@ public class GameConfig {
         } catch (NumberFormatException e) {
             throw new IOException("Formato numerico non valido nel file di configurazione: " + filePath, e);
         }
+    }
+
+    /** Legge un valore decimale; se manca o non è maggiore del limite restituisce il default. */
+    private static double readDoubleGreaterThan(Properties props, String key, double limit, double defaultValue) {
+        if (!props.containsKey(key)) {
+            return defaultValue;
+        }
+        double parsed = Double.parseDouble(props.getProperty(key).trim());
+        return parsed > limit ? parsed : defaultValue;
     }
 
     public int getInitialHealth() {
