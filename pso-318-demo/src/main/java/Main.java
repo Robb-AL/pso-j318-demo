@@ -4,6 +4,7 @@ import model.*;
 import view.GameView;
 import view.HUDView;
 import view.PauseView;
+import view.OopsView;
 
 import java.io.IOException;
 import java.util.Random;
@@ -189,7 +190,11 @@ public class Main {
         PauseView pauseView = new PauseView(model);
         pauseView.setController(controller);
         view.setPauseView(pauseView);
-        model.addListener(updated -> {
+
+        OopsView oopsView = new OopsView(model);
+        view.setOopsView(oopsView);
+
+      model.addListener(updated -> {
             if (!updated.isPaused()) {
                 view.requestFocusInWindow();
             }

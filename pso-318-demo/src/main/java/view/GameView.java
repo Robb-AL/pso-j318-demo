@@ -70,6 +70,13 @@ public class GameView extends JPanel implements GameModelListener {
         this.revalidate();
         this.repaint();
     }
+    public void setOopsView(OopsView oopsView) {
+        oopsView.setBounds(0, 0, getPreferredSize().width, getPreferredSize().height);
+        this.add(oopsView);
+        this.setComponentZOrder(oopsView, 0);
+        this.revalidate();
+        this.repaint();
+    }
 
     @Override
     public void onModelUpdated(LevelModel updatedModel) {
@@ -342,7 +349,7 @@ public class GameView extends JPanel implements GameModelListener {
     public void doLayout() {
         super.doLayout();
         for (java.awt.Component comp : getComponents()) {
-            if (comp instanceof PauseView) {
+            if (comp instanceof PauseView || comp instanceof OopsView) {
                 comp.setBounds(0, 0, getWidth(), getHeight());
             }
         }
