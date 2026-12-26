@@ -1,0 +1,61 @@
+@startuml
+skinparam classAttributeIconSize 0
+
+interface GameState {
+  +update(model : LevelModel, deltaTime : double)
+  +isPaused() : boolean
+}
+
+class PlayingState implements GameState
+class PausedState implements GameState
+class LevelCompletedState implements GameState
+class OopsieState implements GameState {
+  -duration : double
+  -elapsed : double
+  +update(model : LevelModel, deltaTime : double)
+  +isPaused() : boolean
+}
+
+class LevelModel {
+  -player : Player
+  -gameState : GameState
+  -obstacles : List<Obstacle>
+  -collectibles : List<Collectible>
+  -starbitSpawner : StarbitSpawner
+  -npc : Npc
+  +update(deltaTime : double)
+  +updatePlaying(deltaTime : double)
+  -triggerOpsEvent() : void
+  +addListener(listener : GameModelListener)
+  #notifyListeners()
+}
+
+class Player {
+  -lives : int
+  -health : int
+  -starbits : int
+  +getLives() : int
+  +getHealth() : int
+  +getStarbits() : int
+}
+
+class GameConfig {
+  +{static} getInstance() : GameConfig
+  +getInitialHealth() : int
+  +getInitialStarbits() : int
+}
+
+class StarbitSpawner {
+  +update(model : LevelModel, deltaTime : double)
+}
+
+interface GameModelListener {
+  +onModelUpdated(model : LevelModel)
+}
+
+LevelModel o-- GameState
+LevelModel --> Player
+LevelModel --> StarbitSpawner
+LevelModel ..> GameConfig
+LevelModel o-- GameModelListener
+@enduml
