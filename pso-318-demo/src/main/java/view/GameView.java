@@ -37,6 +37,8 @@ public class GameView extends JPanel implements GameModelListener {
     private final LevelModel model;
     private BufferedImage background;
     private final TutorialView tutorialView;
+    private HUDView hudView;
+
 
     public GameView(LevelModel model, int width, int height) {
         this.model = model;
@@ -58,7 +60,10 @@ public class GameView extends JPanel implements GameModelListener {
         }
     }
     public void setHudView(HUDView hudView) {
-        this.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT, 12, 12));
+        this.hudView = hudView;
+        this.setLayout(null);
+        java.awt.Dimension hudSize = hudView.getPreferredSize();
+        hudView.setBounds(12, 12, hudSize.width, hudSize.height);
         this.add(hudView);
         this.revalidate();
         this.repaint();
@@ -348,6 +353,10 @@ public class GameView extends JPanel implements GameModelListener {
     @Override
     public void doLayout() {
         super.doLayout();
+        if (hudView != null) {
+            java.awt.Dimension hudSize = hudView.getPreferredSize();
+            hudView.setBounds(12, 12, hudSize.width, hudSize.height);
+        }
         for (java.awt.Component comp : getComponents()) {
             if (comp instanceof PauseView || comp instanceof OopsView) {
                 comp.setBounds(0, 0, getWidth(), getHeight());
