@@ -1,0 +1,77 @@
+@startuml
+
+skinparam classAttributeIconSize 0
+
+class Main {
+    +main(args: String[]): void
+}
+
+class CollectibleLayout {
+    -extraLifeCreator: CollectibleCreator
+    -healthPointCreator: CollectibleCreator
+    -collectibleSize: double
+    -EXTRA_LIFE_POSITIONS: double[][] {static, readOnly}
+    -HEALTH_POINT_POSITIONS: double[][] {static, readOnly}
+    +spawnCollectibles(model: LevelModel): void
+}
+
+abstract class CollectibleCreator {
+    #createCollectible(x: double, y: double, width: double, height: double): Collectible
+    +spawnCollectible(model: LevelModel, x: double, y: double, width: double, height: double): Collectible
+}
+
+class ExtraLifeCreator {
+    #createCollectible(x: double, y: double, width: double, height: double): Collectible
+}
+
+class HealthPointCreator {
+    #createCollectible(x: double, y: double, width: double, height: double): Collectible
+}
+
+abstract class Collectible {
+    -x: double
+    -y: double
+    -width: double
+    -height: double
+    -collected: boolean
+    +onPlayerCollect(player: Player): void
+    +intersects(player: Player): boolean
+    +getX(): double
+    +getY(): double
+    +getWidth(): double
+    +getHeight(): double
+    +isCollected(): boolean
+    #markCollected(): void
+}
+
+class ExtraLife {
+    +onPlayerCollect(player: Player): void
+}
+
+class HealthPoint {
+    +onPlayerCollect(player: Player): void
+}
+
+class LevelModel {
+    -collectibles: List<Collectible>
+    +addCollectible(collectible: Collectible): void
+    +getCollectibles(): List<Collectible>
+}
+
+Main ..> CollectibleLayout : uses
+
+CollectibleLayout --> CollectibleCreator : uses
+CollectibleLayout ..> LevelModel : initializes
+
+CollectibleCreator <|-- ExtraLifeCreator
+CollectibleCreator <|-- HealthPointCreator
+
+Collectible <|-- ExtraLife
+Collectible <|-- HealthPoint
+
+CollectibleCreator ..> Collectible : creates
+CollectibleCreator ..> LevelModel : adds to
+
+LevelModel o-- "0..*" Collectible : contains
+
+@enduml
