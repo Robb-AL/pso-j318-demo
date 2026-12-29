@@ -13,7 +13,7 @@ class ExtraLifeTest {
     @BeforeEach
     void setUp() {
         player = new Player(100.0, 368.0, 32.0, 32.0);
-        extraLife = new ExtraLife(110.0, 368.0, 24.0, 24.0);
+        extraLife = new ExtraLife(110.0, 368.0, 24.0, 24.0, );
     }
 
     @Test
@@ -56,5 +56,12 @@ class ExtraLifeTest {
 
         assertEquals(initialLives + 1, player.getLives());
     }
+    @Test
+    void shouldStoreIdWhenCreated() {
+        ExtraLife extraLife = new ExtraLife("extra_life_1", 100.0, 200.0, 24.0, 24.0);
+
+        assertEquals("extra_life_1", extraLife.getId());
+    }
+
 }
 
