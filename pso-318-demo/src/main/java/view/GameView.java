@@ -226,10 +226,10 @@ public class GameView extends JPanel implements GameModelListener {
                 int cw = (int) Math.round(collectible.getWidth());
                 int ch = (int) Math.round(collectible.getHeight());
 
-                g2d.setColor(new Color(255, 65, 170));
+                g2d.setColor(new Color(66, 220, 200));
                 g2d.fillOval(cx, cy, cw, ch);
 
-                g2d.setColor(new Color(240, 225, 255));
+                g2d.setColor(new Color(197, 255, 245));
                 g2d.drawOval(cx, cy, cw, ch);
             } else if (collectible instanceof HealthPoint) {
                 int cx = (int) Math.round(collectible.getX());
@@ -237,7 +237,8 @@ public class GameView extends JPanel implements GameModelListener {
                 int cw = (int) Math.round(collectible.getWidth());
                 int ch = (int) Math.round(collectible.getHeight());
 
-                g2d.setColor(new Color(220, 45, 95));
+                // Health point: same pink as the HUD hearts
+                g2d.setColor(new Color(255, 65, 170));
                 g2d.fillOval(cx, cy, cw, ch);
 
                 g2d.setColor(new Color(255, 220, 235));
