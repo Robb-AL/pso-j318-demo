@@ -5,6 +5,8 @@ import view.*;
 
 import java.io.IOException;
 import java.util.Random;
+import java.util.HashSet;
+import java.util.Set;
 
 import javax.swing.JFrame;
 import javax.swing.SwingUtilities;
@@ -36,12 +38,12 @@ public class Main {
 
         MainMenuModel menuModel = new MainMenuModel(new FileSaveRepository());
         MainMenuView menuView = new MainMenuView(menuModel, WINDOW_WIDTH, WINDOW_HEIGHT);
-
+        Set<String> collectedExtraLifeIds = new HashSet<>();
         ScreenNavigator navigator = new ScreenNavigator() {
 
             @Override
             public void restartLevel(int remainingLives) {
-                launchLevel(frame, remainingLives, this);
+                launchLevel(frame, remainingLives, this, collectedExtraLifeIds);
             }
 
             @Override
@@ -55,7 +57,8 @@ public class Main {
 
             @Override
             public void startNewGame() {
-                launchLevel(frame, GameConfig.getInstance().getInitialLives(), this);
+                collectedExtraLifeIds.clear();
+                launchLevel(frame, GameConfig.getInstance().getInitialLives(), this, collectedExtraLifeIds);
             }
 
             @Override
@@ -63,7 +66,8 @@ public class Main {
                 int lives = (saveData != null)
                         ? saveData.getRemainingLives()
                         : GameConfig.getInstance().getInitialLives();
-                launchLevel(frame, lives, this);
+                collectedExtraLifeIds.clear();
+                launchLevel(frame, lives, this, collectedExtraLifeIds);
             }
 
 
@@ -83,7 +87,7 @@ public class Main {
         frame.setVisible(true);
     }
 
-    private static void launchLevel(JFrame frame, int initialLives, ScreenNavigator navigator) {
+    private static void launchLevel(JFrame frame, int initialLives, ScreenNavigator navigator, Set<String> collectedExtraLifeIds) {
         GameConfig config = GameConfig.getInstance();
         try {
             config.loadFromFile("config.properties");
@@ -141,6 +145,7 @@ public class Main {
                 config.getJumpImpulse(),
                 config.getGravity()
         );
+        model.setCollectedExtraLifeIds(collectedExtraLifeIds);
         model.setRequiredStarbits(20);
         double npcWidth = 32.0;
         double npcHeight = 48.0;

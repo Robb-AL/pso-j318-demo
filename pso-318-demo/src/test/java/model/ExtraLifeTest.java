@@ -13,7 +13,7 @@ class ExtraLifeTest {
     @BeforeEach
     void setUp() {
         player = new Player(100.0, 368.0, 32.0, 32.0);
-        extraLife = new ExtraLife(110.0, 368.0, 24.0, 24.0, );
+        extraLife = new ExtraLife("1", 110.0, 368.0, 24.0, 24.0);
     }
 
     @Test
