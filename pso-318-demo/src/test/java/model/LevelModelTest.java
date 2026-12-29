@@ -387,5 +387,34 @@ class LevelModelTest {
         assertTrue(model.consumeMainMenuRequest());
         assertFalse(model.isMainMenuRequested());
     }
+    @Test
+    void shouldRecordCollectedExtraLifeIdWhenCollected() {
+        java.util.Set<String> collectedIds = new java.util.HashSet<>();
+        model.setCollectedExtraLifeIds(collectedIds);
+
+        CollectibleCreator lifeCreator = new ExtraLifeCreator();
+        lifeCreator.spawnCollectible(model, 100.0, 368.0, 24.0, 24.0);
+
+        model.resolveCollectibleCollisions();
+
+        assertTrue(collectedIds.contains("extra_life_1"));
+        assertEquals(6, player.getLives());
+        assertTrue(model.getCollectibles().isEmpty());
+    }
+
+    @Test
+    void shouldSkipSpawningExtraLifeIfIdWasAlreadyCollected() {
+        java.util.Set<String> collectedIds = new java.util.HashSet<>();
+        collectedIds.add("extra_life_1");
+        model.setCollectedExtraLifeIds(collectedIds);
+
+        CollectibleCreator lifeCreator = new ExtraLifeCreator();
+        lifeCreator.spawnCollectible(model, 100.0, 368.0, 24.0, 24.0);
+        lifeCreator.spawnCollectible(model, 200.0, 368.0, 24.0, 24.0);
+
+        assertEquals(1, model.getCollectibles().size());
+        ExtraLife remaining = (ExtraLife) model.getCollectibles().get(0);
+        assertEquals("extra_life_2", remaining.getId());
+    }
 
 }

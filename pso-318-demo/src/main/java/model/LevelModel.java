@@ -3,6 +3,8 @@ package model;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Collections;
+import java.util.HashSet;
+import java.util.Set;
 
 public class LevelModel {
     private final Player player;
@@ -31,6 +33,7 @@ public class LevelModel {
     private StarbitSpawner starbitSpawner;  // NUOVO
     private StarbitRainEvent starbitRainEvent;  // US-14
     private TerrainMap terrainMap;
+    private Set<String> collectedExtraLifeIds = new HashSet<>();
 
     public LevelModel(
             Player player,
@@ -327,10 +330,27 @@ public class LevelModel {
         }
         obstacles.removeIf(Obstacle::isRemoved);
     }
-    public void addCollectible(Collectible collectible) {
-        if (collectible != null) {
-            collectibles.add(collectible);
+
+    public Set<String> getCollectedExtraLifeIds() {
+        return collectedExtraLifeIds;
+    }
+
+    public void setCollectedExtraLifeIds(Set<String> collectedExtraLifeIds) {
+        if (collectedExtraLifeIds != null) {
+            this.collectedExtraLifeIds = collectedExtraLifeIds;
         }
+    }
+
+    public void addCollectible(Collectible collectible) {
+        if (collectible == null) {
+            return;
+        }
+        if (collectible instanceof ExtraLife extraLife
+                && extraLife.getId() != null
+                && collectedExtraLifeIds.contains(extraLife.getId())) {
+            return;
+        }
+        collectibles.add(collectible);
     }
 
     public List<Collectible> getCollectibles() {
@@ -341,6 +361,11 @@ public class LevelModel {
         for (Collectible collectible : collectibles) {
             if (!collectible.isCollected() && collectible.intersects(player)) {
                 collectible.onPlayerCollect(player);
+                if (collectible.isCollected()
+                        && collectible instanceof ExtraLife extraLife
+                        && extraLife.getId() != null) {
+                    collectedExtraLifeIds.add(extraLife.getId());
+                }
             }
         }
         collectibles.removeIf(Collectible::isCollected);
@@ -408,6 +433,7 @@ public class LevelModel {
     public boolean isPaused() {
         return gameState.isPaused();
     }
+
     public void checkNpcComponentSpawn() {
         if (npc == null || npc.isComponentSpawned()) {
             return;

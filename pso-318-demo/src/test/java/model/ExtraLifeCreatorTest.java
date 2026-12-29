@@ -37,5 +37,18 @@ class ExtraLifeCreatorTest {
         assertEquals(1, model.getCollectibles().size());
         assertSame(spawned, model.getCollectibles().get(0));
     }
+    @Test
+    void shouldAssignSequentialIdsAutomatically() {
+        Player player = new Player(0.0, 0.0, 32.0, 32.0);
+        LevelModel model = new LevelModel(player, 400.0, 200.0, 300.0, 800.0);
+        ExtraLifeCreator creator = new ExtraLifeCreator();
+
+        ExtraLife first = (ExtraLife) creator.spawnCollectible(model, 100.0, 368.0, 24.0, 24.0);
+        ExtraLife second = (ExtraLife) creator.spawnCollectible(model, 200.0, 368.0, 24.0, 24.0);
+
+        assertEquals("extra_life_1", first.getId());
+        assertEquals("extra_life_2", second.getId());
+    }
+
 }
 

@@ -18,9 +18,12 @@ package model {
   class LevelModel {
     - player : Player
     - collectibles : List<Collectible>
+    - collectedExtraLifeIds : Set<String>
     + addCollectible(collectible : Collectible) : void
     + getCollectibles() : List<Collectible>
     + resolveCollectibleCollisions() : void
+    + getCollectedExtraLifeIds() : Set<String>
+    + setCollectedExtraLifeIds(collectedExtraLifeIds : Set<String>) : void
     ~ updatePlaying(deltaTime : double) : void
   }
 
@@ -43,7 +46,9 @@ package model {
 
   class ExtraLife {
     - {static} LIFE_BONUS : int = 1
-    + ExtraLife(x : double, y : double, width : double, height : double)
+    - id : String
+    + ExtraLife(id : String, x : double, y : double, width : double, height : double)
+    + getId() : String
     + onPlayerCollect(player : Player) : void
   }
 
@@ -53,6 +58,7 @@ package model {
   }
 
   class ExtraLifeCreator {
+    - nextId : int = 1
     # createCollectible(x : double, y : double, width : double, height : double) : Collectible
   }
 
