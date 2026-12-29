@@ -2,10 +2,8 @@ package model;
 
 public class CollectibleLayout {
 
-    private final CollectibleCreator extraLifeCreator;
-    private final CollectibleCreator healthPointCreator;
 
-    private final double collectibleSize;
+    private static final double COLLECTIBLE_SIZE = 24.0;
 
     private static final double[][] EXTRA_LIFE_POSITIONS = {
             {1600.0, 576.0},
@@ -23,10 +21,13 @@ public class CollectibleLayout {
             {5750.0, 436.0}
     };
 
+    private final CollectibleCreator extraLifeCreator;
+    private final CollectibleCreator healthPointCreator;
+
     public CollectibleLayout() {
         this.extraLifeCreator = new ExtraLifeCreator();
         this.healthPointCreator = new HealthPointCreator();
-        this.collectibleSize = 24.0;
+
     }
 
     public void spawnCollectibles(LevelModel model) {
@@ -36,24 +37,24 @@ public class CollectibleLayout {
         }
 
         // Create and place health point collectibles.
-        for (double[] position : HEALTH_POINT_POSITIONS) {
-            healthPointCreator.spawnCollectible(
-                    model,
-                    position[0],
-                    position[1],
-                    collectibleSize,
-                    collectibleSize
-            );
-        }
+        spawnAtPositions(model, healthPointCreator, HEALTH_POINT_POSITIONS);
 
         // Create and place extra life collectibles.
-        for (double[] position : EXTRA_LIFE_POSITIONS) {
-            extraLifeCreator.spawnCollectible(
+        spawnAtPositions(model, extraLifeCreator, EXTRA_LIFE_POSITIONS);
+    }
+
+    private void spawnAtPositions(
+            LevelModel model,
+            CollectibleCreator creator,
+            double[][] positions) {
+
+        for (double[] position : positions) {
+            creator.spawnCollectible(
                     model,
                     position[0],
                     position[1],
-                    collectibleSize,
-                    collectibleSize
+                    COLLECTIBLE_SIZE,
+                    COLLECTIBLE_SIZE
             );
         }
     }

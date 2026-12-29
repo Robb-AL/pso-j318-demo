@@ -161,11 +161,9 @@ public class Main {
 
         configureStarbitFall(model, config, starbitCreator, starbitSize);
 
-        CollectibleCreator extraLifeCreator = new ExtraLifeCreator();
-        double lifeSize = 24.0;
-        extraLifeCreator.spawnCollectible(model, 430.0, GROUND_Y - lifeSize, lifeSize, lifeSize);
-        CollectibleCreator healthPointCreator = new HealthPointCreator();
-        healthPointCreator.spawnCollectible(model, 780.0, 470.0 - lifeSize, lifeSize, lifeSize);
+        // Create and place fixed collectibles (US-12)
+        CollectibleLayout collectibleLayout = new CollectibleLayout();
+        collectibleLayout.spawnCollectibles(model);
 
 
 
