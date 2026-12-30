@@ -69,24 +69,29 @@ public class GameView extends JPanel implements GameModelListener {
         this.repaint();
     }
     public void setPauseView(PauseView pauseView) {
-        pauseView.setBounds(0, 0, getPreferredSize().width, getPreferredSize().height);
-        this.add(pauseView);
-        this.setComponentZOrder(pauseView, 0);
-        this.revalidate();
-        this.repaint();
+        addOverlay(pauseView);
     }
     public void setOopsView(OopsView oopsView) {
-        oopsView.setBounds(0, 0, getPreferredSize().width, getPreferredSize().height);
-        this.add(oopsView);
-        this.setComponentZOrder(oopsView, 0);
-        this.revalidate();
-        this.repaint();
+        addOverlay(oopsView);
     }
 
     public void setGameOverView(GameOverView gameOverView) {
-        gameOverView.setBounds(0, 0, getPreferredSize().width, getPreferredSize().height);
-        this.add(gameOverView);
-        this.setComponentZOrder(gameOverView, 0);
+        addOverlay(gameOverView);
+    }
+
+    public void setLevelCompletedView(LevelCompletedView levelCompletedView) {
+        addOverlay(levelCompletedView);
+    }
+
+    public void setSavePromptView(SavePromptView savePromptView) {
+        addOverlay(savePromptView);
+    }
+
+    /** Aggiunge una schermata a tutto campo sopra il gioco. */
+    private void addOverlay(JPanel overlay) {
+        overlay.setBounds(0, 0, getPreferredSize().width, getPreferredSize().height);
+        this.add(overlay);
+        this.setComponentZOrder(overlay, 0);
         this.revalidate();
         this.repaint();
     }
@@ -127,10 +132,6 @@ public class GameView extends JPanel implements GameModelListener {
         Graphics2D tutorialGraphics = (Graphics2D) g.create();
 
         tutorialView.draw(tutorialGraphics);
-
-        if (model.isLevelCompleted()) {
-            drawLevelCompletedBanner(tutorialGraphics);
-        }
 
         tutorialGraphics.dispose();
     }
@@ -338,27 +339,6 @@ public class GameView extends JPanel implements GameModelListener {
         return new Color(r, g, b);
     }
 
-    private void drawLevelCompletedBanner(Graphics2D g2d) {
-        int boxWidth = 460;
-        int boxHeight = 96;
-        int boxX = (getWidth() - boxWidth) / 2;
-        int boxY = (getHeight() - boxHeight) / 2;
-
-        g2d.setColor(new Color(18, 16, 36, 235));
-        g2d.fillRect(boxX, boxY, boxWidth, boxHeight);
-
-        g2d.setColor(new Color(80, 240, 180));
-        g2d.drawRect(boxX, boxY, boxWidth, boxHeight);
-
-        g2d.setFont(new Font("Monospaced", Font.BOLD, 24));
-        g2d.setColor(new Color(80, 240, 180));
-        g2d.drawString("LIVELLO COMPLETATO!", boxX + 95, boxY + 42);
-
-        g2d.setFont(new Font("Monospaced", Font.BOLD, 14));
-        g2d.setColor(new Color(240, 225, 255));
-        g2d.drawString("Componente dell'astronave recuperato", boxX + 75, boxY + 72);
-    }
-
     @Override
     public void doLayout() {
         super.doLayout();
@@ -367,7 +347,8 @@ public class GameView extends JPanel implements GameModelListener {
             hudView.setBounds(12, 12, hudSize.width, hudSize.height);
         }
         for (java.awt.Component comp : getComponents()) {
-            if (comp instanceof PauseView || comp instanceof OopsView || comp instanceof GameOverView) {
+            if (comp instanceof PauseView || comp instanceof OopsView || comp instanceof GameOverView
+                    || comp instanceof OverlayView) {
                 comp.setBounds(0, 0, getWidth(), getHeight());
             }
         }

@@ -1,0 +1,98 @@
+@startuml
+skinparam classAttributeIconSize 0
+hide empty members
+
+package "model" {
+    interface GameState {
+        + update(model : LevelModel, deltaTime : double) : void
+        + isPaused() : boolean
+    }
+
+    class LevelCompletedState implements GameState {
+        - remainingTime : double
+        + LevelCompletedState(duration : double)
+        + update(model : LevelModel, deltaTime : double) : void
+        + isPaused() : boolean
+        + getRemainingTime() : double
+    }
+
+    class SavePromptState implements GameState {
+        + update(model : LevelModel, deltaTime : double) : void
+        + isPaused() : boolean
+    }
+
+    interface GameModelListener {
+        + onModelUpdated(model : LevelModel) : void
+    }
+
+    class LevelModel {
+        + {static} DEFAULT_LEVEL_COMPLETED_DURATION : double = 3.0
+        - gameState : GameState
+        - listeners : List<GameModelListener>
+        - mainMenuRequested : boolean
+        - saveRequested : boolean
+        + update(deltaTime : double) : void
+        + setGameState(gameState : GameState) : void
+        + completeLevel() : void
+        ~ finishLevelCompleted() : void
+        + answerSavePrompt(save : boolean) : void
+        + isLevelCompleted() : boolean
+        + isSavePrompt() : boolean
+        + isSaveRequested() : boolean
+        + consumeMainMenuRequest() : boolean
+        # notifyListeners() : void
+    }
+}
+
+package "view" {
+    abstract class OverlayView {
+        - model : LevelModel
+        # cardPanel : JPanel
+        # OverlayView(model : LevelModel, borderColor : Color)
+        # {abstract} shouldBeVisible(model : LevelModel) : boolean
+        # createLabel(text : String, fontSize : int, color : Color) : JLabel
+        # updateVisibility() : void
+        + onModelUpdated(updatedModel : LevelModel) : void
+    }
+
+    class LevelCompletedView extends OverlayView {
+        + LevelCompletedView(model : LevelModel)
+        # shouldBeVisible(model : LevelModel) : boolean
+    }
+
+    class SavePromptView extends OverlayView {
+        - controller : GameController
+        - saveButton : JButton
+        - dontSaveButton : JButton
+        + SavePromptView(model : LevelModel)
+        + setController(controller : GameController) : void
+        # shouldBeVisible(model : LevelModel) : boolean
+    }
+
+    interface ScreenNavigator {
+        + showMainMenu() : void
+    }
+}
+
+package "controller" {
+    class GameController {
+        - model : LevelModel
+        - navigator : ScreenNavigator
+        + onTick(deltaTime : double) : void
+        + onPausePressed() : void
+        + onSaveClicked() : void
+        + onDontSaveClicked() : void
+    }
+}
+
+LevelModel o--> "1" GameState
+LevelModel o--> "0..*" GameModelListener
+LevelModel ..> LevelCompletedState : <<creates>>
+LevelModel ..> SavePromptState : <<creates>>
+LevelCompletedState ..> LevelModel : calls finishLevelCompleted()
+GameModelListener <|.. OverlayView
+OverlayView --> LevelModel : observes
+SavePromptView --> GameController : Salva / Non salvare
+GameController o--> LevelModel
+GameController o--> ScreenNavigator : calls showMainMenu()
+@enduml
