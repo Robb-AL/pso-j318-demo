@@ -62,6 +62,12 @@ public class GameController {
         model.resume();
     }
 
+    public void onSaveClicked() {
+    }
+
+    public void onDontSaveClicked() {
+    }
+
     public void onReturnToMenuClicked() {
         model.setMovingLeft(false);
         model.setMovingRight(false);

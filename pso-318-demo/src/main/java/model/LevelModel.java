@@ -17,7 +17,9 @@ public class LevelModel {
     private GameState gameState = new PlayingState();
     public static final double DEFAULT_OOPS_DURATION = 1.5;
     public static final double DEFAULT_GAME_OVER_DURATION = 3.0;
+    public static final double DEFAULT_LEVEL_COMPLETED_DURATION = 3.0;  // US-25
     private boolean mainMenuRequested;
+    private boolean saveRequested;  // US-25
 
     private final double startX;
     private final double startY;
@@ -453,11 +455,27 @@ public class LevelModel {
         movingLeft = false;
         movingRight = false;
         player.setVx(0.0);
-        setGameState(new LevelCompletedState());
+        setGameState(new LevelCompletedState(DEFAULT_LEVEL_COMPLETED_DURATION));
     }
 
     public boolean isLevelCompleted() {
         return gameState instanceof LevelCompletedState;
+    }
+
+    /** Fine del timer di congratulazioni (US-25): si passa al prompt di salvataggio. */
+    void finishLevelCompleted() {
+    }
+
+    public boolean isSavePrompt() {
+        return gameState instanceof SavePromptState;
+    }
+
+    /** Risposta al prompt di salvataggio (US-25): in entrambi i casi si torna al menu principale. */
+    public void answerSavePrompt(boolean save) {
+    }
+
+    public boolean isSaveRequested() {
+        return saveRequested;
     }
 
     private void checkPitFall() {
