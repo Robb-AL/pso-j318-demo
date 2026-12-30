@@ -69,40 +69,29 @@ public class GameView extends JPanel implements GameModelListener {
         this.repaint();
     }
     public void setPauseView(PauseView pauseView) {
-        pauseView.setBounds(0, 0, getPreferredSize().width, getPreferredSize().height);
-        this.add(pauseView);
-        this.setComponentZOrder(pauseView, 0);
-        this.revalidate();
-        this.repaint();
+        addOverlay(pauseView);
     }
     public void setOopsView(OopsView oopsView) {
-        oopsView.setBounds(0, 0, getPreferredSize().width, getPreferredSize().height);
-        this.add(oopsView);
-        this.setComponentZOrder(oopsView, 0);
-        this.revalidate();
-        this.repaint();
+        addOverlay(oopsView);
     }
 
     public void setGameOverView(GameOverView gameOverView) {
-        gameOverView.setBounds(0, 0, getPreferredSize().width, getPreferredSize().height);
-        this.add(gameOverView);
-        this.setComponentZOrder(gameOverView, 0);
-        this.revalidate();
-        this.repaint();
+        addOverlay(gameOverView);
     }
 
     public void setLevelCompletedView(LevelCompletedView levelCompletedView) {
-        levelCompletedView.setBounds(0, 0, getPreferredSize().width, getPreferredSize().height);
-        this.add(levelCompletedView);
-        this.setComponentZOrder(levelCompletedView, 0);
-        this.revalidate();
-        this.repaint();
+        addOverlay(levelCompletedView);
     }
 
     public void setSavePromptView(SavePromptView savePromptView) {
-        savePromptView.setBounds(0, 0, getPreferredSize().width, getPreferredSize().height);
-        this.add(savePromptView);
-        this.setComponentZOrder(savePromptView, 0);
+        addOverlay(savePromptView);
+    }
+
+    /** Aggiunge una schermata a tutto campo sopra il gioco. */
+    private void addOverlay(JPanel overlay) {
+        overlay.setBounds(0, 0, getPreferredSize().width, getPreferredSize().height);
+        this.add(overlay);
+        this.setComponentZOrder(overlay, 0);
         this.revalidate();
         this.repaint();
     }
@@ -359,7 +348,7 @@ public class GameView extends JPanel implements GameModelListener {
         }
         for (java.awt.Component comp : getComponents()) {
             if (comp instanceof PauseView || comp instanceof OopsView || comp instanceof GameOverView
-                    || comp instanceof LevelCompletedView || comp instanceof SavePromptView) {
+                    || comp instanceof OverlayView) {
                 comp.setBounds(0, 0, getWidth(), getHeight());
             }
         }
