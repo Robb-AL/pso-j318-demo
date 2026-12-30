@@ -79,10 +79,16 @@ public class StarbitSpawner {
     }
 
     private void spawnStarbit(LevelModel model) {
-        double playerX = model.getPlayer().getX();
-        double offset = (random.nextDouble() * 2.0 - 1.0) * horizontalRange;
-        double maxX = model.getWorldWidth() - starbitSize;
-        double x = Math.max(0.0, Math.min(playerX + offset, maxX));
+        Player player = model.getPlayer();
+        double playerCenterX = player.getX() + player.getWidth() / 2.0;
+        double windowWidth = 2.0 * horizontalRange;   // horizontalRange è metà finestra
+
+        // bordo sinistro della finestra, stesso calcolo della telecamera di GameView
+        double leftEdge = playerCenterX - horizontalRange;
+        leftEdge = Math.max(0.0, Math.min(leftEdge, model.getWorldWidth() - windowWidth));
+
+        // dentro la finestra oppure fino a mezza finestra oltre il bordo destro
+        double x = leftEdge + random.nextDouble() * (windowWidth + horizontalRange);
         creator.spawnObstacle(model, x, spawnY, starbitSize, starbitSize);
     }
 }
