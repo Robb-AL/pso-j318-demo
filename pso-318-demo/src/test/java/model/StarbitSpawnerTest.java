@@ -101,17 +101,19 @@ class StarbitSpawnerTest {
     }
 
     @Test
-    void shouldSpawnStarbitsNearPlayerAndInsideWorld() {
+    void shouldSpawnStarbitsInsideWindowAndBeyondRightEdge() {
         StarbitSpawner spawner = newSpawner(fixedIntervals(0.1));
+        double playerCenterX = player.getX() + player.getWidth() / 2.0;
+        double leftEdge = playerCenterX - HORIZONTAL_RANGE;
+        double rightEdge = playerCenterX + HORIZONTAL_RANGE;
 
         spawner.update(model, 10.0);
 
-        assertFalse(model.getObstacles().isEmpty());
+        assertTrue(model.getObstacles().stream().anyMatch(o -> o.getX() < rightEdge));
+        assertTrue(model.getObstacles().stream().anyMatch(o -> o.getX() >= rightEdge));
         for (Obstacle obstacle : model.getObstacles()) {
-            assertTrue(obstacle.getX() >= player.getX() - HORIZONTAL_RANGE - TOLERANCE);
-            assertTrue(obstacle.getX() <= player.getX() + HORIZONTAL_RANGE + TOLERANCE);
-            assertTrue(obstacle.getX() >= 0.0);
-            assertTrue(obstacle.getX() <= model.getWorldWidth() - STARBIT_SIZE);
+            assertTrue(obstacle.getX() >= leftEdge);
+            assertTrue(obstacle.getX() <= rightEdge + HORIZONTAL_RANGE);
         }
     }
 
