@@ -464,6 +464,7 @@ public class LevelModel {
 
     /** Fine del timer di congratulazioni (US-25): si passa al prompt di salvataggio. */
     void finishLevelCompleted() {
+        setGameState(new SavePromptState());
     }
 
     public boolean isSavePrompt() {
@@ -472,6 +473,12 @@ public class LevelModel {
 
     /** Risposta al prompt di salvataggio (US-25): in entrambi i casi si torna al menu principale. */
     public void answerSavePrompt(boolean save) {
+        if (!isSavePrompt()) {
+            return;
+        }
+        saveRequested = save;
+        mainMenuRequested = true;
+        notifyListeners();
     }
 
     public boolean isSaveRequested() {

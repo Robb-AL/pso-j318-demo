@@ -187,6 +187,12 @@ public class Main {
         GameOverView gameOverView = new GameOverView(model);
         view.setGameOverView(gameOverView);
 
+        // Fine livello (US-25): congratulazioni e poi prompt di salvataggio
+        view.setLevelCompletedView(new LevelCompletedView(model));
+        SavePromptView savePromptView = new SavePromptView(model);
+        savePromptView.setController(controller);
+        view.setSavePromptView(savePromptView);
+
         model.addListener(updated -> {
             if (!updated.isPaused()) {
                 view.requestFocusInWindow();
