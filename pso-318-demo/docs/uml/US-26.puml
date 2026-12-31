@@ -1,0 +1,96 @@
+@startuml
+skinparam classAttributeIconSize 0
+hide empty members
+
+package "model" {
+    interface GameState {
+        + update(model : LevelModel, deltaTime : double) : void
+        + isPaused() : boolean
+    }
+
+    abstract class TimedState implements GameState {
+        - remainingTime : double
+        # TimedState(duration : double)
+        + update(model : LevelModel, deltaTime : double) : void
+        # {abstract} onTimeExpired(model : LevelModel) : void
+        + isPaused() : boolean
+        + getRemainingTime() : double
+    }
+
+    class LevelCompletedState extends TimedState {
+        + LevelCompletedState(duration : double)
+        # onTimeExpired(model : LevelModel) : void
+    }
+
+    class CreditsState extends TimedState {
+        + CreditsState(duration : double)
+        # onTimeExpired(model : LevelModel) : void
+    }
+
+    class SavePromptState implements GameState {
+        + update(model : LevelModel, deltaTime : double) : void
+        + isPaused() : boolean
+    }
+
+    interface GameModelListener {
+        + onModelUpdated(model : LevelModel) : void
+    }
+
+    class LevelModel {
+        + {static} DEFAULT_CREDITS_DURATION : double = 6.0
+        - gameState : GameState
+        - listeners : List<GameModelListener>
+        - mainMenuRequested : boolean
+        - lastLevel : boolean
+        + update(deltaTime : double) : void
+        + setGameState(gameState : GameState) : void
+        + setLastLevel(lastLevel : boolean) : void
+        + answerSavePrompt(save : boolean) : void
+        + isCredits() : boolean
+        ~ finishLevelCompleted() : void
+        ~ finishCredits() : void
+        - requestMainMenu() : void
+        + consumeMainMenuRequest() : boolean
+        # notifyListeners() : void
+    }
+}
+
+package "view" {
+    abstract class OverlayView {
+        - model : LevelModel
+        # cardPanel : JPanel
+        # OverlayView(model : LevelModel, borderColor : Color)
+        # {abstract} shouldBeVisible(model : LevelModel) : boolean
+        # createLabel(text : String, fontSize : int, color : Color) : JLabel
+        + onModelUpdated(updatedModel : LevelModel) : void
+    }
+
+    class CreditsView extends OverlayView {
+        + CreditsView(model : LevelModel)
+        # shouldBeVisible(model : LevelModel) : boolean
+    }
+
+    interface ScreenNavigator {
+        + showMainMenu() : void
+    }
+}
+
+package "controller" {
+    class GameController {
+        - model : LevelModel
+        - navigator : ScreenNavigator
+        + onTick(deltaTime : double) : void
+        + onPausePressed() : void
+    }
+}
+
+LevelModel o--> "1" GameState
+LevelModel o--> "0..*" GameModelListener
+LevelModel ..> CreditsState : <<creates>> se lastLevel
+CreditsState ..> LevelModel : calls finishCredits()
+LevelCompletedState ..> LevelModel : calls finishLevelCompleted()
+GameModelListener <|.. OverlayView
+OverlayView --> LevelModel : observes
+GameController o--> LevelModel
+GameController o--> ScreenNavigator : calls showMainMenu()
+@enduml
