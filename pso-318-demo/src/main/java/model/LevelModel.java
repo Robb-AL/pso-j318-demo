@@ -17,10 +17,11 @@ public class LevelModel {
     private GameState gameState = new PlayingState();
     public static final double DEFAULT_OOPS_DURATION = 1.5;
     public static final double DEFAULT_GAME_OVER_DURATION = 3.0;
-    public static final double DEFAULT_LEVEL_COMPLETED_DURATION = 3.0;// US-25
+    public static final double DEFAULT_LEVEL_COMPLETED_DURATION = 3.0;  // US-25
     public static final double DEFAULT_CREDITS_DURATION = 6.0;  // US-26
     private boolean mainMenuRequested;
     private boolean saveRequested;  // US-25
+    private boolean lastLevel;  // US-26
 
     private final double startX;
     private final double startY;
@@ -472,12 +473,19 @@ public class LevelModel {
         return gameState instanceof SavePromptState;
     }
 
-    /** Risposta al prompt di salvataggio (US-25): in entrambi i casi si torna al menu principale. */
+    /**
+     * Risposta al prompt di salvataggio (US-25): si torna al menu principale,
+     * passando prima per i titoli di coda se era l'ultimo livello (US-26).
+     */
     public void answerSavePrompt(boolean save) {
         if (!isSavePrompt()) {
             return;
         }
         saveRequested = save;
+        if (lastLevel) {
+            setGameState(new CreditsState(DEFAULT_CREDITS_DURATION));
+            return;
+        }
         mainMenuRequested = true;
         notifyListeners();
     }
@@ -485,13 +493,20 @@ public class LevelModel {
     public boolean isSaveRequested() {
         return saveRequested;
     }
+
     /** Indica se dopo questo livello non ce ne sono altri (US-26). */
     public void setLastLevel(boolean lastLevel) {
-        // US-26: da implementare nella fase verde
+        this.lastLevel = lastLevel;
     }
 
     public boolean isCredits() {
-        return false;
+        return gameState instanceof CreditsState;
+    }
+
+    /** Fine dei titoli di coda (US-26): si torna al menu principale. */
+    void finishCredits() {
+        mainMenuRequested = true;
+        notifyListeners();
     }
 
     private void checkPitFall() {

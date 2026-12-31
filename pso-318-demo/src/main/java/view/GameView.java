@@ -87,6 +87,10 @@ public class GameView extends JPanel implements GameModelListener {
         addOverlay(savePromptView);
     }
 
+    public void setCreditsView(CreditsView creditsView) {
+        addOverlay(creditsView);
+    }
+
     /** Aggiunge una schermata a tutto campo sopra il gioco. */
     private void addOverlay(JPanel overlay) {
         overlay.setBounds(0, 0, getPreferredSize().width, getPreferredSize().height);
