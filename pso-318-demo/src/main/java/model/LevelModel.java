@@ -17,7 +17,8 @@ public class LevelModel {
     private GameState gameState = new PlayingState();
     public static final double DEFAULT_OOPS_DURATION = 1.5;
     public static final double DEFAULT_GAME_OVER_DURATION = 3.0;
-    public static final double DEFAULT_LEVEL_COMPLETED_DURATION = 3.0;  // US-25
+    public static final double DEFAULT_LEVEL_COMPLETED_DURATION = 3.0;// US-25
+    public static final double DEFAULT_CREDITS_DURATION = 6.0;  // US-26
     private boolean mainMenuRequested;
     private boolean saveRequested;  // US-25
 
@@ -483,6 +484,14 @@ public class LevelModel {
 
     public boolean isSaveRequested() {
         return saveRequested;
+    }
+    /** Indica se dopo questo livello non ce ne sono altri (US-26). */
+    public void setLastLevel(boolean lastLevel) {
+        // US-26: da implementare nella fase verde
+    }
+
+    public boolean isCredits() {
+        return false;
     }
 
     private void checkPitFall() {

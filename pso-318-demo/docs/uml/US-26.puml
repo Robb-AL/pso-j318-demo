@@ -9,12 +9,14 @@ package "model" {
     }
 
     abstract class TimedState implements GameState {
+        - duration : double
         - remainingTime : double
         # TimedState(duration : double)
         + update(model : LevelModel, deltaTime : double) : void
         # {abstract} onTimeExpired(model : LevelModel) : void
         + isPaused() : boolean
         + getRemainingTime() : double
+        + getProgress() : double
     }
 
     class LevelCompletedState extends TimedState {
@@ -37,7 +39,7 @@ package "model" {
     }
 
     class LevelModel {
-        + {static} DEFAULT_CREDITS_DURATION : double = 6.0
+        + {static} DEFAULT_CREDITS_DURATION : double = 12.0
         - gameState : GameState
         - listeners : List<GameModelListener>
         - mainMenuRequested : boolean
@@ -47,6 +49,7 @@ package "model" {
         + setLastLevel(lastLevel : boolean) : void
         + answerSavePrompt(save : boolean) : void
         + isCredits() : boolean
+        + getCreditsProgress() : double
         ~ finishLevelCompleted() : void
         ~ finishCredits() : void
         - requestMainMenu() : void
@@ -66,8 +69,12 @@ package "view" {
     }
 
     class CreditsView extends OverlayView {
+        - progress : double
         + CreditsView(model : LevelModel)
         # shouldBeVisible(model : LevelModel) : boolean
+        + onModelUpdated(updatedModel : LevelModel) : void
+        + doLayout() : void
+        - placeText() : void
     }
 
     interface ScreenNavigator {
