@@ -1,0 +1,78 @@
+@startuml
+title US-28 - Gestione del file di salvataggio (Repository & MVC)
+
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+left to right direction
+
+package "controller" {
+    class GameController {
+        - model : LevelModel
+        - navigator : ScreenNavigator
+        - saveRepository : SaveRepository
+        + GameController(model : LevelModel)
+        + GameController(model : LevelModel, navigator : ScreenNavigator)
+        + GameController(model : LevelModel, navigator : ScreenNavigator, saveRepository : SaveRepository)
+        + onSaveClicked() : void
+        + onDontSaveClicked() : void
+        + onTick(deltaTime : double) : void
+    }
+}
+
+package "model" {
+    class LevelModel {
+        - player : Player
+        - currentLevelIndex : int
+        - saveRequested : boolean
+        + getCurrentLevelIndex() : int
+        + setCurrentLevelIndex(index : int) : void
+        + answerSavePrompt(shouldSave : boolean) : void
+        + consumeSaveRequest() : boolean
+        + createSaveData() : SaveData
+    }
+
+    class Player {
+        - lives : int
+        - starbits : int
+        + getLives() : int
+        + getStarbits() : int
+    }
+
+    class SaveData {
+        - nextLevelIndex : int
+        - remainingLives : int
+        - remainingStarbits : int
+        + SaveData(nextLevelIndex : int, remainingLives : int)
+        + SaveData(nextLevelIndex : int, remainingLives : int, remainingStarbits : int)
+        + getNextLevelIndex() : int
+        + getRemainingLives() : int
+        + getRemainingStarbits() : int
+    }
+
+    interface SaveRepository <<Repository>> {
+        + hasSaveFile() : boolean
+        + loadSave() : SaveData
+        + save(saveData : SaveData) : void
+    }
+
+    class FileSaveRepository <<ConcreteRepository>> {
+        - saveFilePath : Path
+        + FileSaveRepository()
+        + FileSaveRepository(saveFilePath : Path)
+        + hasSaveFile() : boolean
+        + loadSave() : SaveData
+        + save(saveData : SaveData) : void
+    }
+}
+
+' Relazioni disposte senza incroci
+GameController --> LevelModel : coordina
+GameController --> SaveRepository : persiste tramite
+
+LevelModel *-- Player : contiene
+LevelModel ..> SaveData : crea snapshot
+
+FileSaveRepository ..|> SaveRepository : implementa
+SaveRepository ..> SaveData : legge / scrive
+
+@enduml
