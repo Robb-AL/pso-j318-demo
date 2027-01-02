@@ -1,19 +1,29 @@
 package controller;
 
 import model.LevelModel;
+import model.FileSaveRepository;
+import model.SaveRepository;
+import java.io.IOException;
 import view.ScreenNavigator;
 
 public class GameController {
     private final LevelModel model;
     private final ScreenNavigator navigator;
+    private final SaveRepository saveRepository;
+    private boolean saveHandled;
 
     public GameController(LevelModel model) {
         this(model, null);
     }
 
     public GameController(LevelModel model, ScreenNavigator navigator) {
+        this(model, navigator, new FileSaveRepository());
+    }
+
+    public GameController(LevelModel model, ScreenNavigator navigator, SaveRepository saveRepository) {
         this.model = model;
         this.navigator = navigator;
+        this.saveRepository = saveRepository;
     }
 
     public void onLeftPressed() {
@@ -38,6 +48,15 @@ public class GameController {
 
     public void onTick(double deltaTime) {
         model.update(deltaTime);
+        if (model.isSaveRequested() && !saveHandled && saveRepository != null) {
+            saveHandled = true;
+            try {
+                saveRepository.save(model.createSaveData());
+            } catch (IOException e) {
+                System.err.println("Errore durante il salvataggio della partita: " + e.getMessage());
+            }
+        }
+
         if (model.consumeMainMenuRequest() && navigator != null) {
             navigator.showMainMenu();
             return;

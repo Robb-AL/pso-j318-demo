@@ -20,6 +20,7 @@ public class LevelModel {
     public static final double DEFAULT_LEVEL_COMPLETED_DURATION = 3.0;  // US-25
     private boolean mainMenuRequested;
     private boolean saveRequested;  // US-25
+    private int currentLevelIndex = 1;
 
     private final double startX;
     private final double startY;
@@ -582,4 +583,31 @@ public class LevelModel {
         mainMenuRequested = false;
         return true;
     }
+    public boolean consumeSaveRequest() {
+        if (!saveRequested) {
+            return false;
+        }
+        saveRequested = false;
+        return true;
+    }
+
+    public int getCurrentLevelIndex() {
+        return currentLevelIndex;
+    }
+
+    public void setCurrentLevelIndex(int currentLevelIndex) {
+        if (currentLevelIndex < 1) {
+            throw new IllegalArgumentException("L'indice del livello deve essere >= 1");
+        }
+        this.currentLevelIndex = currentLevelIndex;
+    }
+
+    public SaveData createSaveData() {
+        return new SaveData(
+                currentLevelIndex + 1,
+                player.getLives(),
+                player.getStarbits()
+        );
+    }
+
 }

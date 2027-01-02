@@ -100,6 +100,10 @@ class MainMenuControllerTest {
             public SaveData loadSave() {
                 return data;
             }
+
+            @Override
+            public void save(SaveData saveData) {
+            }
         };
     }
 }

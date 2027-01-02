@@ -34,7 +34,7 @@ class SaveFileManagementTest {
 
     @Test
     void shouldSaveAndLoadNextLevelIndexLivesAndStarbitsInFileSaveRepository() throws IOException {
-        Path saveFile = tempDir.resolve("savegame.properties");
+        java.io.File saveFile = tempDir.resolve("savegame.dat").toFile();
         FileSaveRepository repository = new FileSaveRepository(saveFile);
         SaveData toSave = new SaveData(2, 3, 18);
 
