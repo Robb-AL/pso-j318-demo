@@ -486,8 +486,7 @@ public class LevelModel {
             setGameState(new CreditsState(DEFAULT_CREDITS_DURATION));
             return;
         }
-        mainMenuRequested = true;
-        notifyListeners();
+        requestMainMenu();
     }
 
     public boolean isSaveRequested() {
@@ -505,8 +504,7 @@ public class LevelModel {
 
     /** Fine dei titoli di coda (US-26): si torna al menu principale. */
     void finishCredits() {
-        mainMenuRequested = true;
-        notifyListeners();
+        requestMainMenu();
     }
 
     private void checkPitFall() {
@@ -587,12 +585,16 @@ public class LevelModel {
     }
 
     void finishGameOver() {
-        mainMenuRequested = true;
-        notifyListeners();
+        requestMainMenu();
     }
 
     public boolean isGameOver() {
         return gameState instanceof GameOverState;
+    }
+
+    private void requestMainMenu() {
+        mainMenuRequested = true;
+        notifyListeners();
     }
 
     public boolean isMainMenuRequested() {
