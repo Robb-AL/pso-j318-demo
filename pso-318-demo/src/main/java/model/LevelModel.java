@@ -18,8 +18,10 @@ public class LevelModel {
     public static final double DEFAULT_OOPS_DURATION = 1.5;
     public static final double DEFAULT_GAME_OVER_DURATION = 3.0;
     public static final double DEFAULT_LEVEL_COMPLETED_DURATION = 3.0;  // US-25
+    public static final double DEFAULT_CREDITS_DURATION = 12.0;  // US-26
     private boolean mainMenuRequested;
     private boolean saveRequested;  // US-25
+    private boolean lastLevel;  // US-26
 
     private final double startX;
     private final double startY;
@@ -471,18 +473,43 @@ public class LevelModel {
         return gameState instanceof SavePromptState;
     }
 
-    /** Risposta al prompt di salvataggio (US-25): in entrambi i casi si torna al menu principale. */
+    /**
+     * Risposta al prompt di salvataggio (US-25): si torna al menu principale,
+     * passando prima per i titoli di coda se era l'ultimo livello (US-26).
+     */
     public void answerSavePrompt(boolean save) {
         if (!isSavePrompt()) {
             return;
         }
         saveRequested = save;
-        mainMenuRequested = true;
-        notifyListeners();
+        if (lastLevel) {
+            setGameState(new CreditsState(DEFAULT_CREDITS_DURATION));
+            return;
+        }
+        requestMainMenu();
     }
 
     public boolean isSaveRequested() {
         return saveRequested;
+    }
+
+    /** Indica se dopo questo livello non ce ne sono altri (US-26). */
+    public void setLastLevel(boolean lastLevel) {
+        this.lastLevel = lastLevel;
+    }
+
+    public boolean isCredits() {
+        return gameState instanceof CreditsState;
+    }
+
+    /** A che punto sono i titoli di coda, da 0 (inizio) a 1 (fine): serve alla view per farli scorrere (US-26). */
+    public double getCreditsProgress() {
+        return gameState instanceof CreditsState credits ? credits.getProgress() : 0.0;
+    }
+
+    /** Fine dei titoli di coda (US-26): si torna al menu principale. */
+    void finishCredits() {
+        requestMainMenu();
     }
 
     private void checkPitFall() {
@@ -563,12 +590,16 @@ public class LevelModel {
     }
 
     void finishGameOver() {
-        mainMenuRequested = true;
-        notifyListeners();
+        requestMainMenu();
     }
 
     public boolean isGameOver() {
         return gameState instanceof GameOverState;
+    }
+
+    private void requestMainMenu() {
+        mainMenuRequested = true;
+        notifyListeners();
     }
 
     public boolean isMainMenuRequested() {

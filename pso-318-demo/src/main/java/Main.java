@@ -146,6 +146,8 @@ public class Main {
                 config.getGravity()
         );
         model.setCollectedExtraLifeIds(collectedExtraLifeIds);
+        // Per ora esiste un solo livello, quindi è anche l'ultimo (US-26)
+        model.setLastLevel(true);
         model.setRequiredStarbits(20);
         double npcWidth = 32.0;
         double npcHeight = 48.0;
@@ -192,6 +194,9 @@ public class Main {
         SavePromptView savePromptView = new SavePromptView(model);
         savePromptView.setController(controller);
         view.setSavePromptView(savePromptView);
+
+        // Fine gioco (US-26): titoli di coda dopo l'ultimo livello
+        view.setCreditsView(new CreditsView(model));
 
         model.addListener(updated -> {
             if (!updated.isPaused()) {
