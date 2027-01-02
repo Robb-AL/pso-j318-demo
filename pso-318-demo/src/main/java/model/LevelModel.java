@@ -18,7 +18,7 @@ public class LevelModel {
     public static final double DEFAULT_OOPS_DURATION = 1.5;
     public static final double DEFAULT_GAME_OVER_DURATION = 3.0;
     public static final double DEFAULT_LEVEL_COMPLETED_DURATION = 3.0;  // US-25
-    public static final double DEFAULT_CREDITS_DURATION = 6.0;  // US-26
+    public static final double DEFAULT_CREDITS_DURATION = 12.0;  // US-26
     private boolean mainMenuRequested;
     private boolean saveRequested;  // US-25
     private boolean lastLevel;  // US-26
@@ -504,7 +504,7 @@ public class LevelModel {
 
     /** A che punto sono i titoli di coda, da 0 (inizio) a 1 (fine): serve alla view per farli scorrere (US-26). */
     public double getCreditsProgress() {
-        return 0.0;  // US-26: da implementare nella fase verde
+        return gameState instanceof CreditsState credits ? credits.getProgress() : 0.0;
     }
 
     /** Fine dei titoli di coda (US-26): si torna al menu principale. */

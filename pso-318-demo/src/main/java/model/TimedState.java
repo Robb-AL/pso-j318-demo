@@ -5,10 +5,12 @@ package model;
  * Il conto alla rovescia è uguale per tutti: le sottoclassi dicono solo cosa succede alla fine (Template Method).
  */
 public abstract class TimedState implements GameState {
+    private final double duration;
     private double remainingTime;
 
     protected TimedState(double duration) {
-        this.remainingTime = Math.max(0.0, duration);
+        this.duration = Math.max(0.0, duration);
+        this.remainingTime = this.duration;
     }
 
     @Override
@@ -20,6 +22,8 @@ public abstract class TimedState implements GameState {
         remainingTime = Math.max(0.0, remainingTime - deltaTime);
         if (remainingTime == 0.0) {
             onTimeExpired(model);
+        } else {
+            model.notifyListeners();  // così le schermate possono animarsi mentre il tempo passa
         }
     }
 
@@ -37,6 +41,6 @@ public abstract class TimedState implements GameState {
 
     /** Parte di tempo già trascorsa, da 0 (inizio) a 1 (fine). */
     public double getProgress() {
-        return 0.0;  // US-26: da implementare nella fase verde
+        return duration == 0.0 ? 1.0 : 1.0 - remainingTime / duration;
     }
 }
