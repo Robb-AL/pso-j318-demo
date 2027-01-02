@@ -56,9 +56,9 @@ package "model" {
     }
 
     class FileSaveRepository <<ConcreteRepository>> {
-        - saveFilePath : Path
+        - saveFile : File
         + FileSaveRepository()
-        + FileSaveRepository(saveFilePath : Path)
+        + FileSaveRepository(saveFile : File)
         + hasSaveFile() : boolean
         + loadSave() : SaveData
         + save(saveData : SaveData) : void
