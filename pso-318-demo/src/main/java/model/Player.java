@@ -114,7 +114,7 @@ public class Player {
         return true;
     }
 
-    public void addLife(int amount) {                // <-- AGGIUNGI DA QUI
+    public void addLife(int amount) {
         if (amount <= 0) {
             return;
         }

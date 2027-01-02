@@ -107,6 +107,10 @@ class MainMenuViewTest {
             public SaveData loadSave() {
                 return hasSave ? new SaveData(1, 5) : null;
             }
+
+            @Override
+            public void save(SaveData saveData) {
+            }
         };
     }
 

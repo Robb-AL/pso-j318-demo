@@ -39,11 +39,13 @@ public class Main {
         MainMenuModel menuModel = new MainMenuModel(new FileSaveRepository());
         MainMenuView menuView = new MainMenuView(menuModel, WINDOW_WIDTH, WINDOW_HEIGHT);
         Set<String> collectedExtraLifeIds = new HashSet<>();
+        int[] activeLevelIndex = {1};
+
         ScreenNavigator navigator = new ScreenNavigator() {
 
             @Override
             public void restartLevel(int remainingLives) {
-                launchLevel(frame, remainingLives, this, collectedExtraLifeIds);
+                launchLevel(frame, activeLevelIndex[0], remainingLives, GameConfig.getInstance().getInitialStarbits(), this, collectedExtraLifeIds);
             }
 
             @Override
@@ -58,16 +60,25 @@ public class Main {
             @Override
             public void startNewGame() {
                 collectedExtraLifeIds.clear();
-                launchLevel(frame, GameConfig.getInstance().getInitialLives(), this, collectedExtraLifeIds);
+                activeLevelIndex[0] = 1;
+                launchLevel(frame, activeLevelIndex[0], GameConfig.getInstance().getInitialLives(), GameConfig.getInstance().getInitialStarbits(), this, collectedExtraLifeIds);
             }
 
             @Override
             public void startLoadedGame(SaveData saveData) {
+                GameConfig config = GameConfig.getInstance();
+                int levelIndex = (saveData != null && saveData.getNextLevelIndex() >= 1)
+                        ? saveData.getNextLevelIndex()
+                        : 1;
                 int lives = (saveData != null)
                         ? saveData.getRemainingLives()
-                        : GameConfig.getInstance().getInitialLives();
+                        : config.getInitialLives();
+                int starbits = (saveData != null)
+                        ? saveData.getRemainingStarbits()
+                        : config.getInitialStarbits();
                 collectedExtraLifeIds.clear();
-                launchLevel(frame, lives, this, collectedExtraLifeIds);
+                activeLevelIndex[0] = levelIndex;
+                launchLevel(frame, levelIndex, lives, starbits, this, collectedExtraLifeIds);
             }
 
 
@@ -88,6 +99,11 @@ public class Main {
     }
 
     private static void launchLevel(JFrame frame, int initialLives, ScreenNavigator navigator, Set<String> collectedExtraLifeIds) {
+        launchLevel(frame, 1, initialLives, GameConfig.getInstance().getInitialStarbits(), navigator, collectedExtraLifeIds);
+    }
+
+
+    private static void launchLevel(JFrame frame, int levelIndex, int initialLives, int initialStarbits, ScreenNavigator navigator, Set<String> collectedExtraLifeIds) {
         GameConfig config = GameConfig.getInstance();
         try {
             config.loadFromFile("config.properties");
@@ -102,7 +118,7 @@ public class Main {
                 PLAYER_SIZE,
                 initialLives,
                 config.getInitialHealth(),
-                config.getInitialStarbits()
+                initialStarbits
         );
 
         // Create the terrain map
@@ -146,6 +162,7 @@ public class Main {
                 config.getGravity()
         );
         model.setCollectedExtraLifeIds(collectedExtraLifeIds);
+        model.setCurrentLevelIndex(levelIndex);
         // Per ora esiste un solo livello, quindi è anche l'ultimo (US-26)
         model.setLastLevel(true);
         model.setRequiredStarbits(20);

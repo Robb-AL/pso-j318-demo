@@ -20,6 +20,10 @@ class MainMenuModelTest {
             public SaveData loadSave() {
                 return new SaveData(2, 4);
             }
+
+            @Override
+            public void save(SaveData saveData) {
+            }
         };
 
         MainMenuModel menuModel = new MainMenuModel(repositoryWithSave);
@@ -38,6 +42,10 @@ class MainMenuModelTest {
             @Override
             public SaveData loadSave() {
                 return null;
+            }
+
+            @Override
+            public void save(SaveData saveData) {
             }
         };
 
@@ -58,6 +66,10 @@ class MainMenuModelTest {
             @Override
             public SaveData loadSave() {
                 return expectedSave;
+            }
+
+            @Override
+            public void save(SaveData saveData) {
             }
         };
 
@@ -80,6 +92,10 @@ class MainMenuModelTest {
             @Override
             public SaveData loadSave() {
                 return new SaveData(1, 5);
+            }
+
+            @Override
+            public void save(SaveData saveData) {
             }
         };
 
