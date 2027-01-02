@@ -67,7 +67,8 @@ public class GameController {
     }
 
     public void onPausePressed() {
-        if (model.isLevelCompleted() || model.isSavePrompt() || model.isOops() || model.isGameOver()) {
+        if (model.isLevelCompleted() || model.isSavePrompt() || model.isCredits()
+                || model.isOops() || model.isGameOver()) {
             return;
         }
         if (model.isPaused()) {
