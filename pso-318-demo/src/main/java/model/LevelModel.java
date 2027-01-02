@@ -502,6 +502,11 @@ public class LevelModel {
         return gameState instanceof CreditsState;
     }
 
+    /** A che punto sono i titoli di coda, da 0 (inizio) a 1 (fine): serve alla view per farli scorrere (US-26). */
+    public double getCreditsProgress() {
+        return 0.0;  // US-26: da implementare nella fase verde
+    }
+
     /** Fine dei titoli di coda (US-26): si torna al menu principale. */
     void finishCredits() {
         requestMainMenu();

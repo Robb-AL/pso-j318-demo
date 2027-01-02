@@ -34,4 +34,9 @@ public abstract class TimedState implements GameState {
     public double getRemainingTime() {
         return remainingTime;
     }
+
+    /** Parte di tempo già trascorsa, da 0 (inizio) a 1 (fine). */
+    public double getProgress() {
+        return 0.0;  // US-26: da implementare nella fase verde
+    }
 }

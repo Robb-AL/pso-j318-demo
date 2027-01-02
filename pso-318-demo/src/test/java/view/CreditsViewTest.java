@@ -17,6 +17,9 @@ import static org.junit.jupiter.api.Assertions.*;
 /** US-26: schermata dei titoli di coda. */
 class CreditsViewTest {
 
+    private static final int SCREEN_HEIGHT = 720;
+    private static final double CREDITS_DURATION = 10.0;
+
     private LevelModel model;
     private CreditsView view;
 
@@ -65,6 +68,42 @@ class CreditsViewTest {
         model.resume();
 
         assertFalse(view.isVisible());
+    }
+
+    @Test
+    void shouldStartBelowTheScreen() {
+        startCredits();
+
+        assertEquals(SCREEN_HEIGHT, view.cardPanel.getY());
+    }
+
+    @Test
+    void shouldScrollUpAsTimePasses() {
+        startCredits();
+        int startY = view.cardPanel.getY();
+
+        model.update(2.0);
+        int firstY = view.cardPanel.getY();
+        model.update(2.0);
+        int secondY = view.cardPanel.getY();
+
+        assertTrue(firstY < startY);
+        assertTrue(secondY < firstY);
+    }
+
+    @Test
+    void shouldEndAboveTheScreenWhenTimerExpires() {
+        startCredits();
+
+        model.update(CREDITS_DURATION);
+
+        assertTrue(view.cardPanel.getHeight() > 0);
+        assertTrue(view.cardPanel.getY() + view.cardPanel.getHeight() <= 0);
+    }
+
+    private void startCredits() {
+        view.setSize(1280, SCREEN_HEIGHT);
+        model.setGameState(new CreditsState(CREDITS_DURATION));
     }
 
     private List<String> findLabelTexts(Component root) {

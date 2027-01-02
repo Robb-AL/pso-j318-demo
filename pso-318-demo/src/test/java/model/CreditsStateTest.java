@@ -89,6 +89,30 @@ class CreditsStateTest {
         assertTrue(model.isMainMenuRequested());
     }
 
+    @Test
+    void shouldReportCreditsProgressFromZeroToOne() {
+        model.setGameState(new CreditsState(10.0));
+        assertEquals(0.0, model.getCreditsProgress(), TOLERANCE);
+
+        model.update(5.0);
+        assertEquals(0.5, model.getCreditsProgress(), TOLERANCE);
+
+        model.update(5.0);
+        assertEquals(1.0, model.getCreditsProgress(), TOLERANCE);
+    }
+
+    @Test
+    void shouldNotifyListenersAtEveryTickSoCreditsCanScroll() {
+        model.setGameState(new CreditsState(10.0));
+        int[] notifications = {0};
+        model.addListener(updated -> notifications[0]++);
+
+        model.update(1.0);
+        model.update(1.0);
+
+        assertEquals(2, notifications[0]);
+    }
+
     private static LevelModel createModel() {
         Player player = new Player(100.0, 368.0, 32.0, 32.0, 5, 4, 0);
         return new LevelModel(player, 400.0, 200.0, 300.0, 800.0);
